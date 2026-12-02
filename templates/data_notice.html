@@ -1,0 +1,5 @@
+{% macro data_notice(dataset, issue=none, year=none, kinds=none, anchor=none, label='Periksa data') -%}
+{% if dataset in g.allowed_pages %}
+<a class="data-notice-link" href="{{ url_for('index', page=dataset, data_issue=issue, issue_year=year, issue_type=kinds, _anchor=anchor or ('data-quality-summary' if issue else 'data-table-title')) }}"><span>{{ caller() }}</span><span class="data-notice-action">{{ label }} <span aria-hidden="true">→</span></span></a>
+{% else %}<span>{{ caller() }}</span>{% endif %}
+{%- endmacro %}

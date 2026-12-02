@@ -1,0 +1,95 @@
+<div class="meeting-page">
+  <section class="meeting-card meeting-create" aria-labelledby="meeting-create-title">
+    <div class="meeting-card-heading"><div><span class="meeting-eyebrow">JADWAL & NOTULEN</span><h2 id="meeting-create-title">Buat jadwal meeting</h2><p>Catat waktu, peserta, agenda, dan notulen dalam satu tempat.</p></div><span class="meeting-count">{{ meetings_view|length }} meeting</span></div>
+    {% if not g.read_only %}<form method="post" action="{{ url_for('meeting_save') }}" class="meeting-form">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <div class="meeting-form-grid">
+        <label>Judul meeting<input name="title" maxlength="180" required placeholder="Contoh: Review piutang bulanan"></label>
+        <label>Tanggal dan waktu (WIB)<input type="datetime-local" name="scheduled_at" required></label>
+        <label>Peserta<textarea name="participants" maxlength="2000" rows="2" placeholder="Nama peserta, pisahkan dengan koma"></textarea></label>
+        <label>Lokasi atau tautan<input name="location" maxlength="500" placeholder="Ruang rapat atau tautan meeting"></label>
+        <label class="meeting-field-wide">Agenda<textarea name="agenda" maxlength="5000" rows="3" placeholder="Topik yang akan dibahas"></textarea></label>
+        <label class="meeting-field-wide">Notulen<textarea name="minutes" maxlength="20000" rows="4" placeholder="Catat keputusan, penanggung jawab, dan tenggat"></textarea></label>
+      </div><div class="meeting-form-actions"><button class="primary" type="submit">Simpan jadwal</button></div>
+    </form>{% else %}<p class="meeting-readonly-note">Akses hanya melihat: jadwal dan notulen dapat dibaca, perubahan dinonaktifkan.</p>{% endif %}
+  </section>
+
+  <section class="meeting-card" aria-labelledby="meeting-list-title">
+    <div class="meeting-card-heading"><div><span class="meeting-eyebrow">AGENDA</span><h2 id="meeting-list-title">Jadwal dan notulen meeting</h2><p>Jadwal terbaru ditampilkan lebih dahulu.</p></div></div>
+    {% if meetings_view %}<div class="meeting-list">{% for item in meetings_view %}
+      <article class="meeting-entry">
+        <div class="meeting-entry-top"><div><time>{{ item.scheduled_at }} WIB</time><h3>{{ item.title }}</h3></div><span class="meeting-status status-{{ 'done' if item.status == 'Selesai' else 'cancelled' if item.status == 'Dibatalkan' else 'scheduled' }}">{{ item.status }}</span></div>
+        {% if not g.read_only %}<form method="post" action="{{ url_for('meeting_save') }}" class="meeting-form meeting-edit-form">
+          <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="meeting_id" value="{{ item.id }}">
+          <div class="meeting-form-grid">
+            <label>Judul meeting<input name="title" maxlength="180" required value="{{ item.title }}"></label>
+            <label>Tanggal dan waktu (WIB)<input type="datetime-local" name="scheduled_at" required value="{{ item.scheduled_at.replace(' ', 'T') }}"></label>
+            <label>Peserta<textarea name="participants" maxlength="2000" rows="2">{{ item.participants }}</textarea></label>
+            <label>Lokasi atau tautan<input name="location" maxlength="500" value="{{ item.location }}"></label>
+            <label class="meeting-field-wide">Agenda<textarea name="agenda" maxlength="5000" rows="2">{{ item.agenda }}</textarea></label>
+            <label class="meeting-field-wide">Notulen<textarea name="minutes" maxlength="20000" rows="4" placeholder="Catat hasil pembahasan dan keputusan">{{ item.minutes }}</textarea></label>
+            <label>Status<select name="status">{% for status in ('Terjadwal','Selesai','Dibatalkan') %}<option value="{{ status }}" {% if item.status == status %}selected{% endif %}>{{ status }}</option>{% endfor %}</select></label>
+          </div><div class="meeting-form-actions"><button class="primary" type="submit">Simpan perubahan</button></div>
+        </form>
+        <form method="post" action="{{ url_for('meeting_delete', meeting_id=item.id) }}" class="meeting-delete-form"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="outline danger" type="submit">Hapus meeting</button></form>
+        {% else %}<div class="meeting-readonly-details"><p><b>Peserta:</b> {{ item.participants or 'Belum diisi' }}</p><p><b>Lokasi:</b> {{ item.location or 'Belum diisi' }}</p><p><b>Agenda:</b><br>{{ item.agenda or 'Belum diisi' }}</p><p><b>Notulen:</b><br>{{ item.minutes or 'Belum ada notulen' }}</p></div>{% endif %}
+      </article>
+    {% endfor %}</div>{% else %}<div class="meeting-empty">Belum ada jadwal. Buat meeting pertama melalui formulir di atas.</div>{% endif %}
+  </section>
+
+  <section class="meeting-card meeting-capture" aria-labelledby="meeting-capture-title" data-csrf="{{ session.csrf }}" data-save-url="{{ url_for('meeting_file_save') }}" data-bulk-download-url="{{ url_for('meeting_files_download') }}" data-bulk-delete-url="{{ url_for('meeting_files_delete') }}">
+    <div class="meeting-card-heading"><div><span class="meeting-eyebrow">DOKUMENTASI LAYAR</span><h2 id="meeting-capture-title">Screenshot dan rekam layar</h2><p>Pilih layar, jendela, atau tab yang ingin didokumentasikan. File dibuat dan diunduh langsung dari browser.</p></div></div>
+    <div class="meeting-capture-notice">Browser akan meminta izin berbagi layar. Jika mikrofon diaktifkan, browser juga meminta izin mikrofon saat mulai merekam. Pilihan resolusi mengatur ukuran file hasil; resolusi sumber tetap mengikuti layar atau jendela yang Anda pilih.</div>
+    <div class="meeting-capture-controls">
+      <div class="meeting-capture-panel">
+        <h3>Screenshot</h3>
+        <label>Ukuran hasil<select data-shot-size><option value="source">Ikuti sumber</option><option value="1920x1080">1920 × 1080</option><option value="1280x720">1280 × 720</option><option value="854x480">854 × 480</option><option value="custom">Ukuran sendiri</option></select></label>
+        <div class="meeting-custom-size" data-shot-custom hidden><label>Lebar (px)<input type="number" min="320" max="4096" value="1280" data-shot-width></label><label>Tinggi (px)<input type="number" min="240" max="4096" value="720" data-shot-height></label></div>
+        <label>Format<select data-shot-format><option value="image/png">PNG</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select></label>
+        <label>Kualitas JPG/WebP <select data-shot-quality><option value="0.92">Tinggi</option><option value="0.78">Sedang</option><option value="0.60">Ringan</option></select></label>
+        <button type="button" class="primary" data-take-shot disabled>Ambil screenshot</button>
+      </div>
+      <div class="meeting-capture-panel">
+        <h3>Rekam layar</h3>
+        <label>Resolusi video<select data-record-size><option value="source">Ikuti sumber</option><option value="1920x1080">Full HD · 1920 × 1080</option><option value="1280x720">HD · 1280 × 720</option><option value="854x480">SD · 854 × 480</option><option value="custom">Ukuran sendiri</option></select></label>
+        <div class="meeting-custom-size" data-record-custom hidden><label>Lebar (px)<input type="number" min="320" max="4096" value="1280" data-record-width></label><label>Tinggi (px)<input type="number" min="240" max="4096" value="720" data-record-height></label></div>
+        <label>Format video<select data-record-format><option value="auto">Terbaik yang didukung browser</option><option value="video/webm;codecs=vp9,opus">WebM · VP9</option><option value="video/webm;codecs=vp8,opus">WebM · VP8</option><option value="video/mp4;codecs=avc1.42E01E,mp4a.40.2">MP4 · H.264</option></select></label>
+        <label>Bitrate<select data-record-bitrate><option value="2500000">2,5 Mbps · ukuran hemat</option><option value="5000000" selected>5 Mbps · seimbang</option><option value="8000000">8 Mbps · detail tinggi</option></select></label>
+        <label class="meeting-check"><input type="checkbox" data-record-audio> Sertakan audio sistem bila tersedia</label>
+        <label class="meeting-check"><input type="checkbox" data-record-microphone> Rekam suara melalui mikrofon</label>
+        <button type="button" class="primary" data-start-record disabled>Mulai merekam</button><button type="button" class="outline" data-stop-record disabled>Hentikan & unduh</button>
+      </div>
+    </div>
+    <div class="meeting-preview-wrap"><video data-screen-preview autoplay muted playsinline></video><div class="meeting-preview-placeholder" data-preview-placeholder>Pilih layar untuk menampilkan pratinjau.</div></div>
+    <div class="meeting-capture-footer"><button type="button" class="outline" data-choose-screen>Pilih layar / jendela</button><button type="button" class="outline" data-stop-screen disabled>Hentikan berbagi layar</button><span data-capture-status role="status" aria-live="polite">Menunggu pilihan layar.</span></div>
+    <div class="meeting-pending-file" data-pending-file hidden>
+      <div><b data-pending-description>File siap disimpan.</b><small>File dapat disimpan ke database Meeting (maksimal 200 MB per file) atau diunduh ke perangkat.</small></div>
+      <label>Nama arsip<input type="text" maxlength="180" data-pending-title></label>
+      <div class="meeting-capture-footer"><button type="button" class="primary" data-save-file>Simpan ke web</button><button type="button" class="outline" data-download-file>Unduh ke perangkat</button><button type="button" class="outline" data-discard-file>Buang file sementara</button></div>
+    </div>
+  </section>
+
+  <section class="meeting-card meeting-gallery" aria-labelledby="meeting-gallery-title" data-csrf="{{ session.csrf }}" data-bulk-download-url="{{ url_for('meeting_files_download') }}" data-bulk-delete-url="{{ url_for('meeting_files_delete') }}">
+    <div class="meeting-card-heading"><div><span class="meeting-eyebrow">ARSIP DOKUMENTASI</span><h2 id="meeting-gallery-title">Screenshot dan rekaman tersimpan</h2><p>Gunakan pencarian dan filter, lalu centang file untuk melihat, mengunduh, atau menghapusnya.</p></div><span class="meeting-count" data-gallery-count>{{ meeting_files_view|length }} file</span></div>
+    <div class="meeting-gallery-filters">
+      <label>Cari file<input type="search" placeholder="Cari nama, format, atau resolusi" data-gallery-search></label>
+      <label>Jenis<select data-gallery-kind><option value="">Semua jenis</option><option value="screenshot">Screenshot</option><option value="recording">Rekaman layar</option></select></label>
+      <label>Format<select data-gallery-format><option value="">Semua format</option><option value="png">PNG</option><option value="jpg">JPG</option><option value="webp">WebP</option><option value="webm">WebM</option><option value="mp4">MP4</option></select></label>
+      <label>Dari tanggal<input type="date" data-gallery-from></label><label>Sampai tanggal<input type="date" data-gallery-to></label>
+    </div>
+    <div class="meeting-gallery-actions"><label class="meeting-check"><input type="checkbox" data-select-visible> Pilih semua yang terlihat</label><span data-selected-count>0 dipilih</span><div><button type="button" class="outline" data-view-selected disabled>Lihat</button><button type="button" class="outline" data-download-selected disabled>Unduh pilihan</button>{% if not g.read_only %}<button type="button" class="outline danger" data-delete-selected disabled>Hapus pilihan</button>{% endif %}</div></div>
+    <p class="meeting-gallery-status" data-gallery-status role="status" aria-live="polite"></p>
+    {% if meeting_files_view %}<div class="meeting-file-list" data-file-list>
+      {% for file in meeting_files_view %}{% set extension = file.filename.rsplit('.', 1)[-1].lower() %}
+      <article class="meeting-file-row" data-file-row data-id="{{ file.id }}" data-title="{{ file.title|lower }}" data-kind="{{ file.kind }}" data-format="{{ extension }}" data-date="{{ file.date_key }}" data-search="{{ (file.title ~ ' ' ~ extension ~ ' ' ~ file.width ~ 'x' ~ file.height ~ ' ' ~ file.kind)|lower }}" data-view-url="{{ url_for('meeting_file_view', file_id=file.id) }}" data-download-url="{{ url_for('meeting_file_download', file_id=file.id) }}" data-mimetype="{{ file.mimetype }}">
+        <label class="meeting-file-select"><input type="checkbox" data-file-check aria-label="Pilih {{ file.title }}"></label>
+        <div class="meeting-file-kind {{ 'file-kind-video' if file.kind == 'recording' else 'file-kind-image' }}" aria-hidden="true">{{ '▶' if file.kind == 'recording' else '▧' }}</div>
+        <div class="meeting-file-main"><b>{{ file.title }}</b><span>{{ 'Rekaman layar' if file.kind == 'recording' else 'Screenshot' }} · {{ extension|upper }} · {{ file.width }} × {{ file.height }}</span></div>
+        <div class="meeting-file-meta"><time>{{ file.date_key }}</time><span>{{ file.size_label }}</span></div>
+        <a class="outline meeting-file-open" href="{{ url_for('meeting_file_view', file_id=file.id) }}" target="_blank" rel="noopener">Lihat</a>
+      </article>{% endfor %}
+    </div>{% else %}<div class="meeting-empty" data-gallery-empty>Belum ada screenshot atau rekaman yang disimpan di web.</div>{% endif %}
+    <div class="meeting-gallery-empty-filter" data-gallery-no-results hidden>Tidak ada file yang cocok dengan pencarian atau filter.</div>
+    <div class="meeting-gallery-preview" data-gallery-preview hidden><div class="meeting-preview-toolbar"><span><b data-preview-title>Pratinjau</b><small data-preview-position></small></span><div><button type="button" class="outline" data-preview-prev>Sebelumnya</button><button type="button" class="outline" data-preview-next>Berikutnya</button><button type="button" class="outline" data-close-preview>Tutup</button></div></div><div data-gallery-player></div></div>
+  </section>
+</div>

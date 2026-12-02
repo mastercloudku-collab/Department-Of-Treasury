@@ -1,0 +1,25 @@
+body.login-arrival #login-arrival-particles {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+body.login-arrival #app-sidebar,
+body.login-arrival header,
+body.login-arrival #main-content {
+  animation: sig-login-page-enter 850ms cubic-bezier(.2,.7,.25,1) both;
+}
+
+@keyframes sig-login-page-enter {
+  from { opacity: .25; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.login-arrival #app-sidebar,
+  body.login-arrival header,
+  body.login-arrival #main-content { animation: none; }
+}

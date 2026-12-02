@@ -1,0 +1,70 @@
+.data-table-panel[data-dataset="ics_alamat"] {
+  overflow: hidden;
+  border: 1px solid #d6e4da;
+  border-radius: 13px;
+  box-shadow: 0 8px 24px rgb(35 68 46 / 8%);
+}
+.data-table-panel[data-dataset="ics_alamat"] > .panel-head { padding: 0 20px; }
+.data-table-panel[data-dataset="ics_alamat"] .table-scroll { max-height: 70vh; overflow: auto; }
+.data-table-panel[data-dataset="ics_alamat"] table {
+  width: max-content;
+  min-width: 1600px;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.data-table-panel[data-dataset="ics_alamat"] thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 11px 10px;
+  background: linear-gradient(180deg, #326b4e, #24563d);
+  border-color: #24563d;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: normal;
+}
+#main-content .data-table-panel[data-dataset="ics_alamat"] thead th {
+  background: linear-gradient(180deg, #326b4e, #24563d) !important;
+  color: #fff !important;
+}
+.data-table-panel[data-dataset="ics_alamat"] tbody tr:nth-child(even) { background: #f3f8f4; }
+.data-table-panel[data-dataset="ics_alamat"] tbody tr:hover { background: #e8f3eb; }
+.data-table-panel[data-dataset="ics_alamat"] tbody td {
+  padding: 10px 11px;
+  border-bottom-color: #e2ece5;
+  color: #3c5546;
+  font-size: 10px;
+  line-height: 1.5;
+  vertical-align: top;
+  white-space: normal;
+}
+.data-table-panel[data-dataset="ics_alamat"] tr > :nth-child(1) { width: 38px; }
+.data-table-panel[data-dataset="ics_alamat"] tr > :nth-child(2) { width: 45px; }
+.data-table-panel[data-dataset="ics_alamat"] tr > :nth-child(3) { width: 115px; }
+.data-table-panel[data-dataset="ics_alamat"] tr > :nth-child(4),
+.data-table-panel[data-dataset="ics_alamat"] tr > :nth-child(15) { width: 260px; }
+.data-table-panel[data-dataset="ics_alamat"] tr > :nth-child(5) { width: 120px; }
+.data-table-panel[data-dataset="ics_alamat"] tr > :nth-child(6) { width: 110px; }
+.data-table-panel[data-dataset="ics_alamat"] tr > :nth-child(7) { width: 95px; }
+.data-table-panel[data-dataset="ics_alamat"] tr > :nth-child(8),
+.data-table-panel[data-dataset="ics_alamat"] tr > :nth-child(9) { width: 90px; }
+.data-table-panel[data-dataset="ics_alamat"] tr > :nth-child(10) { width: 100px; }
+.data-table-panel[data-dataset="ics_alamat"] tr > :nth-child(11) { width: 120px; }
+.data-table-panel[data-dataset="ics_alamat"] tr > :nth-child(12) { width: 130px; }
+.data-table-panel[data-dataset="ics_alamat"] tr > :nth-child(13) { width: 140px; }
+.data-table-panel[data-dataset="ics_alamat"] tr > :nth-child(14) { width: 115px; }
+.data-table-panel[data-dataset="ics_alamat"] tr > :nth-child(16) { width: 125px; }
+.data-table-panel[data-dataset="ics_alamat"] .ics-alamat-value {
+  max-height: 100px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+.data-table-panel[data-dataset="ics_alamat"] .row-actions { gap: 6px; }
+.data-table-panel[data-dataset="ics_alamat"] .row-actions .outline,
+.data-table-panel[data-dataset="ics_alamat"] .row-actions .delete { border-radius: 6px; }
+@media (max-width: 800px) {
+  .data-table-panel[data-dataset="ics_alamat"] > .panel-head { padding: 0 13px; }
+}

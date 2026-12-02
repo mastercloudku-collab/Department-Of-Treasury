@@ -1,0 +1,41 @@
+<article class="billing-paper billing-bap-paper" aria-label="Berita Acara Pembayaran">
+  <div class="bap-sheet">
+    <header><h2 data-bap="title">BERITA ACARA PEMBAYARAN</h2><strong data-bap="number">—</strong></header>
+    <p>Yang bertanda tangan di bawah ini:</p>
+    <dl class="bap-details bap-parties">
+      <dt>1. Nama</dt><dd data-doc="nama_penerima">—</dd>
+      <dt>Jabatan</dt><dd><span data-doc="jabatan_penerima">—</span> dalam hal ini bertindak untuk dan atas nama <span data-doc="penerima">—</span>, selanjutnya disebut <strong>PIHAK KESATU</strong>.</dd>
+      <dt>2. Nama</dt><dd data-doc="pengirim">—</dd>
+      <dt>Jabatan</dt><dd><span data-doc="jabatan_pengirim">—</span> dalam hal ini bertindak untuk dan atas nama PT Semen Indonesia (Persero) Tbk, selanjutnya disebut <strong>PIHAK KEDUA</strong>.</dd>
+    </dl>
+    <strong>Berdasarkan PO (Purchase Order)</strong>
+    <dl class="bap-details" data-bap-po></dl>
+    <dl class="bap-details">
+      <dt>Nomor dan tanggal BAOP</dt><dd data-bap="baop">—</dd>
+      <dt>Periode BAOP</dt><dd data-bap="period">—</dd>
+    </dl>
+    <p data-bap="description"></p>
+    <strong class="bap-payment-heading">Perhitungan Pembayaran:</strong>
+    <table class="bap-calculation" aria-label="Perhitungan pembayaran">
+      <colgroup><col class="bap-code"><col><col class="bap-formula"><col class="bap-money"></colgroup>
+      <tbody>
+        {% for code, label, key, formula in bap_payment_rows %}
+        <tr{% if key == 'total' %} class="bap-total"{% elif code.endswith('.') %} class="bap-main-row"{% endif %}>
+          <td>{{ code }}</td><th scope="row">{{ label }}</th><td>{{ formula }}</td>
+          <td{% if key %} data-bap-amount="{{ key }}"{% endif %}>{{ '—' if key else '' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="bap-words">Terbilang <strong data-bap="words">—</strong></p>
+    <p>Demikian Berita Acara ini dibuat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.</p>
+    <p class="billing-letter-extra" data-doc="catatan"></p>
+    <div class="bap-signatures">
+      <div><p class="bap-signature-date" aria-hidden="true">&nbsp;</p><div>PIHAK KESATU<br><strong data-doc="penerima">—</strong></div>
+        <div class="bap-signature-space"></div><strong class="bap-signature-name" data-doc="nama_penerima">—</strong><br><span data-doc="jabatan_penerima">—</span></div>
+      <div><p class="bap-signature-date" data-bap="signature-date">—</p><div>PIHAK KEDUA<br><strong>PT Semen Indonesia (Persero) Tbk</strong></div>
+        <div class="bap-signature-space"><img src="{{ url_for('static', filename='sig-logo.svg') }}" alt="SIG"></div>
+        <strong class="bap-signature-name" data-doc="pengirim">—</strong><br><span data-doc="jabatan_pengirim">—</span></div>
+    </div>
+  </div>
+</article>

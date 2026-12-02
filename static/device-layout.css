@@ -1,0 +1,412 @@
+/* Layout rules shared by the public sign-in page and authenticated app pages. */
+html {
+  scroll-padding-top: 12px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body:not(.auth-body) > #main-content,
+body:not(.auth-body) #main-content > .content,
+body:not(.auth-body) .content > *,
+body:not(.auth-body) .panel,
+body:not(.auth-body) .heading,
+body:not(.auth-body) .banner,
+body:not(.auth-body) .app-header {
+  min-width: 0;
+  max-width: 100%;
+}
+
+body:not(.auth-body) :is(.table-scroll, .table-wrap, .table-wrapper, .data-table-wrap, .report-table-wrap, .screening-table-wrap, .screening-results-wrap, .invoice-grid-scroll, .directory-table-wrap) {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+body:not(.auth-body) :is(img, video, canvas, svg) {
+  max-width: 100%;
+}
+
+@media (max-width: 820px) {
+  body:not(.auth-body) > #main-content {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  body:not(.auth-body) .app-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  body:not(.auth-body) .app-header > .header-navigation,
+  body:not(.auth-body) .app-header > .top-right {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  body:not(.auth-body) .app-header > .header-context {
+    flex: 1 0 100%;
+    min-width: 0;
+  }
+
+  body:not(.auth-body) .content {
+    width: 100%;
+    padding-right: clamp(12px, 3vw, 22px);
+    padding-left: clamp(12px, 3vw, 22px);
+  }
+
+  body:not(.auth-body) :is(.form-grid, .stats, .chart-grid, .dashboard-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body:not(.auth-body) :is(input, select, textarea, button) {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 540px) {
+  body:not(.auth-body) :is(.form-grid, .chart-grid, .dashboard-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body:not(.auth-body) .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body:not(.auth-body) .panel {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  body:not(.auth-body) .app-header > .top-right {
+    flex: 1 0 100%;
+    justify-content: flex-end;
+  }
+
+  body:not(.auth-body) .global-search-form,
+  body:not(.auth-body) .global-search-field {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  body:not(.auth-body) .global-search-form {
+    flex: 1 1 auto;
+  }
+}
+
+/* Portrait phones use one readable login column; the artwork sits below it. */
+@media (max-width: 820px) and (orientation: portrait) {
+  body.auth-body {
+    min-height: 100dvh;
+    height: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    place-items: start center;
+  }
+
+  body.auth-body .auth-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    width: min(560px, 100%);
+    min-height: 0;
+    margin: auto;
+    overflow: hidden;
+  }
+
+  body.auth-body .auth-card {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100% !important;
+    max-width: none;
+    padding: clamp(20px, 5vw, 34px);
+  }
+
+  body.auth-body .auth-background {
+    position: relative !important;
+    grid-column: 1;
+    grid-row: 2;
+    display: block;
+    width: 100%;
+    height: 190px !important;
+    min-height: 190px !important;
+  }
+
+  body.auth-body .auth-background.has-login-animation {
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0;
+    padding: 0;
+  }
+
+  body.auth-body .auth-background .auth-slideshow-stage {
+    min-height: 0;
+  }
+
+  body.auth-body .auth-background .auth-lottie-stage {
+    display: none;
+  }
+
+  body.auth-body .auth-card .brand-sig {
+    margin-bottom: 18px;
+    padding-bottom: 15px;
+  }
+}
+
+@media (max-width: 540px) and (orientation: portrait) {
+  body.auth-body {
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+
+  body.auth-body .auth-layout {
+    width: 100%;
+    border-radius: 14px;
+  }
+
+  body.auth-body .auth-card {
+    padding: 20px clamp(16px, 5vw, 24px) 22px;
+  }
+
+  body.auth-body .auth-card .brand-sig {
+    gap: 10px;
+    margin-bottom: 15px;
+    padding-bottom: 12px;
+  }
+
+  body.auth-body .auth-card .brand-logo {
+    width: 54px;
+  }
+
+  body.auth-body .auth-card .field {
+    margin: 12px 0;
+  }
+
+  body.auth-body .auth-background {
+    display: none !important;
+  }
+  body.auth-body .auth-background.has-login-animation { display: none !important; }
+}
+
+/* Landscape screens use a compact form and a shorter visual panel. */
+@media (orientation: landscape) and (max-height: 680px) {
+  body.auth-body .auth-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+    min-height: 0;
+  }
+
+  body.auth-body .auth-card {
+    padding: 14px clamp(16px, 2.5vw, 28px);
+  }
+
+  body.auth-body .auth-card .auth-contact { display: none; }
+  body.auth-body .auth-card form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; }
+  body.auth-body .auth-card form > label:nth-of-type(1) { grid-column: 1; }
+  body.auth-body .auth-card form > label:nth-of-type(2) { grid-column: 2; }
+  body.auth-body .auth-card form > .auth-save-hint,
+  body.auth-body .auth-card form > .auth-captcha,
+  body.auth-body .auth-card form > label:nth-of-type(3),
+  body.auth-body .auth-card form > .auth-submit { grid-column: 1 / -1; }
+
+  body.auth-body .auth-background.has-login-animation {
+    grid-template-rows: minmax(200px, 1fr) minmax(150px, .75fr);
+    min-height: 0 !important;
+  }
+
+  body.auth-body .auth-background .auth-slideshow-stage,
+  body.auth-body .auth-background .auth-lottie-stage { min-height: 0; }
+}
+
+/* Very short landscape screens keep the form usable and drop the artwork. */
+@media (orientation: landscape) and (max-height: 520px) {
+  body.auth-body {
+    min-height: 100dvh;
+    height: auto;
+    overflow-y: auto;
+    padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+
+  body.auth-body .auth-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    width: min(920px, 100%);
+    min-height: 0;
+    margin: auto;
+  }
+
+  body.auth-body .auth-card {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100% !important;
+    max-width: none;
+    padding: 14px clamp(18px, 3vw, 32px);
+  }
+
+  body.auth-body .auth-card .brand-sig {
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+  }
+
+  body.auth-body .auth-card .auth-access-badge {
+    margin-bottom: 8px;
+  }
+
+  body.auth-body .auth-card .auth-subtitle {
+    margin-bottom: 12px;
+  }
+
+  body.auth-body .auth-card .field {
+    margin: 9px 0;
+  }
+
+  body.auth-body .auth-card .auth-note {
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+
+  body.auth-body .auth-background {
+    display: none !important;
+  }
+  body.auth-body .auth-background.has-login-animation { display: none !important; }
+
+  body.auth-body .auth-card .auth-contact { display: none; }
+  body.auth-body .auth-card form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; }
+  body.auth-body .auth-card form > label:nth-of-type(1) { grid-column: 1; }
+  body.auth-body .auth-card form > label:nth-of-type(2) { grid-column: 2; }
+  body.auth-body .auth-card form > .auth-save-hint,
+  body.auth-body .auth-card form > .auth-captcha,
+  body.auth-body .auth-card form > label:nth-of-type(3),
+  body.auth-body .auth-card form > .auth-submit { grid-column: 1 / -1; }
+}
+
+@media (orientation: landscape) and (max-height: 400px) and (max-width: 700px) {
+  body.auth-body .auth-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    width: min(520px, 100%);
+  }
+
+  body.auth-body .auth-card {
+    grid-column: 1;
+  }
+
+  body.auth-body .auth-background {
+    display: none;
+  }
+}
+
+/* After one minute without input, turn the existing login artwork into a full-screen idle animation. */
+body.auth-body.auth-idle-mode {
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+
+body.auth-body.auth-idle-mode .auth-layout {
+  position: static !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+
+body.auth-body.auth-idle-mode .auth-background.has-login-animation {
+  position: fixed !important;
+  z-index: 2 !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  flex: none !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #07131a !important;
+  box-shadow: none !important;
+}
+
+body.auth-body.auth-idle-mode .auth-slideshow-stage {
+  position: absolute !important;
+  inset: 0 !important;
+  grid-row: auto !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+body.auth-body.auth-idle-mode .auth-slideshow-stage .auth-hero-slide.is-active.is-ready {
+  opacity: .68 !important;
+  transform: none !important;
+}
+
+body.auth-body.auth-idle-mode .auth-lottie-stage {
+  position: absolute !important;
+  z-index: 3 !important;
+  inset: 0 !important;
+  display: grid !important;
+  grid-row: auto !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  pointer-events: none;
+}
+
+body.auth-body.auth-idle-mode .auth-lottie-stage .auth-login-animation {
+  position: absolute !important;
+  inset: 0 !important;
+  width: min(88vw, 1100px) !important;
+  height: min(84vh, 850px) !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  margin: auto;
+  filter: drop-shadow(0 12px 40px #0008);
+  opacity: 0 !important;
+}
+
+body.auth-body .auth-idle-animation {
+  display: none;
+}
+
+body.auth-body.auth-idle-mode .auth-lottie-stage .auth-idle-animation.is-ready {
+  position: absolute !important;
+  z-index: 2 !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  opacity: 1 !important;
+  filter: drop-shadow(0 12px 40px #0008);
+}
+
+body.auth-body.auth-idle-mode .auth-idle-animation svg {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+body.auth-body.auth-idle-mode .auth-card {
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+body.auth-body.auth-idle-mode .auth-carousel-controls { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  body.auth-body.auth-idle-mode .auth-slideshow-stage .auth-hero-slide { transition: none !important; }
+}

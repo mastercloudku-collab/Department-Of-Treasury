@@ -1,0 +1,91 @@
+.directory-sheet { padding: 24px; min-width: 0; max-width: 100%; }
+.directory-toolbar, .directory-actions, .directory-state { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.directory-toolbar { justify-content: space-between; gap: 18px; }
+.directory-toolbar > div:first-child { min-width: 0; }
+.directory-toolbar h2 { font-size: 15px; margin-bottom: 7px; }
+.directory-caption { margin: 0; color: #7b8c82; font-size: 12px; line-height: 1.6; }
+.directory-actions { flex-shrink: 0; }
+.directory-actions button:disabled { opacity: .48; cursor: default; }
+.directory-guide { color: #73877b; font-size: 12px; line-height: 1.8; margin: 20px 0 12px; }
+.directory-state { justify-content: space-between; gap: 8px 20px; margin-bottom: 12px; min-height: 24px; }
+.directory-status { color: #155e50; font-size: 12px; line-height: 1.65; margin: 0; overflow-wrap: anywhere; }
+.directory-status.is-error { color: #a83f35; }
+.directory-status.is-dirty { color: #8a672c; }
+.directory-count { font-size: 11px; color: #809387; white-space: nowrap; }
+.directory-grid-scroll { max-width: 100%; max-height: 65vh; min-height: 240px; border: 1px solid #bdcfc3; border-radius: 6px; overscroll-behavior-x: contain; scrollbar-color: #b9cdbf #f2f6f3; }
+.directory-grid { border-collapse: separate; border-spacing: 0; table-layout: fixed; width: max-content; min-width: 100%; white-space: nowrap; }
+.directory-grid th, .directory-grid td { width: 190px; min-width: 190px; padding: 0; border: 0; border-right: 1px solid #d6e0d9; border-bottom: 1px solid #d6e0d9; color: #2f5040; font-size: 12px; }
+.directory-grid thead th { position: sticky; top: 23px; z-index: 3; height: 40px; padding: 9px 12px; background: #eaf2ed; color: #365d47; font-weight: 600; text-align: left; white-space: normal; line-height: 1.5; box-shadow: 0 1px #bdcfc3; }
+.directory-grid .directory-letters th { top: 0; height: 23px; padding: 3px 10px; background: #f2f6f3; text-align: center; font-size: 10px; font-weight: 500; color: #8b9e91; }
+.directory-grid .directory-number { position: sticky; left: 0; min-width: 48px; width: 48px; text-align: center; background: #f3f7f4; }
+.directory-grid thead .directory-number { z-index: 5; }
+.directory-grid tbody .directory-number { z-index: 2; font-weight: 400; padding: 0 5px; color: #7c9282; }
+.directory-grid .directory-action-column { width: 86px; min-width: 86px; text-align: center; }
+.directory-grid td.directory-action-column { background: #fbfcfb; }
+.directory-grid tbody tr:nth-child(even) td:not(.directory-action-column) { background: #fcfdfc; }
+.directory-grid tbody tr:nth-child(even) .directory-number { background: #f3f7f4; }
+.directory-cell { display: block; width: 100%; min-width: 0; height: 41px; border: 0; border-radius: 0; outline: none; background: transparent; padding: 10px 12px; color: #2f5040; font: inherit; font-size: 12px; text-overflow: ellipsis; }
+.directory-cell:hover { background: #f0f6f1; }
+.directory-cell:focus { position: relative; z-index: 1; outline: 2px solid #27775d; outline-offset: -2px; background: #fff; text-overflow: clip; box-shadow: inset 0 0 0 3px #e4f0e8; }
+.directory-cell[readonly] { color: #7d9184; cursor: progress; }
+.directory-row-delete { background: transparent; color: #8b9b91; font-size: 11px; min-height: 40px; padding: 7px 12px; }
+.directory-row-delete:hover { color: #ad4b40; background: #fff0ed; }
+.directory-row-delete:disabled { cursor: default; opacity: .4; }
+.directory-grid th[data-field="nama_customer"], .directory-grid td[data-field="nama_customer"], .directory-grid th[data-field="nama_project"], .directory-grid td[data-field="nama_project"] { min-width: 230px; width: 230px; }
+.directory-grid th[data-field="alamat"], .directory-grid td[data-field="alamat"], .directory-grid th[data-field="alamat_project"], .directory-grid td[data-field="alamat_project"], .directory-grid th[data-field="email"], .directory-grid td[data-field="email"] { min-width: 240px; width: 240px; }
+.directory-grid th[data-field="jabatan"], .directory-grid td[data-field="jabatan"] { min-width: 250px; width: 250px; }
+.directory-footnote { margin: 12px 0 0; font-size: 11px; }
+@media (max-width: 800px) {
+  .directory-sheet { padding: 16px; }
+  .directory-toolbar { align-items: flex-start; }
+  .directory-actions { gap: 7px; width: 100%; }
+  .directory-actions .outline, .directory-actions .primary { font-size: 11px; padding: 9px 11px; }
+  .directory-guide { font-size: 11px; margin-top: 16px; }
+  .directory-grid-scroll { max-height: 62vh; }
+  .directory-grid th, .directory-grid td { min-width: 170px; width: 170px; }
+  .directory-cell { height: 43px; font-size: 13px; }
+  .directory-state { align-items: flex-start; }
+}
+@media print {
+  .directory-actions, .directory-guide, .directory-state, .directory-action-column { display: none !important; }
+  .directory-grid-scroll { overflow: visible; max-height: none; border: 0; }
+  .directory-grid { width: 100%; table-layout: auto; }
+  .directory-grid th, .directory-grid td { min-width: 0 !important; width: auto !important; }
+  .directory-grid thead th, .directory-grid .directory-number { position: static; }
+  .directory-cell { font-size: 9px; padding: 5px; }
+}
+
+.directory-grid th[data-field="alamat_pajak"], .directory-grid td[data-field="alamat_pajak"] { min-width: 280px; width: 280px; }
+.directory-grid-perpajakan th, .directory-grid-perpajakan td { color: #111; border-color: #d4d4d4; }
+.directory-grid-perpajakan thead th { background: #fff; color: #111; }
+.directory-grid-perpajakan .directory-letters th { background: #686868; color: #fff; }
+.directory-grid-perpajakan th[data-field="nama_perusahaan"], .directory-grid-perpajakan td[data-field="nama_perusahaan"] { width: 230px; min-width: 230px; }
+.directory-grid-perpajakan th[data-field^="alamat_"], .directory-grid-perpajakan td[data-field^="alamat_"] { width: 280px; min-width: 280px; }
+
+.directory-sheet { padding: 22px; border: 1px solid #d5e0ec; border-radius: 14px; background: linear-gradient(150deg, #fff, #f5f8fc); box-shadow: 0 10px 28px rgb(24 52 83 / 8%); }
+.directory-toolbar { align-items: center; margin: -22px -22px 0; padding: 17px 22px; border-bottom: 1px solid #d8e3ef; border-radius: 14px 14px 0 0; background: linear-gradient(115deg, #0b2b59, #174d83 72%, #167694); }
+.directory-toolbar h2 { margin: 0 0 5px; color: #fff; font-size: 19px; font-weight: 750; }
+.directory-caption { color: #d3e5f4; font-size: 11px; }
+.directory-actions { gap: 7px; }
+.directory-actions .outline, .directory-actions .primary { min-height: 36px; padding: 8px 12px; border-radius: 8px; font-size: 10px; font-weight: 650; }
+.directory-actions .outline { border-color: #ffffff55; background: #ffffff12; color: #fff; }
+.directory-actions .outline:hover { border-color: #fff; background: #ffffff24; }
+.directory-actions .primary { border-color: #dcecf8; background: #eff7ff; color: #164673; box-shadow: none; }
+.directory-actions .primary:hover { background: #fff; }
+.directory-actions button:disabled { opacity: .55; }
+.directory-guide { margin: 14px 0 10px; color: #526982; font-size: 11px; line-height: 1.7; }
+.directory-status { color: #17633d; font-size: 11px; font-weight: 650; }
+.directory-count { color: #536c86; font-size: 10px; font-weight: 650; }
+.directory-grid-scroll { min-height: 280px; border-color: #cbd9e7; border-radius: 9px; background: #fff; scrollbar-color: #9cb3ca #edf2f7; }
+#directory-sheet .directory-grid thead tr:not(.directory-letters) th { border-right-color: #55718d; border-bottom-color: #173e69; background: linear-gradient(110deg, #173e69, #275b89); color: #fff; font-size: 11px; font-weight: 700; }
+#directory-sheet .directory-grid .directory-letters th { border-right-color: #d4e0eb; border-bottom-color: #d4e0eb; background: #e9f1f8; color: #526e89; font-size: 9px; font-weight: 700; }
+#directory-sheet .directory-grid .directory-number { background: #eef3f8; color: #59738d; }
+#directory-sheet .directory-grid tbody tr:nth-child(even) td:not(.directory-action-column) { background: #f5f8fc; }
+#directory-sheet .directory-grid td { border-color: #d7e1eb; color: #2a435c; }
+#directory-sheet .directory-cell { height: 43px; padding: 10px 12px; color: #233c55; font-size: 12px; }
+#directory-sheet .directory-cell:hover { background: #edf5fc; }
+#directory-sheet .directory-cell:focus { outline-color: #287fc0; box-shadow: inset 0 0 0 3px #d9edf9; }
+#directory-sheet .directory-row-delete { color: #60768b; }
+#directory-sheet .directory-row-delete:hover { color: #a83232; background: #fff0ee; }
+.directory-footnote { margin-top: 10px; color: #61758a; font-size: 10px; }
+@media (max-width: 800px) { .directory-sheet { padding: 15px; } .directory-toolbar { margin: -15px -15px 0; padding: 15px; } .directory-toolbar h2 { font-size: 17px; } }

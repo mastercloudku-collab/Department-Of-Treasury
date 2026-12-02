@@ -1,0 +1,32 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "SIG: cek gambar dan buat kedua ZIP",
+			"type": "process",
+			"command": "${workspaceFolder}/.venv/Scripts/python.exe",
+			"args": ["scripts/package_deploy.py"],
+			"options": {"cwd": "${workspaceFolder}"},
+			"problemMatcher": []
+		},
+		{
+			"label": "SIG: pantau kode dan gambar + ZIP otomatis",
+			"type": "process",
+			"command": "${workspaceFolder}/.venv/Scripts/python.exe",
+			"args": ["dev.py"],
+			"options": {"cwd": "${workspaceFolder}"},
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Jalankan aplikasi Flask",
+			"type": "shell",
+			"command": ".\\.venv\\Scripts\\python.exe",
+			"args": [
+				"app.py"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		}
+	]
+}

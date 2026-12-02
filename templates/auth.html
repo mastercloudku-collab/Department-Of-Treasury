@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0f4c3f"><meta name="description" content="SIG — Department Of Treasury. Platform System Keuangan dan Management."><title>{{ 'Siapkan akun' if mode == 'setup' else 'Masuk' }} — SIG | Department Of Treasury</title><link rel="icon" type="image/png" href="{{ url_for('static', filename='Gemini_Generated_Image_New.png', v=2) }}"><link rel="stylesheet" href="{{ url_for('static', filename='styles.css', v=4) }}"><link rel="stylesheet" href="{{ url_for('static', filename='responsive.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='auth.css', v=48) }}"><link rel="stylesheet" href="{{ url_for('static', filename='glow-theme.css', v=22) }}"><link rel="stylesheet" href="{{ url_for('static', filename='tooltips.css', v=1) }}"><link rel="stylesheet" href="{{ url_for('static', filename='micro-motion.css', v=2) }}"><link rel="stylesheet" href="{{ url_for('static', filename='ink-spread.css', v=2) }}"><script src="{{ url_for('static', filename='ink-spread.js', v=2) }}" defer></script><link rel="stylesheet" href="{{ url_for('static', filename='tailwind.css', v=1) }}"><link rel="stylesheet" href="{{ url_for('static', filename='file-transfers.css', v=3) }}"><link rel="stylesheet" href="{{ url_for('static', filename='device-layout.css', v=6) }}"></head>
+<body class="auth-body min-h-screen antialiased">
+{% macro field_icon(kind) -%}<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{% if kind == 'user' %}<circle cx="10" cy="6" r="3"/><path d="M4 17v-2a6 6 0 0 1 12 0v2"/>{% else %}<rect x="4" y="8" width="12" height="10" rx="2"/><path d="M6 8V6a4 4 0 0 1 8 0v2M10 12v2"/>{% endif %}</svg>{%- endmacro %}
+  <main class="auth-layout">
+    <h1 class="auth-portal-title">SIG Secure Portal</h1>
+    <section class="auth-background auth-carousel{{ ' has-login-animation' if mode == 'login' }}" aria-label="Ilustrasi SIG" data-auth-gallery>
+      <div class="auth-slideshow-stage">
+      <div class="auth-hero-fallback" aria-hidden="true">
+        <svg class="auth-factory-art" viewBox="0 0 600 400" fill="none"><circle cx="460" cy="100" r="85" fill="currentColor" opacity=".04"/><path d="M35 320H565M85 320V222L165 180V222L245 180V320M245 250H365V320M365 320V156H407V320M423 320V122H457V320M475 320V196H517V320M99 260H222M99 280H222M267 275H342" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M382 135c-30-30 24-44-4-72m63 39c-24-24 20-36-3-62" stroke="currentColor" stroke-width="2" opacity=".35"/></svg>
+        <div class="auth-hero-fallback-copy"><span class="auth-hero-eyebrow">SIG WORKSPACE</span><strong>Terhubung.<br>Bergerak maju.</strong><p>Department Of Treasury</p></div>
+      </div>
+      {% if mode == 'login' %}
+      {% for slide in login_slides %}<img class="auth-hero-slide{% if loop.first %} is-active{% endif %}" src="{{ slide.url }}"{% if slide.fallback %} data-fallback-src="{{ slide.fallback }}"{% endif %} alt="{{ slide.alt }}"{% if loop.first %} fetchpriority="high"{% else %} aria-hidden="true" loading="lazy"{% endif %} decoding="async">{% endfor %}
+      {% endif %}
+      </div>
+      {% if mode == 'login' %}<div class="auth-lottie-stage">
+        <div id="auth-login-animation" class="auth-login-animation is-active" data-player-url="{{ url_for('static', filename='vendor/lottie/lottie.min.js') }}" data-animation-url="{{ url_for('static', filename='login-animation.json') }}" role="presentation" aria-hidden="false"></div>
+        <div id="auth-dashboard-animation" class="auth-login-animation" data-animation-url="{{ url_for('static', filename='dashboard-animation.json') }}" role="presentation" aria-hidden="true"></div>
+        <div id="auth-dashboard-2-animation" class="auth-login-animation" data-animation-url="{{ url_for('static', filename='dashboard-animation-2.json') }}" role="presentation" aria-hidden="true"></div>
+        <div id="auth-idle-animation" class="auth-idle-animation" data-animation-url="{{ url_for('static', filename='Bye Bye.json') }}" aria-hidden="true"></div>
+      </div>{% endif %}
+    </section>
+    <section class="auth-card" aria-labelledby="auth-heading">
+    <button class="auth-drag-handle" type="button" aria-label="Geser panel login" title="Geser panel login"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><circle cx="7" cy="6" r="1.2"/><circle cx="13" cy="6" r="1.2"/><circle cx="7" cy="10" r="1.2"/><circle cx="13" cy="10" r="1.2"/><circle cx="7" cy="14" r="1.2"/><circle cx="13" cy="14" r="1.2"/></svg></button>
+    {% include 'brand.html' %}
+    <span class="auth-access-badge"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m10 2 7 3v5c0 4-7 8-7 8s-7-4-7-8V5l7-3Z"/><path d="m7 10 2 2 4-4"/></svg>{{ 'PENYIAPAN AKUN' if mode == 'setup' else 'SIG WORKSPACE' }}</span>
+    <h1 id="auth-heading">{{ 'Siapkan akun usaha' if mode == 'setup' else ('Atur ulang kata sandi' if mode == 'reset' else 'Selamat datang kembali') }}</h1>
+    <p class="subtitle auth-subtitle">{{ 'Buat akun pemilik untuk mulai mengelola data usaha Anda.' if mode == 'setup' else ('Buat kata sandi baru untuk akun lokal Anda.' if mode == 'reset' else 'Masuk untuk melanjutkan ke data dan dokumen Anda.') }}</p>
+    {% for category, message in get_flashed_messages(with_categories=true) %}<p class="flash {{ category }}" role="status">{{ message }}</p>{% endfor %}
+    {% if mode == 'login' and not configured %}
+      {% if setup_available %}<p class="notice">Akun belum disiapkan.</p><a class="primary auth-submit" href="{{ url_for('setup') }}">Siapkan akun pemilik →</a>
+      {% else %}<p class="notice">Akun pemilik belum dibuat. Hubungi pengelola aplikasi untuk mengaktifkan pembuatan akun.</p>{% endif %}
+    {% else %}
+    <form id="auth-form" method="post" action="{{ url_for('reset_password' if mode == 'reset' else mode) }}" autocomplete="on">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      {% if mode == 'setup' and requires_setup_token %}<label class="field">Token penyiapan<span class="auth-input">{{ field_icon('lock') }}<input type="password" name="setup_token" required autocomplete="off" placeholder="Masukkan token penyiapan"></span><small class="muted">Gunakan token dari pengelola hosting Anda.</small></label>{% endif %}
+      <label class="field">Nama pengguna<span class="auth-input">{{ field_icon('user') }}<input name="username" required minlength="3" maxlength="50" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Masukkan nama pengguna" autofocus></span></label>
+      <label class="field">Kata sandi<span class="auth-input auth-password-wrap">{{ field_icon('lock') }}<input id="auth-password" type="password" name="password" required placeholder="Masukkan kata sandi" {% if mode in ('setup', 'reset') %}minlength="12" maxlength="128" autocomplete="new-password"{% else %}maxlength="1024" autocomplete="current-password"{% endif %}><button class="auth-password-toggle" type="button" data-password-toggle aria-label="Tampilkan kata sandi" aria-pressed="false" title="Tampilkan kata sandi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="auth-eye-slash" d="m3 3 18 18"/></svg></button></span></label>
+      {% if mode == 'login' %}<small class="auth-save-hint">Browser dapat menawarkan untuk menyimpan akun dan sandi setelah Anda berhasil masuk.</small>{% endif %}
+      {% if mode in ('setup', 'reset') %}<label class="field">Ulangi kata sandi<span class="auth-input auth-password-wrap">{{ field_icon('lock') }}<input id="auth-password-confirm" type="password" name="confirm_password" required minlength="12" maxlength="128" autocomplete="new-password" placeholder="Masukkan kembali kata sandi"><button class="auth-password-toggle" type="button" data-password-toggle aria-label="Tampilkan kata sandi" aria-pressed="false" title="Tampilkan kata sandi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="auth-eye-slash" d="m3 3 18 18"/></svg></button></span></label><p class="small">Gunakan minimal 12 karakter. Penyiapan ditutup setelah akun dibuat.</p>{% endif %}
+      {% if mode == 'login' %}
+      <input id="login-captcha-id" type="hidden" name="captcha_id" value="{{ session.login_captcha.id }}">
+      <div class="auth-captcha" data-captcha-refresh-url="{{ url_for('login') }}">
+        <img id="login-captcha-image" src="data:image/png;base64,{{ captcha_image }}" width="216" height="56" alt="Gambar kode CAPTCHA">
+        <a id="login-captcha-refresh" href="{{ url_for('login') }}">Muat kode baru</a>
+        <span class="auth-captcha-countdown" data-captcha-countdown aria-hidden="true">Kode berubah dalam 15 detik</span>
+        <span class="sr-only" data-captcha-status role="status" aria-live="polite"></span>
+      </div>
+      <label class="field">Kode CAPTCHA<span class="auth-input">{{ field_icon('lock') }}<input type="text" name="captcha_answer" required minlength="6" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Ketik kode pada gambar"></span></label>
+      {% endif %}
+      <button class="primary auth-submit" type="submit"><span>{{ 'Buat akun pemilik' if mode == 'setup' else ('Simpan kata sandi baru' if mode == 'reset' else 'Masuk ke SIG') }}</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></button>
+    </form>
+    {% endif %}
+    {% if mode == 'login' and configured and not config.PRODUCTION %}<p class="auth-save-hint"><a href="{{ url_for('reset_password') }}">Lupa atau atur ulang kata sandi?</a></p>{% endif %}
+    {% if mode == 'reset' %}<p class="auth-save-hint"><a href="{{ url_for('login') }}">Kembali ke halaman masuk</a></p><p class="small">Pengaturan ulang tersedia hanya dari komputer yang menjalankan aplikasi.</p>{% endif %}
+    {% if mode == 'login' %}<div class="auth-contact"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 9v5M10 6v1"/></svg><p>Gunakan nama pengguna yang terdaftar. Perlu bantuan?<br><strong>Muzaqqi</strong> <span>· 085183095344</span></p></div>{% endif %}
+    <p class="auth-note">SIG · Department Of Treasury</p>
+    <p class="auth-release">Versi {{ app_version }} · Diperbarui {{ app_release_date }}</p>
+    </section>
+  </main>
+<script src="{{ url_for('static', filename='tooltips.js', v=1) }}" defer></script><script src="{{ url_for('static', filename='login-carousel.js', v=11) }}" defer></script><script src="{{ url_for('static', filename='login-animation.js', v=7) }}" defer></script><script src="{{ url_for('static', filename='login-panel-swap.js', v=2) }}" defer></script>
+<script src="{{ url_for('static', filename='auth.js', v=5) }}" defer></script>
+{% if config.LIVE_RELOAD %}<script src="{{ url_for('static', filename='dev-reload.js') }}" data-revision="{{ config.DEV_REVISION }}" defer></script>{% endif %}
+<script src="{{ url_for('static', filename='file-transfers.js', v=2) }}" defer></script></body></html>

@@ -1,0 +1,12 @@
+.action-manual-panel { overflow: visible; }
+.action-manual-scroll { overflow-x: auto; }
+.action-manual-table { min-width: 980px; width: 100%; border-collapse: collapse; }
+.action-manual-table th { padding: 10px 8px; background: #f1f6f2; color: #5b7565; font-size: 10px; white-space: nowrap; }
+.action-manual-table td { padding: 5px; border-bottom: 1px solid #edf2ee; }
+.action-manual-table input, .action-manual-table select { width: 100%; min-height: 36px; padding: 7px 8px; border: 1px solid #d7e3da; border-radius: 5px; background: #fff; color: #315540; font-size: 11px; }
+.action-manual-table input:focus, .action-manual-table select:focus { outline: 2px solid #9fc5aa; outline-offset: -1px; background: #f8fff9; }
+.action-manual-table .action-row-number { width: 38px; text-align: center; color: #7d9184; font-size: 11px; }
+.action-manual-table td:last-child { width: 58px; }
+.action-manual-table .action-remove-row { padding: 7px 6px; font-size: 10px; }
+.action-manual-panel .modal-actions { align-items: center; justify-content: flex-start; margin-top: 14px; }
+@media (max-width: 640px) { .action-manual-panel { padding: 15px 12px; } .action-manual-panel .panel-head { align-items: flex-start; } }

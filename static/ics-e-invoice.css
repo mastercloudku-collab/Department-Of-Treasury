@@ -1,0 +1,472 @@
+.ics-e-invoice-workspace { display: grid; gap: 20px; color: #284538; }
+.ics-e-invoice-toolbar {
+  display: grid;
+  grid-template-columns: minmax(230px, 1fr) minmax(320px, 1.2fr) auto;
+  align-items: end;
+  gap: 20px;
+  padding: 20px 22px;
+  border: 1px solid #d6e5da;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fff, #f1f7f3);
+  box-shadow: 0 8px 22px rgb(38 71 49 / 7%);
+}
+.ics-e-invoice-toolbar h2 { margin: 3px 0 5px; color: #1f5139; font-size: 19px; }
+.ics-e-invoice-toolbar p { margin: 0; color: #6b7e71; font-size: 11px; line-height: 1.6; }
+.ics-e-invoice-eyebrow { color: #62816c; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+.ics-e-invoice-source-form { display: grid; gap: 7px; }
+.ics-e-invoice-source-form label { color: #3d5948; font-size: 10px; font-weight: 700; }
+.ics-e-invoice-source-form > div { display: flex; gap: 8px; }
+.ics-e-invoice-source-form select { flex: 1; min-width: 0; min-height: 38px; padding: 7px 10px; border: 1px solid #d2e1d7; border-radius: 7px; background: #fff; color: #304f3e; font: inherit; font-size: 11px; }
+.ics-e-invoice-source-form .primary, .ics-e-invoice-print { min-height: 38px; border-radius: 7px; white-space: nowrap; }
+.ics-e-invoice-sheet { width: min(100%, 1120px); margin: 0 auto; padding: 25px 30px; border: 1px solid #cad8ce; background: #fff; box-shadow: 0 12px 32px rgb(25 52 34 / 12%); color: #17281d; }
+.ics-e-invoice-document-header { display: grid; grid-template-columns: 1fr 1.5fr auto; align-items: center; gap: 16px; padding-bottom: 13px; border-bottom: 2px solid #26372b; }
+.ics-e-invoice-brand { display: flex; align-items: center; gap: 10px; }
+.ics-e-invoice-brand img { width: 74px; height: 52px; object-fit: contain; }
+.ics-e-invoice-brand-address {
+  display: grid;
+  margin: 0;
+  color: #111;
+  font: 400 7px/1.2 Arial, sans-serif;
+  text-align: center;
+}
+.ics-e-invoice-title { text-align: center; }
+.ics-e-invoice-title h1 { margin: 0; color: #202c23; font-size: 16px; letter-spacing: 0; }
+.ics-e-invoice-number { min-width: 120px; padding: 9px 12px; border: 1px solid #d3bd40; background: #fff9c9; text-align: center; }
+.ics-e-invoice-number span { display: block; font-size: 8px; font-weight: 800; }
+.ics-e-invoice-number strong { display: block; margin-top: 4px; color: #a02020; font-size: 15px; }
+.ics-e-invoice-meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0 0 16px; border: 1px solid #526158; border-top: 0; }
+.ics-e-invoice-meta > div { min-height: 49px; padding: 7px 9px; border-right: 1px solid #d2d9d4; border-bottom: 1px solid #d2d9d4; }
+.ics-e-invoice-meta > div:nth-child(4n) { border-right: 0; }
+.ics-e-invoice-meta span, .ics-e-invoice-meta strong { display: block; }
+.ics-e-invoice-meta span { margin-bottom: 4px; color: #64756a; font-size: 8px; text-transform: uppercase; letter-spacing: .05em; }
+.ics-e-invoice-meta strong { overflow-wrap: anywhere; font-size: 10px; font-weight: 600; }
+.ics-e-invoice-meta .ics-e-invoice-address { grid-column: span 2; }
+.ics-e-invoice-lines { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.ics-e-invoice-lines th, .ics-e-invoice-lines td { padding: 8px 10px; border: 1px solid #33443a; color: #17281d; font-size: 10px; }
+.ics-e-invoice-lines thead th { background: #edf2ee; font-size: 9px; letter-spacing: .06em; }
+.ics-e-invoice-lines th:first-child, .ics-e-invoice-lines td:first-child { width: 42px; text-align: center; }
+.ics-e-invoice-lines th:last-child, .ics-e-invoice-lines td:last-child { width: 190px; text-align: right; }
+.ics-e-invoice-lines td:last-child { font-variant-numeric: tabular-nums; }
+.ics-e-invoice-total td { background: #f1f5f2; font-weight: 800; }
+.ics-e-invoice-notes { display: grid; grid-template-columns: 160px 1fr; gap: 10px; margin-top: 14px; padding: 10px 12px; border: 1px solid #d7e1da; background: #f8faf8; font-size: 9px; }
+.ics-e-invoice-notes p { margin: 0; white-space: pre-wrap; }
+.ics-e-invoice-signatures { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; margin-top: 38px; text-align: center; }
+.ics-e-invoice-signatures > div { display: grid; min-height: 85px; grid-template-rows: auto 1fr auto auto; gap: 5px; font-size: 9px; }
+.ics-e-invoice-signatures strong { align-self: end; padding-top: 28px; border-bottom: 1px solid #394a3e; font-size: 10px; }
+.ics-e-invoice-signatures small { color: #637368; }
+.ics-e-invoice-empty { padding: 35px; border: 1px dashed #cbdccf; border-radius: 12px; background: #f8fbf9; text-align: center; }
+.ics-e-invoice-empty p { color: #687c70; font-size: 11px; }
+.ics-e-invoice-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 18px;
+  background-color: #fbfcfb;
+  background-image: linear-gradient(#e8ece9 1px, transparent 1px), linear-gradient(90deg, #e8ece9 1px, transparent 1px);
+  background-size: 24px 24px;
+  border: 1px solid #d8e0da;
+  overflow: auto;
+}
+.ics-e-invoice-stage .ics-e-invoice-sheet {
+  width: 100%;
+  min-width: 600px;
+  min-height: 615px;
+  margin: 0;
+  padding: 0;
+  border: 2px solid #252525;
+  box-shadow: none;
+  background: #fff;
+  color: #111;
+  font-family: Arial, sans-serif;
+}
+.ics-e-invoice-stage .ics-e-invoice-document-header {
+  grid-template-columns: 120px 1fr;
+  gap: 0;
+  min-height: 72px;
+  padding: 5px 10px;
+  border-bottom: 1px solid #333;
+}
+.ics-e-invoice-stage .ics-e-invoice-brand {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  align-content: center;
+  padding-right: 8px;
+}
+.ics-e-invoice-stage .ics-e-invoice-brand img { width: 82px; height: 43px; }
+.ics-e-invoice-stage .ics-e-invoice-title { position: relative; align-self: stretch; padding: 7px 6px 0; border-left: 0; text-align: center; }
+.ics-e-invoice-parties { display: grid; grid-template-columns: 1fr; min-height: 105px; border-bottom: 1px solid #333; }
+.ics-e-invoice-company-note { display: grid; align-content: center; gap: 3px; padding: 8px 10px; border-right: 0; font-size: 7px; }
+.ics-e-invoice-company-note strong { font-size: 8px; }
+.ics-e-invoice-company-note span { color: #222; }
+.ics-e-invoice-received { display: grid; align-content: start; padding: 8px 10px; font-size: 7px; }
+.ics-e-invoice-received > div { display: grid; grid-template-columns: 82px 10px 1fr; padding: 2px 0; }
+.ics-e-invoice-received b { font-weight: 400; }
+.ics-e-invoice-received strong { font-weight: 400; overflow-wrap: anywhere; }
+.ics-e-invoice-stage .ics-e-invoice-lines { margin: 0; border-collapse: collapse; }
+.ics-e-invoice-stage .ics-e-invoice-lines th,
+.ics-e-invoice-stage .ics-e-invoice-lines td { padding: 4px 7px; border: 1px solid #333; color: #111; font-size: 7px; }
+.ics-e-invoice-stage .ics-e-invoice-lines thead th { height: 23px; background: #fff; font-size: 8px; }
+.ics-e-invoice-stage .ics-e-invoice-lines th:first-child,
+.ics-e-invoice-stage .ics-e-invoice-lines td:first-child { width: 26px; }
+.ics-e-invoice-stage .ics-e-invoice-lines th:last-child,
+.ics-e-invoice-stage .ics-e-invoice-lines td:last-child { width: 115px; }
+.ics-e-invoice-stage .ics-e-invoice-lines tbody tr:not(.ics-e-invoice-total) { height: 22px; }
+.ics-e-invoice-stage .ics-e-invoice-total td { height: 27px; background: #fff; font-weight: 700; }
+.ics-e-invoice-bottom { position: relative; display: grid; grid-template-columns: 1.3fr .8fr 1.1fr; grid-template-rows: 34px 135px; border-top: 1px solid #333; }
+.ics-e-invoice-amount-words { grid-column: 1 / -1; display: grid; grid-template-columns: 95px 1fr; align-items: center; padding: 4px 9px; border-bottom: 1px solid #333; font-size: 7px; }
+.ics-e-invoice-amount-words b { font-style: italic; }
+.ics-e-invoice-bank { display: grid; align-content: center; gap: 3px; padding: 10px 12px; font-size: 7px; text-align: center; }
+.ics-e-invoice-bank strong { font-size: 8px; }
+.ics-e-invoice-bank span { overflow-wrap: anywhere; }
+.ics-e-invoice-due { align-self: center; display: grid; gap: 5px; padding: 9px 6px; border: 1px solid #333; font-size: 7px; text-align: center; }
+.ics-e-invoice-due strong { font-size: 8px; }
+.ics-e-invoice-footer { display: flex; justify-content: space-between; gap: 8px; padding: 4px 8px; border-top: 1px solid #333; font-size: 6px; }
+.ics-e-invoice-register-box { display: grid; grid-template-columns: 1fr 42px; align-items: center; border: 1px solid #222; background: #fff400; color: #111; text-align: center; }
+.ics-e-invoice-register-box strong { grid-column: 1 / -1; padding: 5px 3px; font-size: 7px; line-height: 1.2; }
+.ics-e-invoice-register-box span { padding: 5px 2px; border-top: 1px solid #222; font-size: 7px; font-weight: 800; }
+.ics-e-invoice-register-box b { min-height: 24px; padding: 4px 2px; border: 1px solid #222; background: #f32c20; color: #111; font-size: 9px; }
+@media (max-width: 850px) {
+  .ics-e-invoice-toolbar { grid-template-columns: 1fr; }
+  .ics-e-invoice-document-header { grid-template-columns: 1fr auto; }
+  .ics-e-invoice-title { grid-row: 2; grid-column: 1 / -1; }
+  .ics-e-invoice-meta { grid-template-columns: repeat(2, 1fr); }
+  .ics-e-invoice-meta > div:nth-child(2n) { border-right: 0; }
+  .ics-e-invoice-meta .ics-e-invoice-address { grid-column: 1 / -1; }
+}
+@page { size: A4 portrait; margin: 10mm; }
+@media print {
+  body * { visibility: hidden !important; }
+  .ics-e-invoice-stage, .ics-e-invoice-stage * { visibility: visible !important; }
+  .ics-e-invoice-stage { position: absolute; inset: 0; display: grid; grid-template-columns: 100%; gap: 0; width: 100%; max-width: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: visible; }
+  .ics-e-invoice-stage .ics-e-invoice-sheet { position: relative; inset: auto; min-width: 0; min-height: 0; width: 100%; aspect-ratio: auto; }
+  .ics-e-invoice-document-header { padding-bottom: 8px; }
+  .ics-e-invoice-parties { min-height: 95px; }
+  .ics-e-invoice-bottom { grid-template-rows: 30px 115px; }
+}
+
+/* Keep the generated receipt readable at screen size and in print. */
+.ics-e-invoice-stage .ics-e-invoice-sheet { width: min(100%, 660px); min-height: 660px; justify-self: center; }
+.ics-e-invoice-stage .ics-e-invoice-document-header { grid-template-columns: 26% 1fr; min-height: 82px; }
+.ics-e-invoice-stage .ics-e-invoice-brand img { width: 82px; height: 43px; }
+.ics-e-invoice-parties { min-height: 66px; }
+.ics-e-invoice-company-note,
+.ics-e-invoice-received { font-size: 7px; }
+.ics-e-invoice-company-note strong { font-size: 8px; }
+.ics-e-invoice-company-note { gap: 2px; padding: 5px 8px; }
+.ics-e-invoice-received { padding: 5px 8px; }
+.ics-e-invoice-received > div { grid-template-columns: 58px 10px 1fr; padding: 2px 0; }
+.ics-e-invoice-stage .ics-e-invoice-lines th,
+.ics-e-invoice-stage .ics-e-invoice-lines td { padding: 5px 8px; font-size: 8px; line-height: 1.3; }
+.ics-e-invoice-stage .ics-e-invoice-lines th { padding: 4px 8px; font-size: 9px; }
+.ics-e-invoice-stage .ics-e-invoice-lines thead th { height: 22px; font-size: 9px; }
+.ics-e-invoice-stage .ics-e-invoice-lines th:first-child,
+.ics-e-invoice-stage .ics-e-invoice-lines td:first-child { width: 40px; }
+.ics-e-invoice-stage .ics-e-invoice-lines th:last-child,
+.ics-e-invoice-stage .ics-e-invoice-lines td:last-child { width: 120px; }
+.ics-e-invoice-stage .ics-e-invoice-lines tbody tr:not(.ics-e-invoice-total) { height: 24px; }
+.ics-e-invoice-stage .ics-e-invoice-total td { height: 27px; font-size: 8px; }
+.ics-e-invoice-bottom { grid-template-columns: 1.45fr .65fr 1fr; grid-template-rows: 250px; }
+.ics-e-invoice-amount-words { grid-template-columns: 40px 128px minmax(0, 1fr) 120px; min-height: 38px; padding: 4px 0; border: 1px solid #333; font-size: 8px; line-height: 1.35; }
+.ics-e-invoice-bank,
+.ics-e-invoice-due { font-size: 7px; }
+.ics-e-invoice-bank { align-content: start; padding: 50px 10px 8px; font-size: 8px; }
+.ics-e-invoice-bank strong,
+.ics-e-invoice-due strong { font-size: 8px; }
+.ics-e-invoice-footer { padding: 4px 7px; font-size: 6px; }
+.ics-e-invoice-top-grid { display: grid; grid-template-columns: 26% minmax(0, 1fr); min-height: 198px; border-bottom: 1px solid #333; }
+.ics-e-invoice-top-grid .ics-e-invoice-brand { align-content: center; justify-items: center; gap: 5px; padding: 10px 8px; border-right: 1px solid #333; }
+.ics-e-invoice-top-grid .ics-e-invoice-brand img { width: 118px; height: 60px; }
+.ics-e-invoice-top-content { display: grid; grid-template-rows: 78px minmax(0, 1fr); min-width: 0; }
+.ics-e-invoice-top-content .ics-e-invoice-document-header { display: block; min-height: 78px; padding: 0; border-bottom: 1px solid #333; }
+.ics-e-invoice-top-content .ics-e-invoice-title { height: 100%; padding: 17px 8px 0; border: 0; }
+.ics-e-invoice-top-content .ics-e-invoice-title h1 {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transform: translateX(-60px);
+}
+.ics-e-invoice-top-content .ics-e-invoice-title p {
+  position: absolute;
+  inset: auto 8px 4px;
+  margin: 0;
+  color: #111;
+  font-size: 10px;
+  line-height: 1.25;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.ics-e-invoice-top-content .ics-e-invoice-parties { min-height: 0; border: 0; }
+.ics-e-invoice-top-content .ics-e-invoice-received { align-content: start; padding: 8px 0 6px 0; font-size: 10px; }
+.ics-e-invoice-top-content .ics-e-invoice-received > div { grid-template-columns: 72px 9px minmax(0, 1fr); padding: 2px 0; line-height: 1.35; }
+.ics-e-invoice-top-content .ics-e-invoice-received strong { font-weight: 700; }
+.ics-e-invoice-stage .ics-e-invoice-lines thead th { height: 16px; }
+.ics-e-invoice-stage .ics-e-invoice-lines tbody td { border-top: 0; border-bottom: 0; }
+.ics-e-invoice-stage .ics-e-invoice-lines tbody tr:last-child td { height: 79px; border-bottom: 1px solid #333; }
+.ics-e-invoice-stage .ics-e-invoice-lines-spacer td { padding: 0; }
+.ics-e-invoice-amount-words { grid-template-columns: 40px 128px minmax(0, 1fr) 120px; min-height: 38px; }
+.ics-e-invoice-words-no { border-right: 1px solid #333; }
+.ics-e-invoice-amount-words b { padding-left: 20px; }
+.ics-e-invoice-words-text { padding: 0 8px; font-style: italic; }
+.ics-e-invoice-amount-words > strong { padding: 0 8px; border-left: 1px solid #333; font-size: 8px; text-align: right; white-space: nowrap; }
+.ics-e-invoice-bank { gap: 3px; }
+.ics-e-invoice-due { width: 105px; justify-self: center; align-self: start; margin-top: 38px; padding: 8px 5px; gap: 8px; }
+@media print {
+  .ics-e-invoice-stage .ics-e-invoice-sheet { width: min(100%, 660px); max-width: 660px; min-height: 0; }
+  .ics-e-invoice-top-grid { min-height: 198px; }
+  .ics-e-invoice-bottom { grid-template-rows: 250px; }
+}
+.ics-e-invoice-stage .ics-e-invoice-sheet{width:min(100%,920px);max-width:920px;min-height:0;padding:0;box-shadow:0 6px 22px rgb(20 40 28 / 10%)}
+.ics-e-invoice-top-grid{grid-template-columns:23% minmax(0,1fr);min-height:195px}
+.ics-e-invoice-top-grid .ics-e-invoice-brand{border-right:0;align-content:center;justify-items:center;padding:14px 6px}
+.ics-e-invoice-top-grid .ics-e-invoice-brand img{width:118px;height:66px;transform:translateY(-4px)}
+.ics-e-invoice-top-content{grid-template-rows:78px minmax(0,1fr)}
+.ics-e-invoice-top-content .ics-e-invoice-document-header{border-bottom:0}
+.ics-e-invoice-top-content .ics-e-invoice-title{padding:16px 14px 0}
+.ics-e-invoice-top-content .ics-e-invoice-received{padding:7px 20px 8px 32px;font-size:10px}
+.ics-e-invoice-top-content .ics-e-invoice-received>div{grid-template-columns:68px 10px minmax(0,1fr);padding:2px 0;line-height:1.35}
+.ics-e-invoice-top-grid{border-bottom:1px solid #222}
+@media print{
+ .ics-e-invoice-stage .ics-e-invoice-sheet{width:100%;max-width:none;min-height:0;padding:0;box-shadow:none}
+ .ics-e-invoice-top-grid{grid-template-columns:23% minmax(0,1fr);min-height:195px}
+ .ics-e-invoice-top-grid .ics-e-invoice-brand{border-right:0}
+ .ics-e-invoice-top-grid .ics-e-invoice-brand img{width:118px;height:66px}
+ .ics-e-invoice-top-content .ics-e-invoice-document-header{border-bottom:0}
+}
+/* Cleaner payment details and footer proportions */
+.ics-e-invoice-stage .ics-e-invoice-lines th,
+.ics-e-invoice-stage .ics-e-invoice-lines td{font-size:9px;line-height:1.4;padding:6px 10px}
+.ics-e-invoice-stage .ics-e-invoice-lines thead th {
+  height: 24px;
+  font-size: 9px;
+  letter-spacing: .12em;
+  text-align: center;
+  vertical-align: middle;
+}
+.ics-e-invoice-stage .ics-e-invoice-lines th:first-child,
+.ics-e-invoice-stage .ics-e-invoice-lines td:first-child{width:42px}
+.ics-e-invoice-stage .ics-e-invoice-lines th:last-child,
+.ics-e-invoice-stage .ics-e-invoice-lines td:last-child{width:150px}
+.ics-e-invoice-stage .ics-e-invoice-lines tbody tr:not(.ics-e-invoice-total){height:26px}
+.ics-e-invoice-stage .ics-e-invoice-lines tbody tr:last-child td{height:70px}
+.ics-e-invoice-amount-words{grid-template-columns:42px 128px minmax(0,1fr) 150px;min-height:42px;font-size:9px}
+.ics-e-invoice-amount-words b{padding-left:12px}
+.ics-e-invoice-words-text{line-height:1.45}
+.ics-e-invoice-amount-words>strong{font-size:9px}
+.ics-e-invoice-bottom {
+  grid-template-columns: minmax(0, 1.4fr) minmax(130px, .65fr) minmax(0, 1fr);
+  grid-template-rows: minmax(175px, auto) auto;
+}
+.ics-e-invoice-bank { align-content: start; padding: 44px 16px 10px; }
+.ics-e-invoice-bank-details {
+  display: grid;
+  color: #111;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+.ics-e-invoice-bank-details strong { font-size: 10px; }
+.ics-e-invoice-bank-details { transform: translateX(-20px); }
+.ics-e-invoice-bank-note {
+  grid-column: 1 / 3;
+  grid-row: 2;
+  box-sizing: border-box;
+  max-width: 300px;
+  margin: 0;
+  padding: 0 12px 11px;
+  color: #1f3c79;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: left;
+}
+.ics-e-invoice-due {
+  box-sizing: border-box;
+  width: min(100%, 120px);
+  align-self: start;
+  margin: 28px 0 0;
+  transform: translateX(-40px);
+  padding: 0;
+  gap: 0;
+  font-size: 9px;
+}
+.ics-e-invoice-due > :is(b, strong) {
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+.ics-e-invoice-due b { padding: 8px 6px; }
+.ics-e-invoice-due strong {
+  border-top: 1px solid #111;
+  padding: 3px 6px;
+  font-size: 9px;
+  overflow-wrap: anywhere;
+}
+.ics-e-invoice-approval {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 4px;
+  padding: 26px 12px 10px;
+  font-size: 9px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.ics-e-invoice-approval-logo {
+  display: block;
+  width: min(100%, 96px);
+  height: 55px;
+  margin: 8px 0 10px;
+  object-fit: contain;
+  opacity: .3;
+}
+.ics-e-invoice-approval-name {
+  width: min(100%, 110px);
+  min-height: 1.35em;
+}
+@media print{
+ .ics-e-invoice-stage .ics-e-invoice-lines th,
+ .ics-e-invoice-stage .ics-e-invoice-lines td{font-size:9px;padding:6px 10px}
+}
+/* E-Invoice controls: keep the source selector and actions from colliding */
+.ics-e-invoice-toolbar{grid-template-columns:minmax(220px,.85fr) minmax(0,1.5fr);align-items:center;column-gap:24px;row-gap:10px;padding:18px 20px}
+.ics-e-invoice-source-form{grid-column:2;grid-row:1;min-width:0;width:100%}
+.ics-e-invoice-source-form>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;width:100%}
+.ics-e-invoice-source-form select{width:100%;min-width:0}
+.ics-e-invoice-print{grid-column:2;grid-row:2;justify-self:end;min-width:145px}
+@media(max-width:850px){.ics-e-invoice-toolbar{grid-template-columns:minmax(0,1fr)}.ics-e-invoice-source-form{grid-column:1;grid-row:auto}.ics-e-invoice-print{grid-column:1;grid-row:auto;justify-self:start}.ics-e-invoice-source-form>div{grid-template-columns:minmax(0,1fr) auto}}
+/* Continuous table rules for invoice print */
+.ics-e-invoice-stage .ics-e-invoice-lines{border-collapse:collapse!important;border:1px solid #222!important}
+.ics-e-invoice-stage .ics-e-invoice-lines th,
+.ics-e-invoice-stage .ics-e-invoice-lines td{border:1px solid #222!important;border-style:solid!important}
+.ics-e-invoice-stage .ics-e-invoice-lines tbody tr:last-child td{border-bottom:1px solid #222!important}
+.ics-e-invoice-amount-words{border:1px solid #222!important;border-top:0!important}
+/* Match the bold, clean invoice grid in the reference */
+.ics-e-invoice-stage .ics-e-invoice-lines{border:2px solid #111!important;border-collapse:collapse!important}
+.ics-e-invoice-stage .ics-e-invoice-lines thead th{border:2px solid #111!important;border-bottom-width:2px!important}
+.ics-e-invoice-stage .ics-e-invoice-lines tbody td{border-left:2px solid #111!important;border-right:2px solid #111!important;border-top:0!important;border-bottom:0!important}
+.ics-e-invoice-stage .ics-e-invoice-lines tbody tr:last-child td{border-bottom:2px solid #111!important}
+.ics-e-invoice-amount-words{border:2px solid #111!important;border-top:0!important}
+.ics-e-invoice-amount-words>*{border-color:#111!important}
+.ics-e-invoice-bottom{border-top:2px solid #111!important}
+.ics-e-invoice-due{border:2px solid #111!important}
+.ics-e-invoice-amount-words{grid-template-columns:42px 128px minmax(0,1fr) 150px!important}
+.ics-e-invoice-amount-words>strong{border-left:2px solid #111!important}
+.ics-e-invoice-amount-words>.ics-e-invoice-words-no{border-right:0!important}
+.ics-e-invoice-lines th:last-child,.ics-e-invoice-lines td:last-child{width:150px!important}
+/* Receipt detail grid matching the reference: bold frame, open item rows */
+.ics-e-invoice-stage .ics-e-invoice-lines{border:0!important;border-collapse:collapse!important}
+.ics-e-invoice-stage .ics-e-invoice-lines thead th{border:2px solid #000!important;background:#fff!important}
+.ics-e-invoice-stage .ics-e-invoice-lines tbody td{border-top:0!important;border-bottom:0!important;border-left:2px solid #000!important;border-right:2px solid #000!important;background:#fff!important}
+.ics-e-invoice-stage .ics-e-invoice-lines tbody tr:last-child td{border-bottom:2px solid #000!important}
+.ics-e-invoice-stage .ics-e-invoice-lines th:first-child,
+.ics-e-invoice-stage .ics-e-invoice-lines td:first-child{border-left:2px solid #000!important}
+.ics-e-invoice-stage .ics-e-invoice-lines th:last-child,
+.ics-e-invoice-stage .ics-e-invoice-lines td:last-child{border-right:2px solid #000!important}
+.ics-e-invoice-amount-words{grid-template-columns:42px 128px minmax(0,1fr) 150px!important;border:2px solid #000!important;border-top:0!important}
+.ics-e-invoice-amount-words>.ics-e-invoice-words-no{border-right:2px solid #000!important}
+.ics-e-invoice-amount-words>strong{border-left:2px solid #000!important}
+@media print{
+ .ics-e-invoice-stage .ics-e-invoice-lines thead th{border:2px solid #000!important}
+ .ics-e-invoice-stage .ics-e-invoice-lines tbody td{border-top:0!important;border-bottom:0!important;border-left:2px solid #000!important;border-right:2px solid #000!important;background:#fff!important}
+ .ics-e-invoice-stage .ics-e-invoice-lines tbody tr:last-child td{border-bottom:2px solid #000!important}
+ .ics-e-invoice-amount-words{border:2px solid #000!important;border-top:0!important}
+ .ics-e-invoice-amount-words>.ics-e-invoice-words-no{border-right:2px solid #000!important}
+ .ics-e-invoice-amount-words>strong{border-left:2px solid #000!important}
+}
+/* Match detail grid weight to the rest of the form */
+.ics-e-invoice-stage .ics-e-invoice-lines thead th,
+.ics-e-invoice-stage .ics-e-invoice-lines tbody td{border-width:1px!important;border-color:#222!important}
+.ics-e-invoice-stage .ics-e-invoice-lines tbody td{border-top:0!important;border-bottom:0!important}
+.ics-e-invoice-stage .ics-e-invoice-lines tbody tr:last-child td{border-bottom:1px solid #222!important}
+.ics-e-invoice-amount-words{border-width:1px!important;border-color:#222!important}
+.ics-e-invoice-amount-words>.ics-e-invoice-words-no{border-right-width:1px!important;border-color:#222!important}
+.ics-e-invoice-amount-words>strong{border-left-width:1px!important;border-color:#222!important}
+@media print{
+ .ics-e-invoice-stage .ics-e-invoice-lines thead th,
+ .ics-e-invoice-stage .ics-e-invoice-lines tbody td{border-width:1px!important;border-color:#222!important}
+ .ics-e-invoice-stage .ics-e-invoice-lines tbody td{border-top:0!important;border-bottom:0!important}
+ .ics-e-invoice-stage .ics-e-invoice-lines tbody tr:last-child td{border-bottom:1px solid #222!important}
+ .ics-e-invoice-amount-words{border-width:1px!important;border-color:#222!important}
+ .ics-e-invoice-amount-words>.ics-e-invoice-words-no{border-right-width:1px!important}
+ .ics-e-invoice-amount-words>strong{border-left-width:1px!important}
+}
+/* Final override: thin every detail-grid rule, including table and total outer edges */
+.ics-e-invoice-stage .ics-e-invoice-lines{border:0.75px solid #333!important}
+.ics-e-invoice-stage .ics-e-invoice-lines th,
+.ics-e-invoice-stage .ics-e-invoice-lines td{border-width:0.75px!important;border-color:#333!important}
+.ics-e-invoice-stage .ics-e-invoice-lines tbody td{border-top:0!important;border-bottom:0!important}
+.ics-e-invoice-stage .ics-e-invoice-lines tbody tr:last-child td{border-bottom:0.75px solid #333!important}
+.ics-e-invoice-amount-words{border:0.75px solid #333!important}
+.ics-e-invoice-amount-words>.ics-e-invoice-words-no{border-right:0.75px solid #333!important}
+.ics-e-invoice-amount-words>strong{border-left:0.75px solid #333!important}
+@media print{
+ .ics-e-invoice-stage .ics-e-invoice-lines{border:0.75px solid #333!important}
+ .ics-e-invoice-stage .ics-e-invoice-lines th,.ics-e-invoice-stage .ics-e-invoice-lines td{border-width:0.75px!important;border-color:#333!important}
+ .ics-e-invoice-stage .ics-e-invoice-lines tbody td{border-top:0!important;border-bottom:0!important}
+ .ics-e-invoice-stage .ics-e-invoice-lines tbody tr:last-child td{border-bottom:0.75px solid #333!important}
+ .ics-e-invoice-amount-words{border:0.75px solid #333!important}
+ .ics-e-invoice-amount-words>.ics-e-invoice-words-no{border-right:0.75px solid #333!important}
+ .ics-e-invoice-amount-words>strong{border-left:0.75px solid #333!important}
+}
+/* Set invoice detail and total grid to exactly 1 CSS pixel */
+.ics-e-invoice-stage .ics-e-invoice-lines{border:1px solid #333!important}
+.ics-e-invoice-stage .ics-e-invoice-lines th,
+.ics-e-invoice-stage .ics-e-invoice-lines td{border-width:1px!important;border-color:#333!important}
+.ics-e-invoice-stage .ics-e-invoice-lines tbody td{border-top:0!important;border-bottom:0!important}
+.ics-e-invoice-stage .ics-e-invoice-lines tbody tr:last-child td{border-bottom:1px solid #333!important}
+.ics-e-invoice-amount-words{border:1px solid #333!important}
+.ics-e-invoice-amount-words>.ics-e-invoice-words-no{border-right:1px solid #333!important}
+.ics-e-invoice-amount-words>strong{border-left:1px solid #333!important}
+@media print{
+ .ics-e-invoice-stage .ics-e-invoice-lines{border:1px solid #333!important}
+ .ics-e-invoice-stage .ics-e-invoice-lines th,.ics-e-invoice-stage .ics-e-invoice-lines td{border-width:1px!important;border-color:#333!important}
+ .ics-e-invoice-stage .ics-e-invoice-lines tbody td{border-top:0!important;border-bottom:0!important}
+ .ics-e-invoice-stage .ics-e-invoice-lines tbody tr:last-child td{border-bottom:1px solid #333!important}
+ .ics-e-invoice-amount-words{border:1px solid #333!important}
+ .ics-e-invoice-amount-words>.ics-e-invoice-words-no{border-right:1px solid #333!important}
+ .ics-e-invoice-amount-words>strong{border-left:1px solid #333!important}
+}
+/* Keep the No. and Jumlah dividers visible through the Terbilang row */
+.ics-e-invoice-amount-words{position:relative!important;background-image:linear-gradient(to right,transparent 41px,#333 41px,#333 42px,transparent 42px),linear-gradient(to right,transparent calc(100% - 151px),#333 calc(100% - 151px),#333 calc(100% - 150px),transparent calc(100% - 150px))!important}
+.ics-e-invoice-amount-words>.ics-e-invoice-words-no{display:block!important;height:100%;border:0!important}
+.ics-e-invoice-amount-words>strong{border-left:0!important;background:transparent}
+@media print{
+ .ics-e-invoice-amount-words{background-image:linear-gradient(to right,transparent 41px,#333 41px,#333 42px,transparent 42px),linear-gradient(to right,transparent calc(100% - 151px),#333 calc(100% - 151px),#333 calc(100% - 150px),transparent calc(100% - 150px))!important}
+}
+/* Normalize first/last table edges too; earlier edge-specific rules were still 2px */
+.ics-e-invoice-stage .ics-e-invoice-lines th:first-child,
+.ics-e-invoice-stage .ics-e-invoice-lines td:first-child,
+.ics-e-invoice-stage .ics-e-invoice-lines th:last-child,
+.ics-e-invoice-stage .ics-e-invoice-lines td:last-child{border-width:1px!important;border-color:#333!important}
+@media print{
+ .ics-e-invoice-stage .ics-e-invoice-lines th:first-child,
+ .ics-e-invoice-stage .ics-e-invoice-lines td:first-child,
+ .ics-e-invoice-stage .ics-e-invoice-lines th:last-child,
+ .ics-e-invoice-stage .ics-e-invoice-lines td:last-child{border-width:1px!important;border-color:#333!important}
+}
+/* Slightly narrower centered preview; print remains full A4 width */
+.ics-e-invoice-stage .ics-e-invoice-sheet{width:min(92%,880px);max-width:880px;margin-left:auto;margin-right:auto}
+@media print{.ics-e-invoice-stage .ics-e-invoice-sheet{width:100%!important;max-width:none!important}}
+/* Preview width reduced by roughly another 20 percent */
+.ics-e-invoice-stage .ics-e-invoice-sheet{width:min(74%,880px);max-width:880px;margin-left:auto;margin-right:auto}
+@media print{.ics-e-invoice-stage .ics-e-invoice-sheet{width:100%!important;max-width:none!important}}
+/* Use A4 portrait when printing directly from the browser preview. */
+@page{size:A4 portrait;margin:8mm}
+@media print{
+ html,body{width:auto!important;height:auto!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
+ body *{visibility:hidden!important}
+ .ics-e-invoice-stage,.ics-e-invoice-stage *{visibility:visible!important}
+ .ics-e-invoice-stage{position:static!important;display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important;background:#fff!important}
+ .ics-e-invoice-stage .ics-e-invoice-sheet{position:relative!important;display:block!important;width:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:1px solid #222!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ .ics-e-invoice-top-grid{grid-template-columns:23% minmax(0,1fr)!important;min-height:195px!important}
+ .ics-e-invoice-top-content{display:grid!important;grid-template-rows:78px minmax(0,1fr)!important}
+ .ics-e-invoice-top-content .ics-e-invoice-document-header{display:block!important;min-height:78px!important;border-bottom:1px solid #222!important}
+ .ics-e-invoice-top-content .ics-e-invoice-title{display:block!important;visibility:visible!important;height:100%!important;padding:12px 10px 0!important;text-align:center!important}
+ .ics-e-invoice-top-content .ics-e-invoice-title h1{display:block!important;visibility:visible!important;color:#111!important}
+ .ics-e-invoice-top-content .ics-e-invoice-title p{display:block!important;visibility:visible!important}
+}

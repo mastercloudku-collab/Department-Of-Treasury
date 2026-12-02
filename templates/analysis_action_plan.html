@@ -1,0 +1,49 @@
+<section class="analysis-plan" aria-labelledby="analysis-plan-title">
+  <div class="analysis-plan-intro">
+    <div><span class="analysis-eyebrow">RISIKO PIUTANG & PEMBAYARAN</span><h2 id="analysis-plan-title">Prioritas penagihan customer</h2>
+      <p>Indikator risiko pembayaran disusun dari umur saldo FBL5N Open Item. Saldo dalam IDR miliar; data baris yang dapat dianalisis: {{ analysis_action_plan.source_rows }}.</p></div>
+    <a class="outline" href="{{ url_for('index', page='aging_all_group') }}">Lihat rincian aging</a>
+  </div>
+  <div class="analysis-kpis">
+    <article><span>Total saldo piutang</span><strong>{{ analysis_action_plan.total }}</strong><small>IDR miliar</small></article>
+    <article class="analysis-kpi-warn"><span>Tunggakan &gt; 136 hari</span><strong>{{ analysis_action_plan.overdue }}</strong><small>IDR miliar · {{ analysis_action_plan.risk_count }} customer berisiko</small></article>
+    <article class="analysis-kpi-critical"><span>Tunggakan &gt; 365 hari</span><strong>{{ analysis_action_plan.over_365 }}</strong><small>IDR miliar · prioritas eskalasi</small></article>
+  </div>
+  <div class="analysis-risk-note"><b>Cara membaca:</b> bucket 46–135 hari perlu dicegah agar tidak masuk risiko tinggi. Tunggakan 136–365 hari diprioritaskan untuk konfirmasi dan komitmen bayar; &gt;365 hari perlu eskalasi. Ini indikator dari umur piutang, bukan prediksi pasti pembayaran customer.</div>
+  <div class="analysis-visuals">
+    <article class="analysis-chart-card">
+      <div class="analysis-chart-heading"><div><span class="analysis-eyebrow">KOMPOSISI SALDO</span><h3>Distribusi umur piutang</h3></div><small>IDR miliar</small></div>
+      <div class="analysis-aging-stack" role="img" aria-label="Komposisi saldo positif berdasarkan kelompok umur piutang">
+        {% for bucket in analysis_action_plan.bucket_chart %}<span class="aging-segment aging-{{ bucket.key }}" style="width:{{ bucket.width }}%" title="{{ bucket.label }}: {{ bucket.amount }} miliar"></span>{% endfor %}
+      </div>
+      <div class="analysis-legend">{% for bucket in analysis_action_plan.bucket_chart %}<div><span class="legend-dot aging-{{ bucket.key }}"></span><span>{{ bucket.label }}</span><b>{{ bucket.amount }}</b></div>{% endfor %}</div>
+      <p class="analysis-chart-caption">Nilai negatif atau kredit tidak dimasukkan ke komposisi batang; total angka tetap tampil pada tabel aging.</p>
+    </article>
+    <article class="analysis-chart-card analysis-customer-chart">
+      <div class="analysis-chart-heading"><div><span class="analysis-eyebrow">PRIORITAS CUSTOMER</span><h3>Tunggakan di atas 45 hari</h3></div><small>Top {{ analysis_action_plan.customer_chart|length }} · IDR miliar</small></div>
+      {% if analysis_action_plan.customer_chart %}
+        <div class="analysis-customer-bars">
+          {% for customer in analysis_action_plan.customer_chart %}<div class="analysis-customer-bar-row">
+            <div class="analysis-customer-name" title="{{ customer.name }}">{{ customer.name }}<small>{{ customer.group }}</small></div>
+            <div class="analysis-customer-track" role="img" aria-label="{{ customer.name }}: {{ customer.amount }} miliar tunggakan lebih dari 45 hari">
+              {% for segment in customer.segments %}<span class="aging-{{ segment.key }}" style="width:{{ segment.width }}%" title="{{ {'46_135':'46–135 hari','136_365':'136–365 hari','over_365':'>365 hari'}[segment.key] }}: {{ segment.amount }} miliar"></span>{% endfor %}
+            </div><b class="analysis-customer-amount">{{ customer.amount }}</b>
+          </div>{% endfor %}
+        </div>
+        <div class="analysis-mini-legend"><span><i class="aging-46_135"></i>46–135 hari</span><span><i class="aging-136_365"></i>136–365 hari</span><span><i class="aging-over_365"></i>&gt;365 hari</span></div>
+      {% else %}<div class="analysis-chart-empty">Tidak ada tunggakan di atas 45 hari pada data terpilih.</div>{% endif %}
+    </article>
+  </div>
+  {% if analysis_action_plan.customers %}
+  <div class="analysis-table-wrap"><table class="analysis-table">
+    <thead><tr><th>Customer</th><th>Risiko</th><th>Total</th><th>Current</th><th>1–45 hari</th><th>46–135 hari</th><th>136–365 hari</th><th>&gt;365 hari</th><th>Action plan</th></tr></thead>
+    <tbody>{% for row in analysis_action_plan.customers %}<tr>
+      <th scope="row"><span>{{ row.name }}</span><small>{{ row.group }}</small></th>
+      <td><span class="analysis-risk-badge risk-{{ row.severity }}">{{ row.risk }}</span></td>
+      <td>{{ row.total }}</td><td>{{ row.current }}</td><td>{{ row['1_45'] }}</td><td>{{ row['46_135'] }}</td><td>{{ row['136_365'] }}</td><td>{{ row.over_365 }}</td>
+      <td class="analysis-action">{{ row.action }}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="analysis-empty">Belum ada saldo customer yang dapat dianalisis. Periksa apakah data FBL5N Open Item dan kolom umur piutang sudah tersedia.</div>{% endif %}
+  <footer class="analysis-plan-foot">Langkah tindak lanjut adalah rekomendasi operasional. Verifikasi invoice, bukti penerimaan, dispute, dan pembayaran terakhir sebelum melakukan eskalasi.</footer>
+</section>

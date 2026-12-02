@@ -1,0 +1,104 @@
+{% from 'data_notice.html' import data_notice with context %}
+<section class="customer-dashboard" aria-labelledby="customer-dashboard-title">
+  <div class="customer-toolbar">
+    <div>
+      <p class="customer-kicker">GROUP CUSTOMER · FBL5N ALL ITEM</p>
+      <h2 id="customer-dashboard-title">MUTASI GROUP CUSTOMER <span>{{ customer_dashboard.year }}</span></h2>
+      <p>Group mengikuti Data Soldto Customer. Release dihitung dari Document Type RV; Payment dari Document Type AB, DZ, dan DA dengan membalik tanda Amount in local currency dari FBL5N. Kredit SAP menjadi positif dan debit/reversal mengurangi total, sama seperti Penerimaan Transaksi DS.</p>
+    </div>
+    <form method="get" action="{{ url_for('index') }}" class="customer-year-filter">
+      <input type="hidden" name="page" value="dashboard_customer">
+      <label for="customer-filter">Group</label>
+      <details class="customer-multi-filter">
+        <summary id="customer-filter">{% if customer_dashboard.selected_groups %}{{ customer_dashboard.selected_groups|length }} Group dipilih{% else %}Semua Group{% endif %}</summary>
+        <div class="customer-multi-options" role="group" aria-label="Pilih satu atau beberapa Group customer">
+          {% for option in customer_dashboard.group_options %}<label><input type="checkbox" name="group" value="{{ option.value }}" {% if option.value in customer_dashboard.selected_groups %}checked{% endif %}><span>{{ option.label }}</span></label>{% else %}<p>Belum ada Group yang cocok dengan Customer di Data Soldto Customer.</p>{% endfor %}
+        </div>
+      </details>
+      <label for="customer-customer-filter">Customer</label>
+      <details class="customer-multi-filter">
+        <summary id="customer-customer-filter">{% if customer_dashboard.selected_customers %}{{ customer_dashboard.selected_customers|length }} Customer dipilih{% else %}Semua Customer{% endif %}</summary>
+        <div class="customer-multi-options" role="group" aria-label="Pilih satu atau beberapa Customer dari Soldto Customer">
+          {% for option in customer_dashboard.customer_options %}<label><input type="checkbox" name="customer" value="{{ option.value }}" {% if option.value in customer_dashboard.selected_customers %}checked{% endif %}><span>{{ option.label }}</span></label>{% else %}<p>Belum ada Customer pada Data Soldto Customer.</p>{% endfor %}
+        </div>
+      </details>
+      <label for="customer-month">Bulan</label>
+      <select id="customer-month" name="customer_month" aria-label="Filter bulan">
+        <option value="all" {% if customer_dashboard.selected_month is none %}selected{% endif %}>Semua Bulan</option>
+        {% for month in range(1, 13) %}<option value="{{ month }}" {% if month == customer_dashboard.selected_month %}selected{% endif %}>{{ ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][month - 1] }}</option>{% endfor %}
+      </select>
+      <label for="customer-year">Tahun</label>
+      <select id="customer-year" name="customer_year">
+        {% for year in customer_dashboard.years %}<option value="{{ year }}" {% if year == customer_dashboard.year %}selected{% endif %}>{{ year }}</option>{% endfor %}
+      </select>
+      <button class="primary" type="submit">Tampilkan</button>
+    </form>
+  </div>
+
+  {% if not customer_dashboard.ready %}
+    <div class="customer-alert">{% call data_notice('fbl5n_all_item', anchor='upload-title', label='Buka sumber') %}FBL5N ALL ITEM belum memiliki kolom Tanggal Penarikan SAP, Document Type, atau Amount in local currency. Lengkapi kolom tersebut melalui menu DATA BASE.{% endcall %}</div>
+  {% endif %}
+  {% if customer_dashboard.invalid_date or customer_dashboard.invalid_amount %}
+    <div class="customer-alert">{% call data_notice('fbl5n_all_item', issue='customer') %}{{ customer_dashboard.invalid_date }} baris tidak memiliki tanggal yang valid dan {{ customer_dashboard.invalid_amount }} baris tidak memiliki nominal yang valid, sehingga tidak dijumlahkan.{% endcall %}</div>
+  {% endif %}
+
+  <div class="customer-balance-cards">
+    <article class="customer-balance-card customer-balance-opening">
+      <span>Saldo {{ customer_dashboard.year - 1 }}</span>
+      <strong>{{ customer_dashboard.opening_label }}</strong>
+      <small>Saldo awal tahun {{ customer_dashboard.year }}</small>
+    </article>
+    <article class="customer-balance-card customer-balance-closing">
+      <span>Saldo {{ customer_dashboard.year }}</span>
+      <strong>{{ customer_dashboard.closing_label }}</strong>
+      <small>{% if customer_dashboard.last_flow_period %}Posisi setelah mutasi {{ customer_dashboard.last_flow_period[5:] }}/{{ customer_dashboard.last_flow_period[:4] }}{% else %}Belum ada mutasi pada tahun ini{% endif %}</small>
+    </article>
+  </div>
+
+  {% if not customer_dashboard.anchor %}
+    <div class="customer-footnote">{% call data_notice('fbl5n_open_item', anchor='upload-title', label='Lengkapi snapshot') %}Saldo awal belum tersedia karena belum ada snapshot FBL5N OPEN ITEM. Ringkasan Release dan Payment tetap dihitung dari FBL5N ALL ITEM.{% endcall %}</div>
+  {% endif %}
+
+  <section class="customer-chart-card" id="customer-flow-chart" aria-labelledby="customer-chart-title">
+    <script type="application/json" id="customer-chart-data">{{ customer_dashboard.chart|tojson }}</script>
+    <div class="customer-chart-heading">
+      <div><p class="customer-chart-kicker">ANALISIS MUTASI</p><h3 id="customer-chart-title">Release, Payment &amp; arah saldo</h3><p>{{ customer_dashboard.year }} dibanding {{ customer_dashboard.previous_year }} · mengikuti filter Group, Customer, dan bulan</p></div>
+      <span class="customer-chart-coverage">{{ customer_dashboard.chart.observed }}/{{ customer_dashboard.chart.months }} bulan terisi</span>
+    </div>
+    <div class="customer-flow-metrics">
+      {% for key, title in [('release', 'Total Release'), ('payment', 'Total Payment'), ('net', 'Arus bersih')] %}
+      {% set metric = customer_dashboard.chart.totals[key] %}
+      <article class="customer-flow-metric customer-flow-{{ key }}"><span>{{ title }} · {{ customer_dashboard.year }}</span><strong>{{ metric.label }}</strong>
+        {% if key != 'net' %}<small>{% if metric.change %}<b class="customer-change-{{ metric.direction }}">{{ metric.change }}</b> vs {{ customer_dashboard.previous_year }} · {{ customer_dashboard.chart.comparable }} bulan sebanding{% else %}Perbandingan belum tersedia{% endif %}</small>
+        {% else %}<small>{{ 'Menambah saldo piutang' if metric.direction == 'up' else 'Mengurangi saldo piutang' if metric.direction == 'down' else 'Release − Payment pada bulan terisi' }}</small>{% endif %}
+      </article>{% endfor %}
+    </div>
+    <div class="customer-chart-toolbar"><div class="customer-chart-legend"><span><i class="customer-key-release"></i>Release {{ customer_dashboard.year }}</span><span><i class="customer-key-payment"></i>Payment {{ customer_dashboard.year }}</span><span data-previous-legend><i class="customer-key-previous"></i>Garis putus: {{ customer_dashboard.previous_year }}</span></div><label class="customer-chart-compare"><input id="customer-chart-compare" type="checkbox" checked>Bandingkan {{ customer_dashboard.previous_year }}</label></div>
+    <div class="customer-chart-scroll" tabindex="0" role="region" aria-label="Grafik Release dan Payment bulanan"><div id="customer-comparison-chart" class="customer-svg-chart"></div></div>
+    <p class="customer-chart-hint">Arahkan kursor, ketuk bulan, atau gunakan tombol panah pada grafik untuk melihat angka lengkap.</p>
+    <div class="customer-chart-detail" id="customer-chart-detail" role="status" aria-live="polite"></div>
+    <div class="customer-net-heading"><div><h4>Arus bersih per bulan</h4><p>Release − Payment. Positif menambah saldo piutang; negatif mengurangi.</p></div><div class="customer-net-legend"><span><i></i>Menambah</span><span><i></i>Mengurangi</span></div></div>
+    <div class="customer-chart-scroll" tabindex="0" role="region" aria-label="Grafik arus bersih bulanan"><div id="customer-net-chart" class="customer-svg-chart customer-net-chart"></div></div>
+    {% if customer_dashboard.chart.observed %}<p class="customer-chart-insight"><span aria-hidden="true">↗</span><span>Payment melampaui Release pada <strong>{{ customer_dashboard.chart.payment_ahead }} dari {{ customer_dashboard.chart.observed }} bulan terisi</strong>. Payment tertinggi: <strong>{{ customer_dashboard.chart.peak_payment.month }} · {{ customer_dashboard.chart.peak_payment.label }} IDR</strong>.</span></p>{% endif %}
+    <p class="customer-chart-note">Nilai grafik dalam IDR; skala disesuaikan otomatis. Bulan tanpa data tidak dianggap nol. Persentase membandingkan bulan yang sama dengan data pada kedua tahun.</p>
+    <noscript><p class="customer-alert">Aktifkan JavaScript untuk melihat grafik interaktif. Angka lengkap tetap tersedia pada tabel Rincian Mutasi Bulanan.</p></noscript>
+  </section>
+
+  <div class="customer-table-card">
+    <div class="customer-table-heading"><div><h3>Rincian Mutasi Bulanan</h3><p>Perbandingan {{ customer_dashboard.previous_year }} dan {{ customer_dashboard.year }} · Rupiah (IDR)</p></div><div class="customer-report-actions"><a class="outline" href="{{ url_for('customer_dashboard_excel', **customer_dashboard.year_query) }}">Unduh Excel</a><a class="outline" href="{{ url_for('customer_dashboard_print_pdf', **customer_dashboard.year_query) }}" target="_blank" rel="noopener">Cetak PDF</a><a class="outline" href="{{ url_for('index', page='fbl5n_all_item') }}">Buka FBL5N ALL ITEM <span aria-hidden="true">↗</span></a></div></div>
+    <div class="customer-table-scroll">
+      <table class="customer-table">
+        <thead>
+          <tr><th rowspan="2" scope="col">BULAN</th><th colspan="2" scope="colgroup">{{ customer_dashboard.previous_year }}</th><th colspan="2" scope="colgroup">{{ customer_dashboard.year }}</th></tr>
+          <tr><th scope="col">RELEASE</th><th scope="col">PAYMENT</th><th scope="col">RELEASE</th><th scope="col">PAYMENT</th></tr>
+        </thead>
+        <tbody>
+          {% for row in customer_dashboard.rows %}<tr><th scope="row">{{ row.month }}</th><td>{{ row.previous_release_label }}</td><td>{{ row.previous_payment_label }}</td><td>{{ row.release_label }}</td><td>{{ row.payment_label }}</td></tr>{% endfor %}
+        </tbody>
+        <tfoot><tr><th scope="row">TOTAL</th><td>{{ customer_dashboard.previous_ytd_release_label }}</td><td>{{ customer_dashboard.previous_ytd_payment_label }}</td><td>{{ customer_dashboard.ytd_release_label }}</td><td>{{ customer_dashboard.ytd_payment_label }}</td></tr></tfoot>
+      </table>
+    </div>
+    <p class="customer-table-note">Tanda kosong berarti belum ada data untuk bulan tersebut. Payment membalik tanda Amount in local currency untuk AB, DZ, dan DA, sama seperti Penerimaan Transaksi DS; saldo berjalan = saldo awal + Release - Payment.</p>
+  </div>
+</section>
+<script src="{{ url_for('static', filename='ds-customer-dashboard.js') }}" defer></script>

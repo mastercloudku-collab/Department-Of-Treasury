@@ -1,0 +1,16 @@
+<nav class="crumb" aria-label="Jejak navigasi">
+  {% if document_active or monitoring_active or dashboard_active %}
+    <span>Direct Selling Finance 2</span><span aria-hidden="true"> / </span>
+  {% endif %}
+  {% if document_active %}
+    <a href="{{ url_for('index', page='membuat_dokumen', period=period) }}"><span {% if page == 'membuat_dokumen' %}aria-current="page"{% endif %}>Membuat Dokumen</span></a>
+    {% if invoice_active or billing_document_active %}
+      <span aria-hidden="true"> / </span><a href="{{ url_for('index', page='dokumen_tagihan', period=period) }}">Dokumen Tagihan</a>
+    {% endif %}
+    {% if page != 'membuat_dokumen' %}
+      <span aria-hidden="true"> / </span><a href="{{ url_for('index', page=page, period=period) }}"><b aria-current="page">{{ pages[page] }}</b></a>
+    {% endif %}
+  {% else %}
+    {{ page_group }}{% if top_ten_active %}<span aria-hidden="true"> / </span>TOP TEN DS{% endif %}<span aria-hidden="true"> / </span><a href="{{ url_for('index', page=page, period=period) }}"><b aria-current="page">{{ pages[page] }}</b></a>
+  {% endif %}
+</nav>

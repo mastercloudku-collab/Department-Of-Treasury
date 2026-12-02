@@ -1,0 +1,245 @@
+/* Application navigation; scoped so the sign-in brand stays unchanged. */
+:root { --sig-sidebar-duration: 260ms; --sig-sidebar-easing: cubic-bezier(.22,.61,.36,1); --sig-sidebar-icons-width: 68px; }
+#app-sidebar { transform: translateX(0); opacity: 1; }
+body.sidebar-collapsed #app-sidebar { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+body.sidebar-motion-ready #app-sidebar { transition: transform var(--sig-sidebar-duration) var(--sig-sidebar-easing), opacity var(--sig-sidebar-duration) ease, width var(--sig-sidebar-duration) var(--sig-sidebar-easing); }
+.sidebar-backdrop { opacity: 0; pointer-events: none; }
+body.sidebar-mobile-open .sidebar-backdrop { opacity: 1; pointer-events: auto; }
+body.sidebar-motion-ready .sidebar-backdrop { transition: opacity var(--sig-sidebar-duration) ease; }
+#app-sidebar { display: flex; flex-direction: column; width: 260px; height: 100vh; height: 100dvh; padding: 18px 12px 0; overflow: hidden; border-right: 1px solid #dfe9e2; background: #fff; }
+#app-sidebar > .brand-sig { display: flex; flex: 0 0 auto; flex-direction: row; align-items: center; gap: 13px; padding: 10px 10px 23px; border-bottom: 1px solid #edf1ee; }
+#app-sidebar .brand-logo { width: 65px; height: auto; }
+#app-sidebar .brand-copy { flex: 1; min-width: 0; }
+#app-sidebar .brand-department { font-size: 11px; font-weight: 750; line-height: 1.5; color: #294e3a; }
+#app-sidebar .brand-tagline { max-width: 145px; margin-top: 5px; font-size: 9px; line-height: 1.6; color: #819487; overflow-wrap: normal; }
+#app-sidebar > .nav-label { display: flex; flex: 0 0 auto; align-items: center; gap: 12px; margin: 23px 12px 12px; color: #53695c; font-size: 9px; font-weight: 700; letter-spacing: 1.8px; }
+.sidebar-workspace-line { height: 1px; flex: 1; background: #e9efea; }
+#app-sidebar > nav { display: block; flex: 1 1 0; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 3px 4px 16px; margin: 0; scrollbar-width: thin; scrollbar-color: #c2d3c6 transparent; overscroll-behavior: contain; }
+#app-sidebar > nav::-webkit-scrollbar { width: 4px; }
+#app-sidebar > nav::-webkit-scrollbar-thumb { border-radius: 6px; background: #c2d3c6; }
+#app-sidebar .nav-group { margin: 0 0 5px; }
+#app-sidebar .nav-item { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 11px; width: 100%; min-height: 49px; margin: 0 0 5px; padding: 8px 11px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: #000; font-size: 12px; font-weight: 550; line-height: 1.5; text-align: left; white-space: normal; transition: background .15s ease, color .15s ease, border-color .15s ease; }
+#app-sidebar .nav-item:hover { background: #f1f6f2; color: #000; }
+#app-sidebar .nav-item.active { border-color: #205c46; background: #eaf4ec; color: #000; font-weight: 650; box-shadow: 0 4px 10px #1d513b13; }
+#app-sidebar .nav-item .nav-title, #app-sidebar .directory-parent .directory-nav-label { flex: 1; width: auto; min-width: 0; font-size: 12px; line-height: 1.5; }
+#app-sidebar .nav-icon { display: inline-grid; place-items: center; flex: 0 0 30px; width: 30px; height: 30px; border-radius: 8px; background: #f1f6f2; color: #688773; }
+#app-sidebar .nav-icon svg { width: 18px; height: 18px; }
+#app-sidebar .nav-item:hover .nav-icon { background: #e6f0e8; color: #356c4b; }
+#app-sidebar .nav-item.active .nav-icon { background: #ffffff14; color: #ecf6dc; }
+#app-sidebar .nav-group-summary::after { flex-shrink: 0; width: 5px; height: 5px; margin-right: 3px; opacity: .7; }
+#app-sidebar .dashboard-overview { min-width: 0; line-height: 1.5; }
+#app-sidebar .nav-submenu { margin: 7px 5px 13px 26px; padding: 0 0 0 13px; border-left: 1px solid #dbe8df; }
+#app-sidebar .nav-subitem { display: flex; align-items: center; gap: 9px; min-height: 37px; margin: 3px 0; padding: 9px 10px; border-radius: 7px; color: #26352d; font-size: 12px; font-weight: 550; line-height: 1.55; white-space: normal; overflow-wrap: break-word; }
+#app-sidebar .nav-subitem::before { content: ''; flex: 0 0 5px; width: 5px; height: 5px; border-radius: 50%; background: #47745a; }
+#app-sidebar .nav-subitem:hover { color: #17271e; background: #f2f7f3; }
+#app-sidebar .nav-subitem.active { color: #000; background: #eaf4ec; font-weight: 700; }
+#app-sidebar .nav-subitem.active::before { background: #438461; box-shadow: 0 0 0 3px #43846112; }
+#app-sidebar .nav-subgroup-summary { gap: 8px; }
+#app-sidebar .nav-subgroup-summary::after { margin-left: auto; opacity: .6; }
+#app-sidebar .nav-subgroup-link { min-width: 0; }
+#app-sidebar .nav-subgroup .nav-submenu { margin: 4px 0 8px 12px; padding-left: 9px; }
+#app-sidebar .nav-subgroup .nav-submenu .nav-subitem { padding-right: 7px; padding-left: 8px; font-size: 10.5px; }
+#app-sidebar .external-app-link::after { content: '\2197'; margin-left: auto; color: #98aa9d; font-size: 13px; }
+#app-sidebar .sidebar-bottom { display: block; flex: 0 0 auto; margin: 0; padding: 13px 7px 16px; border-top: 1px solid #e7eee9; background: #fff; }
+#app-sidebar .account { gap: 10px; margin: 0; color: #54705d; font-size: 10px; line-height: 1.5; }
+#app-sidebar .account .avatar { width: 33px; height: 33px; border: 1px solid #dce8dd; border-radius: 9px; background: #edf5ed; color: #527858; font-size: 10px; font-weight: 750; }
+#app-sidebar .account small { margin-top: 2px; color: #97a79b; font-size: 9px; }
+#app-sidebar .sidebar-logout-form { margin: 12px 0 0; }
+#app-sidebar .sidebar-logout { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid #e5e7e9; border-radius: 8px; background: #fafbfc; color: #626970; font-size: 11px; font-weight: 600; text-align: left; transition: background .18s ease, border-color .18s ease, color .18s ease; }
+#app-sidebar .sidebar-logout svg { width: 17px; height: 17px; flex-shrink: 0; }
+#app-sidebar .sidebar-logout:hover { border-color: #ecd7d9; background: #fcf3f4; color: #9e424b; }
+#app-sidebar .sidebar-density { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; margin: 12px 4px 0; padding: 7px 9px; }
+#app-sidebar .sidebar-density[hidden] { display: none; }
+#app-sidebar .sidebar-density svg { flex-shrink: 0; }
+#app-sidebar > .nav-label { flex-wrap: wrap; row-gap: 7px; }
+#app-sidebar > .nav-label .nav-order-toolbar { flex: 1 0 100%; justify-content: flex-end; }
+#app-sidebar .nav-order-toolbar { display: flex; gap: 5px; letter-spacing: 0; }
+#app-sidebar .nav-order-toolbar button { padding: 5px 7px; border: 1px solid #dce8df; border-radius: 6px; background: #fff; color: #41604e; font-size: 9px; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
+#app-sidebar .nav-order-toolbar button:hover { background: #edf5ef; }
+.sidebar-menu-dialog { width: min(420px, calc(100vw - 32px)); max-height: min(80vh, 680px); padding: 20px; border: 1px solid #dce8df; border-radius: 14px; color: #263d30; box-shadow: 0 24px 80px #122b1d40; }
+.sidebar-menu-dialog::backdrop { background: #10251b88; backdrop-filter: blur(3px); }
+.sidebar-menu-dialog-head { display: flex; justify-content: space-between; gap: 15px; margin-bottom: 17px; }
+.sidebar-menu-dialog-head h2 { margin: 3px 0 4px; font-size: 19px; }
+.sidebar-menu-dialog-head p { margin: 0; color: #74867a; font-size: 12px; }
+.sidebar-menu-dialog-kicker { color: #72907c; font-size: 9px; font-weight: 700; letter-spacing: 1.3px; }
+.sidebar-menu-dialog-head > button { align-self: flex-start; width: 30px; height: 30px; border: 1px solid #e2eae4; border-radius: 7px; background: #fff; color: #62766a; font-size: 20px; }
+.sidebar-menu-options { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; max-height: 52vh; overflow: auto; padding: 2px; }
+.sidebar-menu-option { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 7px 9px; border: 1px solid #e5ece7; border-radius: 7px; color: #425b4b; font-size: 11px; line-height: 1.4; cursor: pointer; }
+.sidebar-menu-option:has(input:checked) { border-color: #d2e3d6; background: #f4f8f4; }
+.sidebar-menu-option input { accent-color: #277352; }
+.sidebar-menu-option input:disabled { opacity: .55; }
+.sidebar-menu-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.sidebar-menu-dialog-actions button { min-height: 36px; padding: 8px 12px; border: 1px solid #dce8df; border-radius: 7px; background: #fff; color: #42624f; font-size: 11px; font-weight: 600; }
+.sidebar-menu-dialog-actions [data-sidebar-menu-done] { border-color: #155e50; background: #155e50; color: #fff; }
+#app-sidebar .nav-sort-item[hidden] { display: none; }
+#app-sidebar .sidebar-device::before { display: none; }
+#app-sidebar :is(.sidebar-entry-icon, .sidebar-entry-description) { display: none; }
+#app-sidebar .sidebar-logout:focus-visible { outline: 2px solid #77828d; outline-offset: 2px; }
+#app-sidebar .nav-item:focus-visible, #app-sidebar .nav-subitem:focus-visible { outline: 2px solid #83ab80; outline-offset: -2px; }
+#app-sidebar :is(.nav-item, .nav-subitem, .sidebar-logout) { position: relative; transform-origin: center; transition: transform .2s cubic-bezier(.2,.65,.3,1), background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #app-sidebar:not(.is-reordering-menus) :is(.nav-item, .nav-subitem, .sidebar-logout):hover { z-index: 2; transform: scale(1.03); }
+}
+@media (min-width: 801px) { body:not(.sidebar-collapsed) > main { margin-left: 260px; } }
+@media (max-width: 1100px) and (min-width: 801px) {
+  #app-sidebar { width: 244px; }
+  body:not(.sidebar-collapsed) > main { margin-left: 244px; }
+}
+@media (max-width: 800px) {
+  #app-sidebar { width: min(300px, 88vw); padding: 18px 12px 0; }
+  #app-sidebar .sidebar-close { position: absolute; top: 10px; right: 10px; z-index: 1; min-width: 30px; min-height: 30px; margin: 0; padding: 0 7px; border: 0; border-radius: 7px; background: #f0f5f1; color: #72937c; font-size: 21px; }
+  #app-sidebar > .brand-sig { padding-right: 25px; }
+  #app-sidebar .brand-tagline { max-width: 165px; }
+  #app-sidebar > .nav-label { margin-top: 20px; }
+  #app-sidebar > nav > .nav-item { justify-content: flex-start; }
+  #app-sidebar .nav-item { min-height: 49px; }
+  #app-sidebar .nav-subitem { min-height: 44px; }
+}
+@media screen {
+  body.sidebar-icons #app-sidebar {
+    width: var(--sig-sidebar-icons-width);
+    padding-inline: 7px;
+  }
+
+  .sidebar-icons #app-sidebar > .brand-sig { justify-content: center; padding: 10px 0 14px; }
+  .sidebar-icons #app-sidebar .brand-logo { width: 42px; }
+  .sidebar-icons #app-sidebar > nav { padding-inline: 2px; }
+  .sidebar-icons #app-sidebar > .nav-label,
+  .sidebar-icons #app-sidebar .brand-copy,
+  .sidebar-icons #app-sidebar .nav-group > .nav-submenu:not([popover]),
+  .sidebar-icons #app-sidebar .account,
+  .sidebar-icons #app-sidebar .nav-group-summary::after {
+    display: none;
+  }
+
+  .sidebar-icons #app-sidebar :is(.nav-title, .sidebar-density > span, .sidebar-device > span:not(.nav-icon), .sidebar-logout > span) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .sidebar-icons #app-sidebar :is(.nav-item, .sidebar-logout, .sidebar-device) {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .sidebar-icons #app-sidebar .sidebar-density { margin: 10px 2px 8px; }
+  .sidebar-icons #app-sidebar .sidebar-density svg { transform: scaleX(-1); }
+  .sidebar-icons #app-sidebar .sidebar-bottom { padding: 8px 0; }
+  .sidebar-icons #app-sidebar .sidebar-logout-form { margin-top: 5px; }
+
+  .sidebar-icons #app-sidebar .nav-group > .nav-submenu[popover] {
+    position: fixed;
+    inset: var(--sig-flyout-top, 10px) auto auto var(--sig-flyout-left, 74px);
+    width: min(354px, calc(100vw - var(--sig-flyout-left, 74px) - 10px));
+    max-height: calc(100dvh - 20px);
+    margin: 0;
+    padding: 0 8px 8px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid #d2e2d7;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 12px 34px rgb(25 51 35 / 18%), 0 3px 8px rgb(25 51 35 / 8%);
+    color: #26352d;
+  }
+
+  .sidebar-icons #app-sidebar .sidebar-flyout-title {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 -8px 5px;
+    padding: 11px 14px;
+    border-bottom: 1px solid #dce9e0;
+    background: linear-gradient(125deg, #e9f5ee, #f8fbf9);
+    color: #183e2c;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+
+  .sidebar-icons #app-sidebar .sidebar-flyout-title .nav-icon { color: #286449; background: #d8ecdf; }
+  .sidebar-icons #app-sidebar .nav-submenu[popover] .nav-subitem { color: #263d30; }
+  .sidebar-icons #app-sidebar .nav-submenu[popover] .nav-subitem:hover { transform: none; background: #edf6f0; }
+
+  .sidebar-icons #app-sidebar .nav-submenu[popover] .sidebar-entry {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 6px 8px;
+    color: #23392d;
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 1.35;
+  }
+
+  .sidebar-icons #app-sidebar .nav-submenu[popover] :is(.sidebar-entry, .nav-subgroup-summary:has(.sidebar-entry))::before { display: none; }
+  .sidebar-icons #app-sidebar .nav-submenu[popover] .nav-subgroup-summary:has(.sidebar-entry) { padding: 0 11px 0 0; }
+  .sidebar-icons #app-sidebar .nav-submenu[popover] .nav-subgroup-link.sidebar-entry { flex: 1; }
+  .sidebar-icons #app-sidebar .nav-submenu[popover] .sidebar-entry[aria-current="page"] {
+    background: #e4f2e9;
+    box-shadow: inset 3px 0 #397559;
+  }
+
+  .sidebar-icons #app-sidebar .nav-submenu[popover] .sidebar-entry-icon,
+  .sidebar-icons #app-sidebar .nav-submenu[popover] .sidebar-entry-description { display: block; }
+  .sidebar-icons #app-sidebar .nav-submenu[popover] .sidebar-entry-icon .nav-icon { background: #edf5ef; color: #3a6952; }
+  .sidebar-icons #app-sidebar .nav-submenu[popover] .sidebar-entry-copy { min-width: 0; overflow-wrap: anywhere; }
+  .sidebar-icons #app-sidebar .nav-submenu[popover] .sidebar-entry-description {
+    margin-top: 2px;
+    color: #50695b;
+    font-size: 11px;
+    font-weight: 450;
+  }
+
+  .sidebar-icons #app-sidebar .nav-group-summary[aria-expanded="true"] {
+    border-color: #a4c4b5;
+    background: #eaf4ec;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  @keyframes sig-sidebar-flyout {
+    from { opacity: .75; translate: -4px 0; }
+    to { opacity: 1; translate: 0 0; }
+  }
+
+  .sidebar-icons #app-sidebar .nav-group > .nav-submenu:popover-open {
+    animation: sig-sidebar-flyout 140ms ease-out;
+  }
+}
+@media screen and (min-width: 801px) {
+  body.sidebar-motion-ready > #main-content { transition: margin-left var(--sig-sidebar-duration) var(--sig-sidebar-easing); }
+  body.sidebar-icons:not(.sidebar-collapsed) > main { margin-left: var(--sig-sidebar-icons-width); }
+}
+@media screen and (max-width: 800px) {
+  .sidebar-icons #app-sidebar .sidebar-close { top: 6px; right: 6px; }
+  .sidebar-icons #app-sidebar > .brand-sig { padding-top: 26px; }
+}
+/* Dim row labels rather than containers so nested menus keep their contrast. */
+#app-sidebar :is(.nav-item, .nav-subitem) {
+  transition-property: transform, background-color, border-color, color, box-shadow, opacity;
+}
+#app-sidebar:not(.is-reordering-menus) :is(nav, .nav-submenu):has(:focus-visible) > :is(.nav-item, .nav-subitem):not(:focus-visible):not(:has(:focus-visible)),
+#app-sidebar:not(.is-reordering-menus) :is(nav, .nav-submenu):has(:focus-visible) > :is(.nav-group, .nav-subgroup):not(:has(:focus-visible)) > summary,
+#app-sidebar:not(.is-reordering-menus) :is(nav, .nav-submenu):has(:focus-visible) > .nav-sort-item:not(:has(:focus-visible)) > :is(.nav-item, .nav-subitem),
+#app-sidebar:not(.is-reordering-menus) :is(nav, .nav-submenu):has(:focus-visible) > .nav-sort-item:not(:has(:focus-visible)) > details > summary {
+  opacity: .45;
+}
+@media (hover: hover) and (pointer: fine) {
+  #app-sidebar:not(.is-reordering-menus) :is(nav, .nav-submenu):not(:has(:focus-visible)):has(> :is(.nav-item, .nav-subitem, .nav-group, .nav-subgroup, .nav-sort-item):hover) > :is(.nav-item, .nav-subitem):not(:hover),
+  #app-sidebar:not(.is-reordering-menus) :is(nav, .nav-submenu):not(:has(:focus-visible)):has(> :is(.nav-item, .nav-subitem, .nav-group, .nav-subgroup, .nav-sort-item):hover) > :is(.nav-group, .nav-subgroup):not(:hover) > summary,
+  #app-sidebar:not(.is-reordering-menus) :is(nav, .nav-submenu):not(:has(:focus-visible)):has(> :is(.nav-item, .nav-subitem, .nav-group, .nav-subgroup, .nav-sort-item):hover) > .nav-sort-item:not(:hover) > :is(.nav-item, .nav-subitem),
+  #app-sidebar:not(.is-reordering-menus) :is(nav, .nav-submenu):not(:has(:focus-visible)):has(> :is(.nav-item, .nav-subitem, .nav-group, .nav-subgroup, .nav-sort-item):hover) > .nav-sort-item:not(:hover) > details > summary {
+    opacity: .45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --sig-sidebar-duration: 0ms; }
+  #app-sidebar :is(.nav-item, .nav-subitem, .sidebar-logout) { transition: none; transform: none; }
+}

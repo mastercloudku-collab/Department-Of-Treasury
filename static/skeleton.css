@@ -1,0 +1,81 @@
+@media screen and (scripting: enabled) {
+  [data-skeleton-loading] .sig-skeleton {
+    display: block;
+  }
+
+  [data-skeleton-loading] .sig-skeleton + :is(table, .billing-document-preview) {
+    display: none;
+  }
+
+  .sig-skeleton-rows {
+    border: 1px solid #dbe7df;
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  .sig-skeleton-row {
+    display: grid;
+    grid-template-columns: .55fr 1.2fr 1.4fr .9fr 1fr;
+    align-items: center;
+    gap: clamp(8px, 2vw, 24px);
+    min-height: 38px;
+    padding: 0 clamp(10px, 2vw, 18px);
+  }
+
+  .sig-skeleton-row:first-child { background: #edf4ef; }
+  .sig-skeleton-row + .sig-skeleton-row { border-top: 1px solid #edf2ef; }
+  .sig-skeleton-row:nth-child(even) .sig-skeleton-bar:nth-child(odd) { width: 58%; }
+
+  .billing-document-preview-panel > .sig-skeleton {
+    width: min(100%, 210mm);
+    min-height: 260px;
+    margin-inline: auto;
+    padding: 24px clamp(16px, 4vw, 48px);
+  }
+
+  .billing-document-preview-panel .sig-skeleton-row {
+    grid-template-columns: 1fr;
+    border: 0;
+    background: transparent;
+  }
+
+  .billing-document-preview-panel .sig-skeleton-bar:not(:first-child) { display: none; }
+
+  .sig-skeleton-bar,
+  [data-skeleton-loading] .ds-metric-value::after {
+    display: block;
+    width: 82%;
+    height: 10px;
+    border-radius: 5px;
+    background: #dce8e0;
+  }
+
+  [data-skeleton-loading] .ds-metric-value {
+    position: relative;
+    visibility: hidden;
+  }
+
+  [data-skeleton-loading] .ds-metric-value::after {
+    position: absolute;
+    inset: 50% auto auto 0;
+    width: min(70%, 8rem);
+    height: 16px;
+    translate: 0 -50%;
+    visibility: visible;
+    content: '';
+  }
+
+  [data-skeleton-loading] .ds-metric-primary .ds-metric-value::after { background: #f6dde1; }
+}
+
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .sig-skeleton-bar,
+  [data-skeleton-loading] .ds-metric-value::after {
+    animation: sig-skeleton-pulse 1.2s ease-in-out infinite alternate;
+  }
+
+  @keyframes sig-skeleton-pulse {
+    from { opacity: .55; }
+    to { opacity: 1; }
+  }
+}

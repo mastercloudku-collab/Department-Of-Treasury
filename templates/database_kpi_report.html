@@ -1,0 +1,64 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='database-kpi-report.css') }}">
+<section class="panel kpi-report" id="kpi-report" data-csrf="{{ session.csrf }}" aria-labelledby="kpi-report-heading">
+  <div class="kpi-report-toolbar">
+    <div class="kpi-report-period">
+      <input id="kpi-report-month" type="hidden" value="7">
+      <label for="kpi-report-year">Tahun<input id="kpi-report-year" type="number" min="2000" max="2100" value="2026" inputmode="numeric"></label>
+      <label for="kpi-report-unit">Satuan<select id="kpi-report-unit"><option value="original">Nilai asli</option><option value="billion">Dalam miliar</option></select></label>
+    </div>
+    <div class="kpi-report-actions" aria-label="Aksi laporan KPI">
+      <button id="kpi-report-view" class="outline" type="button" disabled>Lihat</button>
+      <button id="kpi-report-print" class="outline" type="button" disabled>Cetak</button>
+      <button id="kpi-report-excel" class="outline" type="button" disabled>Unduh Excel</button>
+      <button id="kpi-report-save" class="primary" type="button" disabled>Simpan</button>
+    </div>
+  </div>
+  <p id="kpi-report-status" class="kpi-report-status" role="status" aria-live="polite">Memuat laporan…</p>
+  <div class="kpi-report-intro"><span class="kpi-report-eyebrow">PERFORMANCE REPORT</span><h2 id="kpi-report-heading" class="kpi-report-title">LAPORAN PENCAPAIAN KINERJA DIRECT SELLING<br>KPI OTOBOS &amp; TIMELY <span id="kpi-report-year-title">2026</span><span class="report-unit">Satuan: Nilai asli tanpa Rp</span></h2><div class="kpi-report-legend"><span>Target</span><span>Realisasi</span></div></div>
+  <p class="kpi-report-scroll-hint">Geser tabel ke kanan untuk melihat seluruh bulan. Kolom indikator dan jenis tetap terlihat.</p>
+  <div class="kpi-report-scroll" role="region" aria-label="Tabel KPI bulanan, geser ke samping untuk melihat semua bulan" tabindex="0">
+    <table class="kpi-report-table" aria-label="Input KPI bulanan">
+      <colgroup><col style="width:220px"><col style="width:100px"><col style="width:190px">{% for column in range(12) %}<col style="width:170px">{% endfor %}</colgroup>
+      <thead><tr><th scope="col">Indikator</th><th scope="col">Jenis</th>{% for label in ('Total End year','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec') %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for metric in ('Strategic Initiative Execution', 'Timely Task') %}
+          {% set metric_index = loop.index0 %}
+          {% for kind in ('Target', 'Realisasi') %}
+            {% set row_index = metric_index * 2 + loop.index0 %}
+            <tr>{% if loop.first %}<th class="kpi-metric" scope="rowgroup" rowspan="2">{{ metric }}</th>{% endif %}<th class="kpi-type {{ 'actual' if kind == 'Realisasi' }}" scope="row">{{ kind }}</th>
+              {% for column in range(13) %}<td class="kpi-value-cell {{ 'actual' if kind == 'Realisasi' }}"><input type="text" inputmode="decimal" autocomplete="off" maxlength="48" data-section="main" data-row="{{ row_index }}" data-col="{{ column }}" aria-label="{{ metric }} {{ kind }} {{ 'Total End year' if column == 0 else ('Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec')[column - 1] }}"></td>{% endfor %}
+            </tr>
+          {% endfor %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <section class="kpi-source-chart-section" aria-labelledby="kpi-source-chart-title">
+    <div class="kpi-report-section-heading"><div><span class="kpi-report-eyebrow">VISUALISASI SUMBER</span><h3 id="kpi-source-chart-title" class="kpi-report-summary-title">Grafik target dan realisasi per bulan</h3></div><span class="kpi-report-section-note">Realisasi diperbarui dari sumber KPI</span></div>
+    <div class="kpi-source-chart-legend" aria-label="Keterangan grafik"><span class="target"><i aria-hidden="true"></i>Target</span><span class="actual"><i aria-hidden="true"></i>Realisasi</span></div>
+    <div id="kpi-source-charts" class="kpi-source-charts"><p class="kpi-report-status">Memuat grafik data sumber…</p></div>
+  </section>
+  <div class="kpi-report-section-heading"><div><span class="kpi-report-eyebrow">RINGKASAN SEMESTER</span><h3 class="kpi-report-summary-title">Indikator KPI S1</h3></div><span class="kpi-report-section-note">Capaian semester &amp; akhir tahun</span></div>
+  <div class="kpi-report-scroll">
+    <table class="kpi-report-table kpi-report-summary" aria-label="Ringkasan indikator KPI semester pertama">
+      <colgroup><col style="width:220px">{% for column in range(5) %}<col>{% endfor %}</colgroup><thead><tr><th scope="col">Indikator KPI S1</th>{% for label in ('Realisasi S1','Target S1','End Year','%SEM1','%End Year') %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for metric in ('Strategic Initiative Execution', 'Timely Task') %}{% set summary_row = loop.index0 %}<tr><th class="kpi-metric" scope="row">{{ metric }}</th>{% for column in range(5) %}<td class="kpi-value-cell actual"><input type="text" inputmode="decimal" autocomplete="off" maxlength="48" data-section="summary" data-row="{{ summary_row }}" data-col="{{ column }}" aria-label="{{ metric }} {{ ('Realisasi S1','Target S1','End Year','%SEM1','%End Year')[column] }}"></td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  <div class="kpi-report-section-heading"><div><span class="kpi-report-eyebrow">RINGKASAN SEMESTER</span><h3 class="kpi-report-summary-title">Indikator KPI S2</h3></div><span class="kpi-report-section-note">Capaian semester &amp; akhir tahun</span></div>
+  <div class="kpi-report-scroll">
+    <table class="kpi-report-table kpi-report-summary" aria-label="Ringkasan indikator KPI semester kedua">
+      <colgroup><col style="width:220px">{% for column in range(5) %}<col>{% endfor %}</colgroup><thead><tr><th scope="col">Indikator KPI S2</th>{% for label in ('Realisasi S2','Target S2','End Year','%SEM2','%End Year') %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for metric in ('Strategic Initiative Execution', 'Timely Task') %}{% set summary_row = loop.index0 %}<tr><th class="kpi-metric" scope="row">{{ metric }}</th>{% for column in range(5) %}<td class="kpi-value-cell actual"><input type="text" inputmode="decimal" autocomplete="off" maxlength="48" data-section="summary_s2" data-row="{{ summary_row }}" data-col="{{ column }}" aria-label="{{ metric }} {{ ('Realisasi S2','Target S2','End Year','%SEM2','%End Year')[column] }}"></td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  <div class="kpi-report-section-heading"><div><span class="kpi-report-eyebrow">RINGKASAN TAHUNAN</span><h3 class="kpi-report-summary-title">Indikator KPI Gabungan S1 + S2</h3></div><span class="kpi-report-section-note">Capaian Januari?Desember</span></div>
+  <div class="kpi-report-scroll">
+    <table class="kpi-report-table kpi-report-summary" aria-label="Ringkasan indikator KPI gabungan semester pertama dan kedua">
+      <colgroup><col style="width:220px">{% for column in range(5) %}<col>{% endfor %}</colgroup><thead><tr><th scope="col">Indikator KPI Gabungan S1 + S2</th>{% for label in ('Realisasi S1 + S2','Target S1 + S2','End Year','%Capaian','%End Year') %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for metric in ('Strategic Initiative Execution', 'Timely Task') %}{% set summary_row = loop.index0 %}<tr><th class="kpi-metric" scope="row">{{ metric }}</th>{% for column in range(5) %}<td class="kpi-value-cell actual"><input type="text" inputmode="decimal" autocomplete="off" maxlength="48" data-section="summary_year" data-row="{{ summary_row }}" data-col="{{ column }}" aria-label="{{ metric }} {{ ('Realisasi S1 + S2','Target S1 + S2','End Year','%Capaian','%End Year')[column] }}"></td>{% endfor %}</tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  <p class="kpi-report-footnote">Realisasi Strategic otomatis dari total selisih Monitoring KPI Penerimaan dengan kelompok TRIGGER Desember tahun sebelumnya (bulan sebelumnya ? bulan berjalan). Realisasi Timely Task otomatis dari FBL5N ALL ITEM (AB, DZ, DA), berdasarkan Tanggal Penarikan SAP; total bulanan ditampilkan positif tanpa tanda minus. Total End year dihitung otomatis dari Jan?Des yang terisi. Ketik nominal tanpa Rp; pemisah ribuan otomatis muncul setelah selesai mengisi sel. Nilai seperti 174,03 atau 19,66% dapat diketik langsung. Simpan sebelum berpindah periode atau mengunduh.</p>
+</section>
+<script type="module" src="{{ url_for('static', filename='database-kpi-report.js') }}"></script>

@@ -1,0 +1,19 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Jalankan SIG (Wi-Fi / LAN)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/app.py",
+      "console": "integratedTerminal",
+      "cwd": "${workspaceFolder}",
+      "env": {
+        "HOST": "0.0.0.0",
+        "PORT": "5000",
+        "BUKU_ENV": "local"
+      },
+      "justMyCode": true
+    }
+  ]
+}

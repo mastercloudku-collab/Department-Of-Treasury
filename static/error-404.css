@@ -1,0 +1,22 @@
+.error-404-animation {
+  display: grid;
+  width: min(320px, 100%);
+  height: 240px;
+  margin: 4px auto 12px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #45a88e66;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 45%, #eef7f1, #e5eee8 76%);
+  box-shadow: 0 0 24px #54ad792b;
+}
+
+.error-404-animation svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 480px) {
+  .error-404-animation { height: 200px; }
+}

@@ -1,0 +1,64 @@
+<section class="panel" aria-labelledby="specimen-title">
+  <h2 id="specimen-title">Bubuhkan {{ pages[page] }} pada PDF</h2>
+  <p class="notice">Unggah PDF{% if page == 'stamp' %}, lalu pilih gambar stempel baru atau gunakan koleksi yang tersimpan{% else %} dan gambar {{ pages[page]|lower }}{% endif %}. Geser gambar langsung ke tempat yang Anda inginkan; tarik sudutnya untuk mengubah ukuran.</p>
+  <form id="specimen-form" method="post" action="{{ url_for('specimen_pdf') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <input type="hidden" name="kind" value="{{ page }}">
+    <div class="form-grid">
+      <label class="field">Dokumen PDF (maks. 10 MB)<input type="file" name="pdf" accept="application/pdf,.pdf" required></label>
+      <label class="field">Gambar {{ pages[page] }} (maks. 2 MB)<input type="file" name="image" accept="image/png,image/jpeg,.png,.jpg,.jpeg" {% if page != 'stamp' %}required{% endif %}></label>
+    </div>
+    {% if page in ('logo', 'stamp') %}
+    {% set saved_kind = 'logo' if page == 'logo' else 'stamp' %}
+    {% set saved_label = 'logo' if page == 'logo' else 'stempel' %}
+    <section id="{{ saved_kind }}-library" class="logo-library" data-url="{{ url_for('specimen_logos' if page == 'logo' else 'specimen_stamps') }}" data-items-key="{{ 'logos' if page == 'logo' else 'stamps' }}" data-item-key="{{ saved_kind }}" data-label="{{ saved_label }}" aria-labelledby="logo-library-title">
+      <h2 id="logo-library-title">{{ saved_label|capitalize }} tersimpan</h2>
+      <p class="notice">Simpan {{ saved_label }} yang baru diunggah agar dapat digunakan lagi. Pilih dari koleksi atau hapus yang tidak diperlukan.</p>
+      <div class="logo-save-controls">
+        <label class="field">Nama {{ saved_label }} (opsional)<input id="logo-name" type="text" maxlength="120" placeholder="Contoh: {{ saved_label|capitalize }} perusahaan"></label>
+        <button id="logo-save" class="outline" type="button" disabled>Simpan {{ saved_label }}</button>
+      </div>
+      <input type="hidden" name="{{ saved_kind }}_id" value="">
+      <p id="logo-library-status" class="notice" role="status" aria-live="polite"></p>
+      <p id="logo-selected" class="logo-selected" role="status" aria-live="polite">Belum ada {{ saved_label }} tersimpan yang dipilih.</p>
+      <p id="logo-library-empty" class="notice" hidden>Belum ada {{ saved_label }} tersimpan. Unggah gambar lalu klik Simpan {{ saved_label }}.</p>
+      <div id="logo-list" class="logo-list" aria-label="Koleksi {{ saved_label }} tersimpan"></div>
+    </section>
+    {% endif %}
+    <section class="specimen-preview" aria-label="Penempatan spesimen pada PDF">
+      <div class="specimen-toolbar">
+        <div class="specimen-pagination">
+          <button class="outline" id="specimen-prev" type="button" aria-label="Halaman sebelumnya" disabled>←</button>
+          <label>Halaman <input class="period" type="number" name="number" value="1" min="1" max="200" step="1" required aria-label="Nomor halaman"></label>
+          <span id="specimen-page-count">/ —</span>
+          <button class="outline" id="specimen-next" type="button" aria-label="Halaman berikutnya" disabled>→</button>
+        </div>
+        <label class="specimen-zoom">Tampilan <select class="period" id="specimen-zoom" aria-label="Perbesaran PDF"><option value="1">Pas lebar</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option></select></label>
+      </div>
+      <p id="specimen-preview-status" class="specimen-hint" role="status" aria-live="polite">Pilih dokumen PDF untuk melihat halaman di sini.</p>
+      <div id="specimen-preview-scroll" class="specimen-preview-scroll" hidden>
+        <div id="specimen-page" class="specimen-page" hidden>
+          <canvas id="specimen-canvas" aria-label="Pratinjau halaman PDF"></canvas>
+          <div id="specimen-overlay" class="specimen-overlay" tabindex="0" role="button" aria-label="Geser spesimen. Gunakan tombol panah untuk mengatur posisi." aria-describedby="specimen-drag-help" hidden>
+            <img id="specimen-image" alt="{{ pages[page] }}" draggable="false">
+            <button id="specimen-resize" class="specimen-resize" type="button" aria-label="Ubah ukuran spesimen. Gunakan panah kanan atau kiri." title="Tarik untuk mengubah ukuran"></button>
+          </div>
+        </div>
+      </div>
+      <p id="specimen-drag-help" class="specimen-hint">Geser dengan mouse atau jari. Klik area PDF untuk memindahkan gambar. Tombol panah menggeser gambar; Shift + panah untuk langkah lebih besar.</p>
+    </section>
+    <details class="specimen-settings">
+      <summary>Atur posisi dan ukuran dengan angka</summary>
+      <div class="form-grid">
+        <label class="field">Lebar gambar (% lebar halaman)<input type="number" name="width" value="20" min="1" max="100" step="any" required></label>
+        <label class="field">Posisi dari kiri (%)<input type="number" name="x" value="65" min="0" max="99.9" step="any" required></label>
+        <label class="field">Posisi dari atas (%)<input type="number" name="y" value="70" min="0" max="99.9" step="any" required></label>
+      </div>
+    </details>
+    <label class="specimen-check"><input type="checkbox" name="all_pages" value="1"> Bubuhkan pada semua halaman</label>
+    <p class="notice">File PDF asli tetap utuh dan tidak disimpan.{% if page in ('logo', 'stamp') %} {{ saved_label|capitalize }} disimpan dalam koleksi hanya saat Anda menekan Simpan {{ saved_label }}.{% else %} Gambar yang diunggah diproses tanpa disimpan. Tanda tangan berupa gambar, bukan tanda tangan digital tersertifikasi.{% endif %}</p>
+    <p id="specimen-status" role="status" aria-live="polite"></p>
+    <button class="primary" type="submit">Bubuhkan &amp; Unduh PDF</button>
+  </form>
+</section>
+<script type="module" src="{{ url_for('static', filename='specimens.js', v=31) }}"></script>

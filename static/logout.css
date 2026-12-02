@@ -1,0 +1,23 @@
+.logout-dialog { width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 30px; overflow-y: auto; border: 1px solid #e0e2e4; border-radius: 20px; background: #fff; color: #30343a; box-shadow: 0 24px 80px #19212e30; }
+.logout-dialog::backdrop { background: #17202a66; backdrop-filter: blur(4px); }
+.logout-dialog-icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 21px; border: 1px solid #eddfe1; border-radius: 14px; background: #fbf4f4; color: #a24a50; }
+.logout-dialog-visual { display: flex; min-height: 48px; align-items: center; margin: -10px -4px 10px; }
+.logout-dialog-visual .logout-dialog-icon { flex: 0 0 48px; margin: 0; }
+.logout-dialog-title-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.logout-mascot { display: block; flex: 0 0 54px; width: 54px; height: 72px; object-fit: contain; }
+.logout-dialog-icon svg { width: 25px; height: 25px; }
+.logout-dialog h2 { margin: 0; font-size: 22px; font-weight: 750; letter-spacing: -.5px; line-height: 1.3; }
+.logout-dialog p { margin: 0; color: #778087; font-size: 13px; line-height: 1.75; }
+.logout-dialog .logout-unsaved { margin-top: 16px; padding: 11px 13px; border: 1px solid #efdfc2; border-radius: 9px; background: #fffaf1; color: #876331; font-size: 12px; }
+.logout-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 26px; }
+.logout-dialog-actions button { min-height: 44px; min-width: 100px; padding: 10px 18px; border: 1px solid #dadee1; border-radius: 9px; font-size: 12px; font-weight: 650; transition: background .18s ease, border-color .18s ease; }
+.logout-cancel { background: #fff; color: #58616a; }
+.logout-cancel:hover { background: #f4f5f6; }
+.logout-confirm { background: #33383f; border-color: #33383f !important; color: #fff; }
+.logout-confirm:hover { background: #252a30; }
+.logout-confirm:disabled { cursor: wait; opacity: .65; }
+.logout-dialog-actions button:focus-visible { outline: 2px solid #6b7784; outline-offset: 3px; }
+@keyframes logout-appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: no-preference) { .logout-dialog[open] { animation: logout-appear .18s ease-out; } }
+@media (max-width: 440px) { .logout-dialog { padding: 24px; } .logout-dialog-actions button { flex: 1; min-width: 0; } }
+@media (prefers-reduced-motion: reduce) { .logout-dialog-actions button { transition: none; } }

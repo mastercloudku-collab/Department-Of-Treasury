@@ -1,0 +1,56 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='top-ten-ds.css', v='2') }}">
+<section class="topten {{ 'topten-aging' if top_ten_view.aging }}" id="top-ten-ds" aria-labelledby="topten-title">
+  <div class="topten-intro">
+    <nav class="topten-tabs" aria-label="Jenis Top Ten DS">{% for key, name in top_ten_pages.items() %}<a href="{{ url_for('index', page=key) }}" {% if page == key %}aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}</nav>
+    <div class="topten-actions"><a class="outline" href="{{ url_for('index', **top_ten_view.query) }}">Muat ulang</a><button class="outline" type="button" id="print-report">Cetak laporan</button></div>
+  </div>
+  <form class="topten-filters panel" method="get" action="{{ url_for('index') }}" aria-label="Filter Top Ten DS">
+    <input type="hidden" name="page" value="{{ page }}">
+    <input type="hidden" name="customer_filter" value="1">
+    <label class="field">Tahun {{ top_ten_view.basis }}<select name="year">{% if top_ten_view.aging %}<option value="">Semua tahun</option>{% endif %}{% for year in top_ten_view.years %}<option value="{{ year }}" {% if year|string == top_ten_view.year %}selected{% endif %}>{{ year }}</option>{% endfor %}</select></label>
+    <label class="field">Bulan {{ top_ten_view.basis }}<select name="month"><option value="">Semua bulan</option>{% for month in top_ten_view.months %}<option value="{{ loop.index }}" {% if loop.index|string == top_ten_view.month %}selected{% endif %}>{{ month }}</option>{% endfor %}</select></label>
+    {% if top_ten_view.aging %}<label class="field">Peringkat berdasarkan<select name="metric">{% for key, label in top_ten_view.metrics.items() %}<option value="{{ key }}" {% if key == top_ten_view.metric %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>{% endif %}
+    <div class="field topten-customer-filter"><span>Customer yang ditampilkan</span><details class="topten-customer-picker"><summary>{{ 'Pilih customer (' ~ top_ten_view.selected_customers|length ~ ')' if top_ten_view.customer_filter else 'Semua customer' }}</summary><div class="topten-customer-popover"><div class="topten-customer-actions"><button type="button" data-topten-customer-all>Pilih semua</button><button type="button" data-topten-customer-none>Kosongkan</button></div><div class="topten-customer-options" role="group" aria-label="Pilih customer yang ditampilkan">{% for customer in top_ten_view.customer_options %}<label><input type="checkbox" name="customer" value="{{ customer }}" {% if not top_ten_view.customer_filter or customer in top_ten_view.selected_customers %}checked{% endif %}>{{ customer }}</label>{% endfor %}{% if not top_ten_view.customer_options %}<p>Tidak ada customer bernilai positif pada filter saat ini.</p>{% endif %}</div><small>Klik Terapkan Filter untuk memperbarui hasil.</small></div></details></div>
+    <div class="topten-filter-actions"><button class="primary" type="submit">Terapkan Filter</button><a class="outline" href="{{ url_for('index', page=page) }}">Reset</a></div>
+  </form>
+  <div class="topten-stats">
+    <article class="topten-stat topten-stat-main"><span>{{ top_ten_view.summary_label }}</span><strong>{{ top_ten_view.net_total_label }}</strong><small>Saldo bersih seluruh customer · IDR</small></article>
+    <article class="topten-stat"><span>Nilai Top 10</span><strong>{{ top_ten_view.top_total_label }}</strong><small>{{ top_ten_view.metric_label }} · IDR</small></article>
+    <article class="topten-stat"><span>Customer dalam peringkat</span><strong>{{ top_ten_view.rows|length }} <span>/ {{ top_ten_view.eligible_count }}</span></strong><small>Customer dengan saldo positif</small></article>
+  </div>
+  <section class="topten-conclusions" aria-labelledby="topten-conclusions-title">
+    <h2 id="topten-conclusions-title">KESIMPULAN {{ top_ten_view.title|upper }}</h2>
+    <div class="topten-conclusion-grid">
+      <article><span>Customer peringkat pertama</span>{% if top_ten_view.conclusions.leader %}<strong>{{ top_ten_view.conclusions.leader }}</strong><p>{{ top_ten_view.conclusions.leader_amount }} IDR pada {{ top_ten_view.period_label }}.</p>{% else %}<strong>Belum tersedia</strong><p>Tidak ada nilai positif untuk filter ini.</p>{% endif %}</article>
+      <article><span>Porsi Top 10 dari total customer positif</span>{% if top_ten_view.conclusions.top_share is not none %}<strong>{{ top_ten_view.conclusions.top_share }}%</strong><p>Total Top 10 {{ top_ten_view.top_total_label }} IDR dari {{ top_ten_view.eligible_count }} customer positif.</p>{% else %}<strong>Belum tersedia</strong><p>Tidak ada total positif untuk dibandingkan.</p>{% endif %}</article>
+      <article><span>Selisih peringkat pertama dan kedua</span>{% if top_ten_view.conclusions.lead_gap is not none %}<strong>{{ top_ten_view.conclusions.lead_gap }} <small>IDR</small></strong><p>{{ top_ten_view.conclusions.leader }} dibanding {{ top_ten_view.conclusions.runner_up }}.</p>{% else %}<strong>Belum tersedia</strong><p>Diperlukan minimal dua customer positif.</p>{% endif %}</article>
+    </div>
+  </section>
+  <section class="panel topten-chart-panel" aria-labelledby="topten-title">
+    <div class="topten-chart-heading">
+      <div class="topten-heading-copy"><span class="topten-mark" aria-hidden="true">10</span><div><p class="topten-eyebrow">TOP TEN DS</p><h2 id="topten-title">{{ top_ten_view.title }}</h2><p class="topten-period">{{ top_ten_view.period_label }} · {{ top_ten_view.metric_label }}</p></div></div>
+      <div class="topten-view-switch" role="group" aria-label="Tampilan peringkat" hidden><button type="button" data-topten-view="chart" aria-controls="topten-chart" aria-pressed="true">Grafik</button><button type="button" data-topten-view="table" aria-controls="topten-table" aria-pressed="false">Tabel</button></div>
+    </div>
+    <div class="topten-source-line"><span class="topten-source-dot" aria-hidden="true"></span><span>Sumber <a href="{{ url_for('index', page=top_ten_view.source_page) }}">{{ top_ten_view.source_name }}</a></span>{% if top_ten_view.new_invoice %}<span class="topten-document-type">Document Type RV</span>{% endif %}<span class="topten-unit">Rupiah (IDR)</span></div>
+    {% if not top_ten_view.ready %}<p class="topten-alert" role="status">Kolom yang diperlukan belum lengkap pada {{ top_ten_view.source_name }}. Periksa kolom tanggal, nominal, dan jenis dokumen pada sumber.</p>{% endif %}
+    {% if top_ten_view.skipped %}<p class="topten-alert">{{ top_ten_view.skipped }} baris dengan tanggal, nominal, atau umur piutang kosong/tidak valid tidak masuk perhitungan.</p>{% endif %}
+    {% if top_ten_view.rows %}
+    <figure id="topten-chart" class="topten-chart" aria-labelledby="topten-title">
+      <figcaption class="topten-chart-caption"><span>Customer</span><span>{{ top_ten_view.metric_label }} · IDR</span></figcaption>
+      <ol class="topten-bars" aria-label="Grafik {{ top_ten_view.title }}">
+        {% for row in top_ten_view.rows %}<li class="topten-chart-row" tabindex="0" aria-label="Peringkat {{ row.rank }}, {{ row.customer }}, {{ row.amount_label }} Rupiah" title="{{ row.customer }}: {{ row.amount_label }} IDR">
+          <span class="topten-rank">{{ '%02d'|format(row.rank) }}</span><span class="topten-customer">{{ row.customer }}</span><div class="topten-bar-track" aria-hidden="true"><span class="topten-bar-fill" style="width: {{ row.width }}%"></span></div><strong class="topten-bar-value">{{ row.amount_label }}</strong>
+        </li>{% endfor %}
+      </ol>
+      <p class="topten-chart-note">Panjang batang membandingkan nilai antar customer. Nilai terbesar berada di urutan pertama.</p>
+    </figure>
+    <div id="topten-table" class="topten-table-scroll" hidden tabindex="0" role="region" aria-label="Tabel rincian Top Ten DS">
+      <table class="topten-table"><caption class="sr-only">{{ top_ten_view.title }} · {{ top_ten_view.period_label }}</caption><thead><tr><th scope="col">Peringkat</th><th scope="col">Customer</th><th scope="col">{{ top_ten_view.metric_label }}</th><th scope="col">Porsi Top 10</th>{% if top_ten_view.aging %}{% for key, label in top_ten_view.aging_columns %}<th scope="col">{{ label }}</th>{% endfor %}{% endif %}</tr></thead><tbody>
+        {% for row in top_ten_view.rows %}<tr><td>{{ row.rank }}</td><th scope="row">{{ row.customer }}</th><td>{{ row.amount_label }}</td><td>{{ row.share }}%</td>{% for amount in row.aging %}<td>{{ amount }}</td>{% endfor %}</tr>{% endfor %}
+      </tbody><tfoot><tr><th scope="row" colspan="2">Total Top {{ top_ten_view.rows|length }}</th><td>{{ top_ten_view.top_total_label }}</td><td>100%</td>{% if top_ten_view.aging %}<td colspan="5"></td>{% endif %}</tr></tfoot></table>
+    </div>
+    {% else %}<div class="topten-empty"><span aria-hidden="true">10</span><h3>Belum ada customer untuk diperingkat</h3><p>Belum ada nilai positif untuk periode dan acuan yang dipilih. Ubah filter atau periksa data pada {{ top_ten_view.source_name }}.</p></div>{% endif %}
+    <div class="topten-method"><p>{{ top_ten_view.calculation }}</p><p>Customer mengikuti Name 2 di Data Soldto Customer; jika belum terhubung, nama customer dari sumber digunakan. Koreksi dan kredit tetap mengurangi saldo bersih. Peringkat menampilkan hingga 10 customer dengan nilai positif.</p></div>
+  </section>
+</section>
+<script src="{{ url_for('static', filename='top-ten-ds.js', v='2') }}" defer></script>

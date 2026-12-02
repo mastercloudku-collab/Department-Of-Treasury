@@ -1,0 +1,389 @@
+{% set e_invoice = billing_document_kind in ['e_invoice_1', 'e_invoice_2', 'e_invoice_3'] %}
+{% set sourced_identity = billing_document_kind == 'surat_pengantar' or e_invoice %}
+{% set presentation_document = billing_document_kind in ['dokumen_presentasi_skbdn', 'dokumen_presentasi_bank'] %}
+{% macro signing_city() -%}
+<div class="field full billing-field-city"><div class="billing-picker-field-heading"><label for="billing-document-place">{{ 'Kota penandatangan' if e_invoice else 'Tempat surat' }}</label><button class="outline" id="billing-open-place-picker" type="button" aria-haspopup="dialog" aria-controls="billing-place-picker">Pilih kota</button></div><input id="billing-document-place" name="tempat_surat" maxlength="200" placeholder="Kota / tempat penandatanganan"><span class="small">Ketik kota secara manual atau pilih dari daftar.</span></div>
+{%- endmacro %}
+{% macro document_footer(page_number='1 / 1') -%}
+{% if billing_document_kind not in ['e_invoice_1', 'e_invoice_2', 'e_invoice_3'] %}
+<footer class="billing-letter-footer">
+  <div class="billing-letter-footer-copy"><strong>PT Semen Indonesia (Persero) Tbk.</strong><div>South Quarter Tower A Lt. 19-20 Jl. RA Kartini Kav. 8, Jakarta Selatan 12430, Indonesia. <b>p.</b> +62 21 5261174-5&nbsp; <b>f.</b> +62 21 5261176&nbsp; <b>www.sig.id</b></div></div>
+  <span class="billing-letter-page-number">{{ page_number }}</span>
+  <div class="billing-letter-stripe" aria-hidden="true"><i></i><i></i><i></i></div>
+</footer>
+{% endif %}
+{%- endmacro %}
+{% macro document_references() -%}
+<dl class="billing-document-references"><dt>Nomor dokumen</dt><dd data-doc="nomor_surat">—</dd><dt>Tanggal</dt><dd data-doc-date="tanggal_surat">—</dd><dt>Invoice</dt><dd data-source="invoice">—</dd><dt>Nomor SPB/PO</dt><dd data-source="spb">—</dd><dt>Nomor kontrak</dt><dd data-doc="nomor_kontrak">—</dd><dt>SOLDTO</dt><dd data-source="soldto">—</dd><dt>Periode</dt><dd data-doc="periode">—</dd></dl>
+{%- endmacro %}
+{% macro receiver_address() -%}
+<div class="billing-recipient-block"><strong>Kepada:</strong><p><strong data-doc="penerima">—</strong><br><span data-doc="alamat">—</span><br><span data-doc="kontak_penerima">—</span></p></div>
+{%- endmacro %}
+{% macro money_summary() -%}
+<table class="billing-data-table billing-money-table"><tbody>
+  <tr><th>Harga Jual</th><td data-source="harga_jual">—</td></tr>
+  <tr><th>DPP</th><td data-source="dpp">—</td></tr>
+  <tr><th>PPN 12%</th><td data-source="ppn">—</td></tr>
+  <tr><th>PPh 1,5%</th><td data-source="pph">—</td></tr>
+  <tr class="billing-total-row"><th>Nilai Piutang (SAP)</th><td data-source="nilai_piutang">—</td></tr>
+  <tr><th>Tagihan WAPU (DPP − PPh)</th><td data-source="tagihan_wapu">—</td></tr>
+  <tr><th>Tagihan WAPU (DPP + PPN − PPh)</th><td data-source="tagihan_wapu_dpp_ppn">—</td></tr>
+</tbody></table>
+{%- endmacro %}
+{% macro signature_blocks(two_parties=false, neutral=false, show_date=false) -%}
+<div class="billing-document-signatures {{ 'two-parties' if two_parties }}">
+  <div>{% if show_date %}<p data-signature-location></p>{% endif %}<p>{{ 'Penandatangan,' if neutral else ('Yang menyerahkan,' if two_parties else 'Hormat kami,') }}</p><strong>PT Semen Indonesia (Persero) Tbk</strong><div class="billing-signature-space"></div><strong class="billing-signature-name" data-doc="pengirim">—</strong><p data-doc="jabatan_pengirim">—</p></div>
+  {% if two_parties %}<div><p>{{ 'Penandatangan penerima,' if neutral else 'Yang menerima,' }}</p><strong data-doc="penerima">—</strong><div class="billing-signature-space"></div><strong class="billing-signature-name" data-doc="nama_penerima">—</strong><p data-doc="jabatan_penerima">—</p></div>{% endif %}
+</div>
+{%- endmacro %}
+<section id="billing-document-workspace" class="billing-document-workspace" data-kind="{{ billing_document_kind }}" data-workspace="{{ billing_document_workspace }}" data-name="{{ pages[page] }}" data-url="{{ url_for('billing_document_data', kind=billing_document_kind, workspace=billing_document_workspace) }}" data-directory-url="{{ url_for('billing_document_directory') }}" data-save-url="{{ url_for('billing_document_save') }}" data-pdf-url="{{ url_for('billing_document_pdf') }}" data-places-url="{{ url_for('billing_document_places') }}" data-place-save-url="{{ url_for('billing_document_place_save') }}" data-csrf="{{ session.csrf }}" aria-busy="true" data-skeleton-loading>
+  <div class="panel billing-document-editor">
+    <div class="billing-document-toolbar">
+      <div><h2>Data {{ pages[page] }}</h2><p class="small">Pilih perusahaan dan karyawan dari database, lalu lengkapi data dokumen.</p></div>
+      <div class="billing-document-actions">
+        <button class="outline" id="billing-document-reload" type="button">Muat ulang</button>
+        <button class="outline" id="billing-document-details" type="button" aria-expanded="false" aria-controls="billing-document-form">Isian tambahan</button>
+        <button class="primary" id="billing-document-save" type="button" disabled>Simpan draf</button>
+        <button class="outline" id="billing-document-view" type="button">Lihat</button>
+        <button class="outline" id="billing-document-print" type="button">Cetak</button>
+        <button class="outline" id="billing-document-pdf" type="button" disabled>Download PDF</button>
+      </div>
+    </div>
+    <p id="billing-document-status" class="invoice-status" role="status" aria-live="polite">Memuat data dokumen…</p>
+    <form id="billing-document-form" class="form-grid {{ 'billing-compact-form' if billing_document_kind in ['e_invoice_1', 'e_invoice_2', 'e_invoice_3'] }}" autocomplete="off">
+      <input type="hidden" name="confirmation_contact_mode" value="sender">
+      <input type="hidden" name="recipient_contact_mode" value="recipient">
+      <input type="hidden" name="selected_confirmation_employee_id">
+      <input type="hidden" name="selected_recipient_contact_employee_id">
+      {% for contact_field in ['nama_konfirmasi', 'jabatan_konfirmasi', 'perusahaan_konfirmasi', 'telepon_konfirmasi', 'email_konfirmasi'] %}<input type="hidden" name="{{ contact_field }}">{% endfor %}
+      {% if billing_document_kind == 'surat_pengantar' %}<textarea name="lampiran_tambahan" hidden></textarea><textarea name="ketentuan_surat" hidden></textarea>{% endif %}
+      <fieldset class="billing-directory-controls field full">
+        <legend>Database perusahaan &amp; karyawan</legend>
+        <p class="small">Data yang dipilih mengikuti perubahan tersimpan di <a href="{{ url_for('index', page='database_perusahaan') }}">Data Perusahaan</a> dan <a href="{{ url_for('index', page='database_karyawan') }}">Data Karyawan</a>. Pilih Isi manual untuk mengetik sendiri.</p>
+        <div class="billing-directory-selectors">
+          <label class="field">Perusahaan penerima / proyek<select id="billing-document-company" name="selected_company_id" disabled><option value="">Isi manual</option></select></label>
+          <label class="field">Karyawan penandatangan pengirim<select id="billing-document-sender" name="selected_sender_employee_id" disabled><option value="">Isi manual</option></select></label>
+          {% if billing_document_kind in ['e_invoice_1', 'e_invoice_2', 'e_invoice_3'] %}
+          <select id="billing-document-recipient" name="selected_recipient_employee_id" hidden><option value="">Isi manual</option></select><input type="hidden" name="selected_recipient_employee_ids">
+          <label class="field billing-tax-address-field">Alamat pajak<select id="billing-tax-address" name="selected_tax_address" disabled><option value="">Pilih alamat pajak</option></select><span class="small">Pilih Alamat NPWP atau Alamat NITKU / IDTKU dari Data Perpajakan. Pilihan terpisah dari penerima invoice.</span></label>
+          {% else %}
+          <fieldset class="field billing-recipient-signers"><legend>Karyawan penandatangan penerima</legend><select id="billing-document-recipient" name="selected_recipient_employee_id" hidden><option value="">Isi manual</option></select><input type="hidden" name="selected_recipient_employee_ids"><div class="billing-recipient-signers-heading"><button class="outline" id="billing-recipient-manual" type="button">Isi manual</button><span class="small">Centang satu atau beberapa karyawan.</span></div><div id="billing-recipient-signer-options" class="billing-recipient-signer-options"></div></fieldset>
+          {% endif %}
+        </div>
+        <div class="billing-directory-toolbar"><p id="billing-document-directory-status" class="small" role="status" aria-live="polite">Memuat database…</p><button class="outline" id="billing-document-directory-refresh" type="button" disabled>Sinkronkan database</button></div>
+        <div id="billing-document-directory-summary" class="billing-document-source" aria-live="polite"></div>
+      </fieldset>
+      {% if billing_document_kind == 'e_invoice_1' %}
+      <div class="full billing-city-bank-grid">
+      {{ signing_city() }}
+      <fieldset class="field full billing-bank-picker">
+        <legend>Rekening dari Data Bank</legend>
+        <input type="hidden" name="selected_bank_id">
+        <input type="hidden" name="selected_bank_ids">
+        <div class="billing-bank-actions">
+          <button class="outline" id="billing-bank-select-all" type="button">Centang Semua</button>
+          <button class="outline" id="billing-bank-clear-all" type="button">Batalkan Semua Centang</button>
+        </div>
+        <div id="billing-bank-options" class="billing-bank-options"></div>
+        <span class="small">Centang satu atau beberapa rekening. Nama bank dapat mencantumkan cabang. Data mengikuti perubahan di Data Bank.</span>
+      </fieldset>
+      </div>
+      <label class="billing-editor-hidden field full">Rekening pembayaran<textarea name="rekening_pembayaran" rows="5" maxlength="20000" placeholder="Pilih rekening dari Data Bank"></textarea><span class="small">Terisi otomatis dari rekening yang dicentang. Tanpa centang, isian manual dapat digunakan.</span></label>
+      {% endif %}
+      {% if e_invoice %}
+      {% if billing_document_kind == 'e_invoice_3' %}
+      <label class="billing-editor-hidden field full">Rekening pembayaran<textarea name="rekening_pembayaran" rows="3" maxlength="20000" placeholder="Nama bank dan nomor rekening pembayaran"></textarea></label>
+      {% endif %}
+      <div class="field full billing-ndo-source">
+        <strong class="billing-ndo-source-title">Sumber data {{ pages[page] }}</strong>
+        <label class="billing-ndo-source-label" for="billing-ndo-select">Nomor NDO</label>
+        <select id="billing-ndo-select" name="selected_invoice_id" multiple hidden disabled><option value="">Pilih Nomor NDO</option></select>
+        <div id="billing-ndo-options" class="billing-ndo-options" role="group" aria-label="Pilih satu atau beberapa Nomor NDO"></div>
+        <span id="billing-ndo-selection-summary" class="small billing-ndo-selection-summary" aria-live="polite">Belum ada Nomor NDO dipilih.</span>
+        <button class="primary billing-ndo-source-show" id="billing-ndo-show" type="button">Tampilkan</button>
+        <span class="small">Sumber dari Membuat Dokumen → Dokumen Tagihan → Input Data Tagihan.</span>
+      </div>
+      {% else %}
+      <label class="field billing-invoice-source">Data tagihan{{ ' (opsional)' if presentation_document }}<select name="selected_invoice_id" disabled><option value="">{{ 'Tanpa data tagihan' if presentation_document else 'Pilih data tagihan' }}</option></select><span class="small">Sumber dari Membuat Dokumen → {{ 'Dokumen & Presentasi (PT WIJAYA KARYA)' if billing_document_workspace == 'wika' else 'Dokumen Tagihan' }} → Input Data Tagihan.{{ ' Dokumen presentasi dapat dibuat tanpa data tagihan.' if presentation_document }}</span></label>
+      {% endif %}
+      <div id="billing-document-source" class="billing-document-source field full" aria-live="polite"></div>
+      {% if sourced_identity %}
+      <div class="field full billing-rounding-field">
+        <label for="billing-rounding">Pembulatan nominal</label>
+        <select id="billing-rounding" name="pembulatan_nominal">
+          {% if billing_document_kind == 'surat_pengantar' %}
+          <option value="">Bulatkan ke terdekat</option>
+          <option value="original">Nilai asli</option>
+          {% else %}
+          <option value="">Nilai asli</option>
+          {% endif %}
+          <option value="down">Bulatkan ke bawah</option>
+          <option value="up">Bulatkan ke atas</option>
+        </select>
+      </div>
+      {% endif %}
+      {% if e_invoice %}
+      <input name="nomor_surat" type="hidden">
+      <input name="tanggal_surat" type="hidden">
+      <input name="periode" type="hidden">
+      <input name="nomor_kontrak" type="hidden">
+      {% else %}
+      <label class="field billing-cover-identity-hidden">{{ 'Nomor Surat / NPO' if sourced_identity else 'Nomor dokumen' }}<input name="nomor_surat" maxlength="200" {% if sourced_identity %}readonly placeholder="Otomatis dari data tagihan"{% else %}placeholder="Isi nomor dokumen"{% endif %}>{% if sourced_identity %}<span class="small">Isi Nomor Surat / NPO melalui Input Data Tagihan.</span>{% endif %}</label>
+      <label class="field billing-document-date">Tanggal {{ 'surat' if billing_document_kind == 'surat_pengantar' else 'dokumen' }}<input name="tanggal_surat" type="date"></label>
+      <label class="field billing-cover-identity-hidden">Periode<input name="periode" maxlength="200" {% if sourced_identity %}readonly placeholder="Otomatis dari Bulan Release"{% else %}placeholder="Contoh: Oktober 2026"{% endif %}>{% if sourced_identity %}<span class="small">Otomatis dari Bulan Release, misalnya Okt-26 menjadi Oktober 2026.</span>{% endif %}</label>
+      {% endif %}
+      {% if e_invoice %}
+      <input name="perihal" type="hidden">
+      {% else %}
+      <label class="field billing-subject-field">Perihal<input name="perihal" maxlength="300"></label>
+      {% endif %}
+      {% if presentation_document %}
+      <label class="field full">Nama bank<input name="nama_bank" maxlength="500" placeholder="Nama bank tujuan"></label>
+      <label class="field full">Alamat bank<textarea name="alamat_bank" rows="2" maxlength="1500" placeholder="Alamat bank tujuan"></textarea></label>
+      {% if billing_document_kind == 'dokumen_presentasi_skbdn' %}<label class="field full">Nomor SKBDN<input name="nomor_skbdn" maxlength="500" placeholder="Nomor SKBDN"></label>{% endif %}
+      {% endif %}
+      {% if not sourced_identity %}
+      <label class="field full">Nomor kontrak<input name="nomor_kontrak" maxlength="200" placeholder="Nomor kontrak (opsional)"></label>
+      {% endif %}
+      {% if billing_document_kind in ['e_invoice_1', 'e_invoice_2', 'e_invoice_3'] %}
+      <input name="termin_pembayaran_hari" type="hidden">
+      <input name="termin_pembayaran_hari_manual" type="hidden">
+      <input name="tanggal_jatuh_tempo" type="hidden">
+      {% endif %}
+      {% if billing_document_kind in ['surat_pengantar', 'e_invoice_2', 'e_invoice_3'] %}
+      {{ signing_city() }}
+      {% endif %}
+      <label class="billing-editor-hidden billing-cover-source-hidden field full billing-field-project">Nama proyek<textarea name="nama_proyek" rows="1" maxlength="500" placeholder="Nama proyek"></textarea></label>
+      <label class="billing-editor-hidden billing-cover-source-hidden field full billing-field-address">Alamat proyek<textarea name="alamat_proyek" rows="2" maxlength="500" placeholder="Alamat proyek"></textarea></label>
+      <label class="billing-editor-hidden billing-cover-source-hidden field full billing-field-address">Alamat perusahaan pengirim<textarea name="alamat_perusahaan" rows="3" maxlength="1000" placeholder="Alamat perusahaan yang dicantumkan pada invoice"></textarea>{% if billing_document_kind in ['e_invoice_1', 'e_invoice_2', 'e_invoice_3'] %}<span class="small">Diambil otomatis dari alamat PT Semen Indonesia (Persero) Tbk. di Data Perusahaan.</span>{% endif %}</label>
+      {% if billing_document_kind in ['bastb', 'lampiran_bastb'] %}
+      <label class="field">Tanggal serah terima<input name="tanggal_serah_terima" type="date"><span class="small">Jika kosong, mengikuti tanggal dokumen.</span></label>
+      {% endif %}
+      <label class="billing-editor-hidden billing-cover-source-hidden field">Lokasi serah terima<textarea name="lokasi_serah_terima" rows="2" maxlength="500" placeholder="Lokasi sesuai dokumen"></textarea></label>
+      {% if billing_document_kind == 'bap' %}
+      <label class="field full">Judul BAP<input name="judul_bap" maxlength="200" placeholder="BERITA ACARA PEMBAYARAN"></label>
+      <label class="field">Akhir periode PO<input name="bap_akhir_po" type="date"></label>
+      <label class="field">Nomor BAOP<input name="nomor_baop" maxlength="500" placeholder="Nomor BAOP"></label>
+      <label class="field">Tanggal BAOP<input name="bap_tanggal_baop" type="date"></label>
+      <label class="field">Periode BAOP<input name="bap_periode_baop" maxlength="200" placeholder="Mengikuti bulan release jika kosong"></label>
+      {% for key, label in [
+          ('sebelumnya', 'Nilai pekerjaan kumulatif BAP sebelumnya'),
+          ('uang_muka', 'Uang muka'),
+          ('retensi_kumulatif', 'Retensi kumulatif saat ini'),
+          ('retensi_lalu', 'Retensi kumulatif sebelumnya'),
+          ('pengembalian_kumulatif', 'Pengembalian uang muka kumulatif saat ini'),
+          ('pengembalian_lalu', 'Pengembalian uang muka kumulatif sebelumnya'),
+          ('pph', 'PPh'),
+          ('potongan_lain', 'Potongan lain-lain')
+      ] %}
+      <label class="field">{{ label }} (Rp)<input name="bap_{{ key }}" type="number" step="0.01" min="0" max="999999999999999.99" placeholder="{{ 'Mengikuti Input Data Tagihan' if key == 'pph' else '0' }}"></label>
+      {% endfor %}
+      <label class="field full">Uraian BAP<textarea name="uraian_bap" rows="3" maxlength="2000" placeholder="Uraian pembayaran"></textarea></label>
+      {% endif %}
+      {% if billing_document_kind == 'baop' %}
+      {% for index in [1, 2] %}
+      <label class="field">Nama pemeriksa {{ index }}<input name="baop_pemeriksa_{{ index }}" maxlength="200"></label>
+      <label class="field">Jabatan pemeriksa {{ index }}<input name="baop_jabatan_{{ index }}" maxlength="200"></label>
+      {% endfor %}
+      {% endif %}
+      <label class="billing-editor-hidden billing-cover-source-hidden field full">Penerima<textarea name="penerima" rows="2" maxlength="1000" placeholder="Nama perusahaan dan bagian penerima"></textarea></label>
+      <label class="billing-editor-hidden billing-cover-source-hidden field full">{{ 'Alamat pajak penerima' if billing_document_kind in ['e_invoice_1', 'e_invoice_2', 'e_invoice_3'] else 'Alamat penerima' }}<textarea name="alamat" rows="2" maxlength="1500" placeholder="Alamat lengkap penerima"></textarea></label>
+      <div class="field full billing-contact-field billing-editor-hidden billing-cover-source-hidden"{% if billing_document_kind in ['e_invoice_1', 'e_invoice_2', 'e_invoice_3'] %} hidden{% endif %}><div class="billing-picker-field-heading"><label for="billing-document-recipient-contact">Kontak penerima</label><button class="outline" id="billing-open-recipient-contact-picker" type="button" aria-haspopup="dialog" aria-controls="billing-contact-picker">Pilih kontak penerima</button></div><textarea id="billing-document-recipient-contact" name="kontak_penerima" rows="2" maxlength="1600" placeholder="Nama - Nomor telepon"></textarea><span class="small">Pilih dari Data Karyawan untuk mengisi nama dan nomor telepon secara otomatis. Kontak dapat berbeda dari penandatangan penerima.</span><div id="billing-recipient-contact-summary" class="billing-contact-summary" aria-live="polite"></div></div>
+      <label class="billing-editor-hidden billing-cover-source-hidden field"{% if billing_document_kind in ['e_invoice_1', 'e_invoice_2', 'e_invoice_3'] %} hidden{% endif %}>Nama penandatangan<textarea name="pengirim" rows="1" maxlength="500" placeholder="Nama lengkap"></textarea></label>
+      <label class="billing-editor-hidden billing-cover-source-hidden field"{% if billing_document_kind in ['e_invoice_1', 'e_invoice_2', 'e_invoice_3'] %} hidden{% endif %}>Jabatan penandatangan<textarea name="jabatan_pengirim" rows="1" maxlength="500" placeholder="Jabatan"></textarea></label>
+      <label class="billing-editor-hidden billing-cover-source-hidden field"{% if billing_document_kind in ['e_invoice_1', 'e_invoice_2', 'e_invoice_3'] %} hidden{% endif %}>Nama penandatangan penerima<textarea name="nama_penerima" rows="1" maxlength="500" placeholder="Nama lengkap penerima"></textarea></label>
+      <label class="billing-editor-hidden billing-cover-source-hidden field"{% if billing_document_kind in ['e_invoice_1', 'e_invoice_2', 'e_invoice_3'] %} hidden{% endif %}>Jabatan penandatangan penerima<textarea name="jabatan_penerima" rows="1" maxlength="500" placeholder="Jabatan penerima"></textarea></label>
+      <div class="field full billing-contact-field billing-editor-hidden billing-cover-source-hidden"><div class="billing-picker-field-heading"><label for="billing-document-confirmation-contact">Kontak konfirmasi{{ ' — lembar 2' if billing_document_kind == 'surat_pengantar' }}</label><button class="outline" id="billing-open-confirmation-picker" type="button" aria-haspopup="dialog" aria-controls="billing-contact-picker">{{ 'Pilih karyawan lembar 2' if billing_document_kind == 'surat_pengantar' else 'Pilih kontak konfirmasi' }}</button></div><textarea id="billing-document-confirmation-contact" name="kontak_konfirmasi" rows="3" maxlength="2600" placeholder="Unit / Jabatan – Perusahaan&#10;u.p. Nama (HP: nomor telepon)"></textarea><span class="small">Pilih dari Data Karyawan untuk mengisi unit / jabatan, perusahaan, nama, dan HP secara otomatis. Petugas dapat berbeda dari penandatangan.</span><div id="billing-confirmation-contact-summary" class="billing-contact-summary" aria-live="polite"></div></div>
+      {% if billing_document_kind == 'surat_pengantar' %}
+      <fieldset class="field full billing-confirmation-source">
+        <legend>Sumber kontak lembar 2 — Data Karyawan</legend>
+        <div id="billing-confirmation-source-options" class="billing-confirmation-source-options"></div>
+        <p id="billing-confirmation-source-status" class="small" role="status" aria-live="polite">Memuat daftar karyawan…</p>
+      </fieldset>
+      {% endif %}
+      <label class="billing-editor-hidden field full">{{ 'Isi / rincian presentasi' if presentation_document else 'Catatan tambahan' }}<textarea name="catatan" rows="{{ '5' if presentation_document else '3' }}" maxlength="2000" placeholder="{{ 'Isi rincian dokumen presentasi' if presentation_document else 'Catatan yang dicantumkan pada dokumen (opsional)' }}"></textarea></label>
+    </form>
+    <dialog id="billing-place-picker" class="billing-picker-dialog" aria-labelledby="billing-place-picker-title">
+      <div class="billing-picker-heading"><h2 id="billing-place-picker-title">Pilih kota / tempat surat</h2><button class="outline" type="button" data-close-picker aria-label="Tutup daftar kota">Tutup</button></div>
+      <p class="small">Gunakan kembali kota yang sudah tersimpan untuk dokumen berikutnya.</p>
+      <label class="field" for="billing-place-search">Cari kota<input id="billing-place-search" type="search" placeholder="Ketik nama kota" autocomplete="off"></label>
+      <p id="billing-place-status" class="small" role="status" aria-live="polite"></p>
+      <div id="billing-place-options" class="billing-picker-options" aria-label="Daftar kota"></div>
+      <div class="billing-place-add"><label class="field" for="billing-place-custom">Tambah kota baru<input id="billing-place-custom" maxlength="200" placeholder="Contoh: GRESIK" autocomplete="off"></label><button class="primary" id="billing-place-save" type="button">Simpan kota</button></div>
+    </dialog>
+    <dialog id="billing-contact-picker" class="billing-picker-dialog" aria-labelledby="billing-contact-picker-title">
+      <div class="billing-picker-heading"><h2 id="billing-contact-picker-title">Pilih kontak dari Data Karyawan</h2><button class="outline" type="button" data-close-picker aria-label="Tutup daftar karyawan">Tutup</button></div>
+      <p id="billing-contact-picker-description" class="small"></p>
+      <div class="billing-contact-modes"><button class="outline" id="billing-contact-follow" type="button">Ikuti penandatangan</button><button class="outline" id="billing-contact-manual" type="button">Isi manual</button></div>
+      <p id="billing-recipient-multi-hint" class="small" hidden>Pilih satu atau beberapa karyawan, lalu klik Terapkan pilihan.</p>
+      <label class="field" for="billing-contact-search">Cari karyawan<input id="billing-contact-search" type="search" placeholder="Nama, jabatan, perusahaan, telepon, atau email" autocomplete="off"></label>
+      <p id="billing-contact-status" class="small" role="status" aria-live="polite"></p>
+      <div id="billing-contact-options" class="billing-picker-options" aria-label="Daftar karyawan"></div>
+      <button class="primary" id="billing-contact-apply" type="button" hidden>Terapkan pilihan</button>
+    </dialog>
+    <p class="billing-document-note">Quantity, harga, dan nilai tagihan mengikuti data sumber terbaru. Pratinjau mengikuti isian yang dapat Anda edit; PDF dibuat dari isian saat ini. {% if billing_document_kind == 'e_invoice_2' %}E -  Invoice ( ADHI PERSADA BETON ) dicetak dan diunduh dalam satu lembar 4 × 6 inci.{% elif billing_document_kind == 'e_invoice_3' %}E - INVOICE (KARYA LOGISTIK NUSANTARA) menggunakan satu halaman A4 tanpa stempel, meterai, atau gambar tanda tangan.{% else %}PDF menyesuaikan jumlah halaman untuk isian panjang.{% endif %} Klik Simpan draf untuk menyimpan isian. {% if billing_document_kind != 'e_invoice_3' %}Dokumen belum ditandatangani; tanda tangan atau stempel dapat dibubuhkan melalui menu Bubuhkan Spesimen.{% endif %}</p>
+  </div>
+  <section class="billing-document-preview-panel" {% if sourced_identity %}aria-label="Pratinjau {{ pages[page] }}"{% else %}aria-labelledby="billing-document-preview-title"{% endif %}>
+    {% if not sourced_identity %}
+    <div class="billing-document-preview-heading"><h2 id="billing-document-preview-title">Pratinjau {{ pages[page] }}</h2><span>A4</span></div>
+    {% endif %}
+    {% if not presentation_document and billing_document_kind in ('surat_pengantar', 'e_invoice_1', 'e_invoice_2', 'e_invoice_3', 'bap', 'baop', 'bastb', 'lampiran_bastb') %}
+    <details class="billing-pdf-layout">
+      <summary>Atur margin PDF</summary>
+      <fieldset id="billing-pdf-layout">
+        <legend>{{ 'Margin dan posisi (mm)' if billing_document_kind == 'surat_pengantar' else 'Ruang tambahan pada halaman (mm)' }}</legend>
+        {% for key, label, value, max in [('top', 'Atas', '25.4', 55), ('bottom', 'Bawah', '22.93', 45), ('left', 'Kiri', '10.58', 40), ('right', 'Kanan', '10.58', 40), ('header', 'Header', '6.35', 25), ('footer', 'Footer', '0', 20)] %}
+        <label>{{ label }}<input type="number" name="pdf_margin_{{ key }}" min="0" max="{{ max }}" step="0.01" value="{{ value if billing_document_kind == 'surat_pengantar' else '0' }}" required></label>
+        {% endfor %}
+        <div class="billing-pdf-center">
+          <label><input type="checkbox" name="pdf_center_horizontal" value="1"> Pusatkan horizontal</label>
+          <label><input type="checkbox" name="pdf_center_vertical" value="1"> Pusatkan vertikal</label>
+          <button type="button" class="outline" data-save-pdf-layout>Simpan pengaturan</button>
+          <button type="button" class="outline" data-reset-pdf-layout>Reset ke pengaturan awal</button>
+          {% if billing_document_kind != 'surat_pengantar' %}
+          <button type="button" class="outline" data-preview-pdf-layout>Pratinjau PDF</button>
+          <span>Header dan Footer menambah ruang pada sisi atas dan bawah halaman.</span>
+          {% endif %}
+        </div>
+        <p class="small billing-pdf-layout-status" data-pdf-layout-status role="status"></p>
+      </fieldset>
+    </details>
+    {% endif %}
+    {% include 'skeleton_rows.html' %}
+    <div id="billing-document-preview" class="billing-document-preview">
+      {% if presentation_document %}
+      <article class="billing-paper billing-presentation-paper" aria-label="{{ pages[page] }} halaman 1">
+        <img class="billing-letter-logo" src="{{ url_for('static', filename='sig-logo.svg') }}" alt="SIG">
+        <h2 class="billing-document-title">{{ pages[page]|upper }}</h2>
+        <dl class="billing-document-references"><dt>Nomor dokumen</dt><dd data-doc="nomor_surat">—</dd><dt>Tanggal</dt><dd data-doc-date="tanggal_surat">—</dd><dt>Perihal</dt><dd data-doc="perihal">—</dd>{% if billing_document_kind == 'dokumen_presentasi_skbdn' %}<dt>Nomor SKBDN</dt><dd data-doc="nomor_skbdn">—</dd>{% endif %}<dt>Referensi invoice</dt><dd data-source="invoice">—</dd><dt>Nomor SPB/PO</dt><dd data-source="spb">—</dd><dt>Nomor kontrak</dt><dd data-doc="nomor_kontrak">—</dd></dl>
+        <div class="billing-letter-address"><p>Kepada Yth.<br><strong data-doc="nama_bank">—</strong><br><span data-doc="alamat_bank">—</span></p></div>
+        <h3>Perusahaan dan proyek</h3>
+        <dl class="billing-document-references"><dt>Perusahaan</dt><dd data-doc="penerima">—</dd><dt>Alamat perusahaan</dt><dd data-doc="alamat">—</dd><dt>Nama proyek</dt><dd data-doc="nama_proyek">—</dd><dt>Alamat proyek</dt><dd data-doc="alamat_proyek">—</dd><dt>Kontak penerima</dt><dd data-doc="kontak_penerima">—</dd></dl>
+        <h3>Rincian presentasi</h3><p class="billing-document-narrative" data-doc="catatan">—</p>
+        <p><strong>Alamat pengirim:</strong><br><span data-doc="alamat_perusahaan">—</span></p><p><strong>Kontak konfirmasi:</strong><br><span data-doc="kontak_konfirmasi">—</span></p>
+        {{ signature_blocks(true, true) }}{{ document_footer() }}
+      </article>
+      {% elif billing_document_kind == 'surat_pengantar' %}
+      <article class="billing-paper billing-cover-paper" aria-label="Surat Pengantar halaman 1">
+        <img class="billing-letter-logo" src="{{ url_for('static', filename='sig-logo.svg') }}" alt="SIG">
+        <div class="billing-cover-body">
+        <dl class="billing-letter-metadata"><dt>No.</dt><dd class="billing-metadata-value"><span data-doc="nomor_surat">—</span></dd><dt>Perihal</dt><dd class="billing-metadata-value"><strong data-doc="perihal">Penyampaian Tagihan Digital (E-Invoice)</strong><strong class="billing-letter-project" data-cover-project>—</strong><em class="billing-letter-source">Soldto : <span data-source="soldto">—</span> PO_SPB.No. : <span data-source="spb">—</span></em></dd></dl>
+        <div class="billing-letter-address"><p>Kepada Yth.<br><strong data-doc="penerima">—</strong><br><span data-doc="alamat" data-cover-address>—</span></p><p><strong data-doc="kontak_penerima"></strong></p></div>
+        <p class="billing-cover-intro">Dengan hormat,<br><span>Sejalan dengan komitmen transformasi digital dan optimalisasi proses administrasi di PT Semen Indonesia (Persero) Tbk, bersama ini kami sampaikan dokumen tagihan Pengadaan Semen<span data-cover-intro-project-wrap> <strong data-cover-intro-project></strong></span><span data-cover-intro-soldto-wrap> ( <strong>Soldto: <span data-cover-intro-soldto></span></strong>)</span> dengan rincian sebagai berikut:</span></p>
+        <table class="billing-letter-table"><thead><tr><th>No</th><th>Dokumen Tagihan</th><th>Asli</th><th>Copy</th></tr></thead><tbody id="billing-cover-attachments">
+          <tr><td>1</td><td>Invoice No. <span data-source="invoice">—</span></td><td>1</td><td>—</td></tr>
+          <tr><td>2</td><td>Berita Acara Serah Terima (BASTB)</td><td>1</td><td>—</td></tr>
+          <tr><td>3</td><td>Rekap Penerimaan SPB</td><td>1</td><td>—</td></tr>
+          <tr><td>4</td><td>SPB No. <span data-source="spb">—</span></td><td>1</td><td>—</td></tr>
+          <tr><td>5</td><td>Faktur Pajak No. <span data-source="faktur_pajak">—</span> tgl <span data-doc-date="tanggal_surat">—</span></td><td>1</td><td>—</td></tr>
+          <tr><td>6</td><td>Rekap Faktur Barang, Lampiran Faktur Barang</td><td>1</td><td>—</td></tr>
+        </tbody></table>
+        <div class="billing-attachment-controls"><button class="outline" id="billing-add-attachment" type="button">+ Tambah baris</button><span class="small">Isi nama lampiran tambahan secara manual, maksimal 5 baris. Klik Hapus untuk menghapus baris.</span></div>
+        <dl class="billing-letter-totals"><dt>Periode</dt><dd><span data-doc="periode">—</span></dd><dt>Nilai Tagihan</dt><dd><span data-cover-amount>—</span> ( <span data-cover-terbilang>—</span>)</dd><dt class="billing-letter-totals-note">Keterangan</dt><dd class="billing-letter-totals-note">Nilai sudah termasuk <strong>PPN 12%.</strong></dd></dl>
+        <h3>Ketentuan Administrasi, Digitalisasi dan Keabsahan Dokumen</h3>
+        <ol id="billing-letter-terms" class="billing-letter-terms"></ol>
+        <div class="billing-term-controls"><button class="outline" id="billing-add-term" type="button">+ Tambah baris</button><span class="small">Setiap baris dapat diedit atau dihapus, maksimal 10 baris.</span></div>
+        <p class="billing-letter-extra" data-doc="catatan"></p>
+        </div>
+        {{ document_footer('1 / 2') }}
+      </article>
+      <article class="billing-paper billing-cover-paper" aria-label="Surat Pengantar halaman 2">
+        <img class="billing-letter-logo" src="{{ url_for('static', filename='sig-logo.svg') }}" alt="SIG">
+        <div class="billing-cover-body">
+        <h3>Batas Waktu Konfirmasi</h3>
+        <p>Sesuai dengan kebijakan perusahaan, batas waktu verifikasi dokumen tagihan adalah <strong>maksimal 15 (lima belas) hari kalender dari tanggal invoice</strong>. Apabila dalam jangka waktu tersebut tidak ada konfirmasi atau keberatan tertulis, maka tagihan dianggap telah sesuai, bersifat final, dan akan diproses ke tahap pembayaran.</p>
+        <p>Untuk informasi dan koordinasi lebih lanjut, silakan menghubungi:<br><strong data-doc="kontak_konfirmasi">—</strong></p>
+        <p>Demikian kami sampaikan, atas kerja sama dan sinergi yang terjalin baik selama ini, kami ucapkan terima kasih.</p>
+        <div class="billing-letter-signature"><p><span data-doc="tempat_surat">—</span>, <span data-doc-date>—</span></p><strong>PT Semen Indonesia (Persero) Tbk</strong><p><strong data-doc="jabatan_pengirim">—</strong></p><div class="billing-signature-space"></div><strong class="billing-signature-name" data-doc="pengirim">—</strong></div>
+        </div>
+        {{ document_footer('2 / 2') }}
+      </article>
+      {% elif billing_document_kind == 'e_invoice_1' %}
+      <article class="billing-paper billing-invoice-one-paper" aria-label="E - Invoice ( WIJAYA KARYA BETON ) halaman 1">
+        <div class="billing-invoice-one-frame">
+          <div class="billing-invoice-one-heading"><h2>INVOICE</h2><p>No. <strong data-source="invoice">—</strong></p></div>
+          <div class="billing-invoice-one-parties">
+            <div class="billing-invoice-one-company"><img src="{{ url_for('static', filename='sig-logo.svg') }}" alt="SIG"><strong>PT Semen Indonesia (Persero) Tbk.</strong><p data-doc="alamat_perusahaan">—</p></div>
+            <div class="billing-invoice-one-recipient"><span class="billing-invoice-one-recipient-label">Diterima dari :</span><strong data-doc="penerima">&#8212;</strong><span class="billing-invoice-one-recipient-label">Alamat :</span><span data-doc="alamat">&#8212;</span></div>
+          </div>
+          <table class="billing-invoice-one-table"><colgroup><col class="invoice-number-column"><col><col class="invoice-amount-column"></colgroup><thead><tr><th>NO</th><th>URAIAN</th><th>JUMLAH</th></tr></thead><tbody>
+            <tr class="billing-invoice-one-description"><td rowspan="4">1</td><td><p>Pembayaran transaksi periode <strong data-doc="periode">—</strong></p><p>Proyek: <strong data-doc="nama_proyek">—</strong></p><p>Nomor SPB/PO: <strong data-source="spb">—</strong></p></td><td></td></tr>
+            <tr class="billing-invoice-one-financial"><td>HARGA JUAL</td><td><span class="billing-invoice-one-money"><span>Rp</span><span data-invoice-amount="harga_jual">&#8212;</span></span></td></tr>
+            <tr class="billing-invoice-one-financial"><td>DPP</td><td><span class="billing-invoice-one-money"><span>Rp</span><span data-invoice-amount="dpp">&#8212;</span></span></td></tr>
+            <tr class="billing-invoice-one-financial"><td>PPN 12%</td><td><span class="billing-invoice-one-money"><span>Rp</span><span data-invoice-amount="ppn">&#8212;</span></span></td></tr>
+          </tbody><tfoot><tr class="billing-invoice-one-terbilang"><td colspan="2"><strong>Terbilang:</strong> <em data-invoice-words>—</em></td><td><span class="billing-invoice-one-money"><span>Rp</span><span data-invoice-amount="nilai_piutang">&#8212;</span></span></td></tr></tfoot></table>
+          <div class="billing-invoice-one-bottom">
+            <div class="billing-invoice-one-payment"><div class="billing-invoice-one-payment-box billing-invoice-one-due"><p class="billing-due-heading">Jatuh Tempo Pembayaran</p><p class="billing-due-date"><span data-doc-date="tanggal_jatuh_tempo">—</span></p></div><div class="billing-invoice-one-payment-box billing-invoice-one-bank"><p><span class="billing-bank-payment-text" data-doc="rekening_pembayaran">—</span></p></div><div class="billing-invoice-one-payment-box billing-invoice-one-attention"><h3>CATATAN</h3><p>Pembayaran dianggap lunas apabila pembayaran sudah masuk ke rekening tersebut di atas. Batas waktu verifikasi dokumen tagihan adalah maksimal 15 (lima belas) hari kalender sejak tanggal invoice. Apabila dalam jangka waktu tersebut tidak ada konfirmasi atau keberatan tertulis, maka tagihan dianggap telah sesuai dan bersifat final.</p><p class="billing-letter-extra" data-doc="catatan"></p></div><p class="billing-invoice-one-soldto"><strong>SOLDTO:</strong> <span data-source="soldto">—</span></p></div>
+            <div class="billing-invoice-one-signature"><p><span data-doc="tempat_surat">—</span>, <span data-doc-date="tanggal_surat">—</span></p><p><strong data-doc="jabatan_pengirim">—</strong></p><div class="billing-signature-space"><img class="billing-invoice-signature-logo" src="{{ url_for('static', filename='sig-logo.svg') }}" alt="" aria-hidden="true"></div><strong class="billing-signature-name" data-doc="pengirim">—</strong></div>
+          </div>
+        </div>
+        {{ document_footer() }}
+      </article>
+      {% elif billing_document_kind == 'e_invoice_3' %}
+      {% include 'invoice_three.html' %}
+      {% elif billing_document_kind == 'e_invoice_2' %}
+      <article class="billing-paper billing-invoice-two-paper" aria-label="E -  Invoice ( ADHI PERSADA BETON ) halaman 1">
+        <div class="billing-invoice-two-frame">
+          <div class="billing-invoice-two-header">
+            <img src="{{ url_for('static', filename='sig-logo.svg') }}" alt="SIG">
+            <div class="billing-invoice-two-heading"><h2>INVOICE</h2><p>No.: <strong data-source="invoice">&#8212;</strong></p></div>
+          </div>
+          <div class="billing-invoice-two-details">
+            <div class="billing-invoice-two-line"><strong>Sudah terima dari</strong><span class="billing-invoice-two-colon">:</span><span data-doc="penerima">&#8212;</span></div>
+            <div class="billing-invoice-two-line billing-invoice-two-words"><strong>Uang Sejumlah</strong><span class="billing-invoice-two-colon">:</span><em data-invoice-words>&#8212;</em></div>
+            <div class="billing-invoice-two-line billing-invoice-two-amount-line"><strong>Terbilang</strong><span class="billing-invoice-two-colon">:</span><div class="billing-invoice-two-amount"><span>Rp.</span><strong data-invoice-amount="nilai_piutang">&#8212;</strong></div></div>
+            <div class="billing-invoice-two-line billing-invoice-two-purpose"><strong>Untuk Pembayaran</strong><span class="billing-invoice-two-colon">:</span><strong data-doc="nama_proyek">&#8212;</strong></div>
+          </div>
+          <div class="billing-invoice-two-basis-heading"><strong>Berdasarkan:</strong></div>
+          <div class="billing-invoice-two-reference-line"><span>Purchase Order (PO) No.</span><span>:</span><strong data-source="spb">&#8212;</strong></div>
+          <div class="billing-invoice-two-reference-line"><span>Berita Acara Serah Terima Barang</span><span>:</span><strong data-source="nomor_bastb">&#8212;</strong></div>
+          <div class="billing-invoice-two-lower">
+            <section class="billing-invoice-two-basis">
+              <div class="billing-invoice-two-due"><strong>Jatuh Tempo Pembayaran</strong><span data-doc-date="tanggal_jatuh_tempo">&#8212;</span></div>
+              <div class="billing-invoice-two-note"><strong>Catatan:</strong><p>Batas waktu verifikasi dokumen tagihan maksimal 15 (lima belas) hari kalender sejak tanggal invoice. Jika dalam jangka waktu tersebut tidak ada konfirmasi atau keberatan tertulis, tagihan dianggap telah sesuai dan bersifat final.</p><p class="billing-letter-extra" data-doc="catatan"></p></div>
+            </section>
+            <section class="billing-invoice-two-signature">
+              <p data-signature-location></p>
+              <strong>PT. Semen Indonesia (Persero) Tbk.</strong>
+              <div class="billing-signature-space"><img class="billing-invoice-signature-logo" src="{{ url_for('static', filename='sig-logo.svg') }}" alt="" aria-hidden="true"></div>
+              <strong class="billing-signature-name" data-doc="pengirim">&#8212;</strong>
+              <p data-doc="jabatan_pengirim">&#8212;</p>
+            </section>
+          </div>
+          <div class="billing-invoice-two-footer"><strong>Soldto : <span data-source="soldto">&#8212;</span></strong></div>
+        </div>
+      </article>
+      {% elif billing_document_kind == 'bap' %}
+      {% include "bap_payment.html" %}
+      {% elif billing_document_kind == 'baop' %}
+      {% include "baop_document.html" %}
+      {% elif billing_document_kind == 'bastb' %}
+      <article class="billing-paper billing-handover-paper" aria-label="BASTB halaman 1">
+        <img class="billing-letter-logo" src="{{ url_for('static', filename='sig-logo.svg') }}" alt="SIG">
+        <h2 class="billing-document-title">BERITA ACARA SERAH TERIMA BARANG<br>(BASTB)</h2>
+        {{ document_references() }}
+        <p>Dokumen ini disiapkan untuk pencatatan serah terima barang pada tanggal <strong data-doc-date="tanggal_serah_terima">—</strong>, bertempat di <strong data-doc="lokasi_serah_terima">—</strong>, berdasarkan Nomor SPB/PO <strong data-source="spb">—</strong>. Konfirmasi serah terima dilakukan melalui tanda tangan pihak yang menyerahkan dan menerima.</p>
+        <dl class="billing-document-references"><dt>Pihak yang menyerahkan</dt><dd>PT Semen Indonesia (Persero) Tbk</dd><dt>Pihak yang menerima</dt><dd data-doc="penerima">—</dd><dt>Alamat penerima</dt><dd data-doc="alamat">—</dd></dl>
+        <table class="billing-data-table"><thead><tr><th>No.</th><th>Material / barang</th><th>Spesifikasi</th><th>Quantity (ton)</th></tr></thead><tbody><tr><td>1</td><td data-source="jenis_material">—</td><td data-source="spesifikasi">—</td><td data-source="quantity">—</td></tr></tbody></table>
+        <p><strong>Referensi invoice:</strong> <span data-source="invoice">—</span><br><strong>Nomor Faktur Pajak:</strong> <span data-source="faktur_pajak">—</span><br><strong>Nilai Piutang (SAP):</strong> <span data-source="nilai_piutang">—</span><br><strong>Sisa Quantity PO:</strong> <span data-source="sisa_quantity">—</span> ton<br><strong>Perihal:</strong> <span data-doc="perihal">—</span></p>
+        <p>Berita acara ini digunakan untuk mencatat serah terima barang sesuai rincian di atas.</p>
+        <p class="billing-letter-extra" data-doc="catatan"></p>
+        {{ signature_blocks(true) }}{{ document_footer() }}
+      </article>
+      {% elif billing_document_kind == 'lampiran_bastb' %}
+      <article class="billing-paper billing-recap-paper" aria-label="Lampiran BASTB halaman 1">
+        <img class="billing-letter-logo" src="{{ url_for('static', filename='sig-logo.svg') }}" alt="SIG">
+        <h2 class="billing-document-title">LAMPIRAN BASTB</h2><p class="billing-document-subtitle">Rekap penerimaan dan tagihan</p>
+        {{ document_references() }}{{ receiver_address() }}
+        <p><strong>Tanggal serah terima:</strong> <span data-doc-date="tanggal_serah_terima">—</span><br><strong>Lokasi:</strong> <span data-doc="lokasi_serah_terima">—</span><br><strong>Perihal:</strong> <span data-doc="perihal">—</span></p>
+        <table class="billing-data-table billing-recap-table"><thead><tr><th>No.</th><th>Nomor SPB/PO</th><th>Nomor Invoice</th><th>Faktur Pajak</th><th>Material / spesifikasi</th><th>Quantity (ton)</th><th>Harga Jual</th></tr></thead><tbody><tr><td>1</td><td data-source="spb">—</td><td data-source="invoice">—</td><td data-source="faktur_pajak">—</td><td><span data-source="jenis_material">—</span><br><span data-source="spesifikasi">—</span></td><td data-source="quantity">—</td><td data-source="harga_jual">—</td></tr></tbody><tfoot><tr><th colspan="5">TOTAL</th><td data-source="quantity">—</td><td data-source="harga_jual">—</td></tr></tfoot></table>
+        {{ money_summary() }}
+        <dl class="billing-document-references"><dt>Nilai Piutang (SAP)</dt><dd data-source="nilai_piutang">—</dd><dt>Sisa Quantity PO</dt><dd><span data-source="sisa_quantity">—</span> ton</dd><dt>Nomor Surat / NPO</dt><dd data-source="nomor_surat_npo">—</dd><dt>TPP / FP</dt><dd data-source="tpp_fp">—</dd></dl>
+        <p class="billing-letter-extra" data-doc="catatan"></p>
+        {{ signature_blocks(true) }}{{ document_footer() }}
+      </article>
+      {% endif %}
+    </div>
+  </section>
+</section>
+<script type="module" src="{{ url_for('static', filename='billing-documents.js', v=49) }}"></script>

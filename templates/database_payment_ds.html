@@ -1,0 +1,93 @@
+{% macro payment_multi_choice(field, label, current, options, row_number) -%}
+  {% set names = namespace(values=options|list) %}
+  {% for value in current %}
+    {% if value|lower not in names.values|map('lower')|list %}{% set names.values = names.values + [value] %}{% endif %}
+  {% endfor %}
+  <div class="payment-multi-choice" data-payment-multi>
+    <input type="hidden" name="{{ field }}" value="{{ current|tojson }}" data-payment-multi-value {% if g.read_only %}disabled{% endif %}>
+    <details class="payment-multi-details" {% if current|length > 0 %}data-has-selection="true"{% endif %}>
+      <summary aria-label="{{ label }}: {{ current|join(', ') if current else 'Pilih satu atau lebih' }}">{{ current|join(', ') if current else 'Pilih satu atau lebih' }}</summary>
+      <div class="payment-multi-options" role="group" aria-label="Pilihan {{ label }}">
+        {% for option in names.values %}<label><input type="checkbox" value="{{ option }}" {% if option|lower in current|map('lower')|list %}checked{% endif %} {% if g.read_only %}disabled{% endif %}><span>{{ option }}</span></label>{% endfor %}
+        {% if not names.values %}<span class="payment-multi-empty">Belum ada pilihan. Isi Data Soldto Customer.</span>{% endif %}
+      </div>
+    </details>
+  </div>
+{%- endmacro %}
+<section class="panel payment-database-panel" aria-labelledby="payment-database-title">
+  <div class="payment-database-heading">
+    <div><span class="payment-database-eyebrow">DATA BASE DIRECT SELLING</span><h2 id="payment-database-title">Data Base Payment DS</h2>
+      <p class="small">Pilih satu atau lebih Group, Name 2, Project, dan Customer dari Data Soldto Customer. Type Payment: TT, SKBDN, SCF, KMK, atau BG.</p></div>
+    <div class="payment-database-actions no-print">
+      <button id="payment-add-row" class="outline" type="button" {% if g.read_only %}hidden{% endif %}>+ Tambah baris</button>
+      <a class="outline" href="{{ url_for('payment_database_download') }}">Unduh Excel</a>
+      <button id="payment-print" class="outline" type="button">Cetak</button>
+      {% if not g.read_only %}<button class="primary" type="submit" form="payment-database-form">Simpan perubahan</button>{% endif %}
+    </div>
+  </div>
+  <section class="payment-analytics" aria-labelledby="payment-analytics-title">
+    <div class="payment-analytics-heading">
+      <div><span class="payment-database-eyebrow">ANALISIS PEMBAYARAN</span><h3 id="payment-analytics-title">Pembayaran Group &amp; estimasi piutang</h3>
+        <p>Piutang memakai snapshot FBL5N Open Item terbaru (IDR), dicocokkan lewat kode Customer di Data Soldto Customer.</p></div>
+      <form class="payment-analytics-filter no-print" method="get" action="{{ url_for('index') }}">
+        <input type="hidden" name="page" value="database_payment_ds">
+        <label>Group<select name="payment_group" onchange="this.form.requestSubmit()"><option value="">Semua Group</option>{% for group in payment_database_summary.groups %}<option value="{{ group }}" {% if payment_database_summary.selected_group == group %}selected{% endif %}>{{ group }}</option>{% endfor %}</select></label>
+        <label>Tahun pembayaran<select name="payment_year" onchange="this.form.requestSubmit()"><option value="">Semua tahun</option>{% for year in payment_database_summary.years %}<option value="{{ year }}" {% if payment_database_summary.selected_year == year %}selected{% endif %}>{{ year }}</option>{% endfor %}</select></label>
+        <noscript><button class="outline" type="submit">Tampilkan</button></noscript>
+      </form>
+    </div>
+    <div class="payment-analytics-cards">
+      <article class="payment-analytics-card"><span>Piutang Open Item · IDR</span><strong>Rp {{ payment_database_summary.open_total_label }}</strong><small>{{ payment_database_summary.open_count }} item{% if payment_database_summary.latest_extraction %} · Snapshot {{ payment_database_summary.latest_extraction }}{% endif %}</small></article>
+      <article class="payment-analytics-card payment-analytics-paid"><span>Pembayaran tercatat</span><strong>Rp {{ payment_database_summary.payment_total_label }}</strong><small>{{ payment_database_summary.payment_count }} transaksi{% if payment_database_summary.selected_year %} · Tahun {{ payment_database_summary.selected_year }}{% endif %}</small></article>
+      <article class="payment-analytics-card payment-analytics-balance"><span>Estimasi sisa · Open Item − pembayaran</span><strong>Rp {{ payment_database_summary.remainder_label }}</strong><small>{{ payment_database_summary.selected_group or 'Semua Group' }} · hasil hitung register</small></article>
+    </div>
+    <div class="payment-analytics-charts">
+      <article class="payment-chart-card">
+        <div class="payment-chart-title"><div><h4>Pembayaran menurut jenis</h4><p>Nominal tercatat per Type Payment</p></div><span class="payment-chart-total">Rp {{ payment_database_summary.payment_total_label }}</span></div>
+        <div class="payment-type-bars" role="img" aria-label="Grafik nominal pembayaran menurut jenis">
+          {% for item in payment_database_summary.types %}<div class="payment-type-row"><span class="payment-type-label">{{ item.type }}</span><div class="payment-type-track"><span style="width: {{ item.width }}%"></span></div><strong>Rp {{ item.amount_label }}</strong></div>{% endfor %}
+        </div>
+      </article>
+      <article class="payment-chart-card payment-reconcile-chart">
+        <div class="payment-chart-title"><div><h4>Rekonsiliasi saldo</h4><p>Snapshot piutang dibanding pembayaran register</p></div><span class="payment-reconcile-mark" aria-hidden="true">−</span></div>
+        <div class="payment-reconcile-line"><span>Open Item IDR</span><strong>Rp {{ payment_database_summary.open_total_label }}</strong></div>
+        <div class="payment-reconcile-line"><span>Pembayaran {{ payment_database_summary.selected_year or 'semua tahun' }}</span><strong class="payment-reconcile-negative">− Rp {{ payment_database_summary.payment_total_label }}</strong></div>
+        <div class="payment-reconcile-rule"></div>
+        <div class="payment-reconcile-line payment-reconcile-result"><span>Estimasi sisa</span><strong>Rp {{ payment_database_summary.remainder_label }}</strong></div>
+        {% if not payment_database_summary.open_ready %}<p class="payment-analytics-note">Kolom nominal FBL5N belum dikenali. Periksa header Amount in Local Currency / Amount in Document Currency.</p>
+        {% elif not payment_database_summary.has_idr and payment_database_summary.selected_group %}<p class="payment-analytics-note">Tidak ditemukan item Open Item ber-mata uang IDR untuk Group ini.</p>{% endif %}
+        {% if payment_database_summary.other_currencies %}<p class="payment-analytics-note">Mata uang selain IDR tidak dijumlahkan: {{ payment_database_summary.other_currencies|join(', ') }}.</p>{% endif %}
+      </article>
+    </div>
+    <p class="payment-analytics-footnote">Estimasi ini mengikuti rumus Open Item dikurangi pembayaran tercatat, bukan pencocokan pembayaran ke invoice atau proses clearing SAP. Jika satu transaksi dipilih untuk beberapa Group, nominal penuh tampil pada masing-masing Group.</p>
+  </section>
+  <form id="payment-database-form" method="post" action="{{ url_for('payment_database_save') }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <script type="application/json" id="payment-database-options">{{ payment_database_options|tojson }}</script>
+    <div class="payment-database-scroll" role="region" aria-label="Tabel Data Base Payment DS, geser ke kanan untuk melihat semua kolom" tabindex="0">
+      <table class="payment-database-table">
+        <thead><tr><th scope="col">No.</th><th scope="col">Tanggal Update</th><th scope="col">Group</th><th scope="col">Name 2</th><th scope="col">Project</th><th scope="col">Customer</th><th scope="col">Tanggal payment</th><th scope="col">Nominal</th><th scope="col">Keterangan</th><th scope="col">Type Payment</th>{% if not g.read_only %}<th class="no-print" scope="col">Aksi</th>{% endif %}</tr></thead>
+        <tbody id="payment-database-rows">
+          {% for row in payment_database_rows %}
+          <tr data-payment-row>
+            <td class="payment-row-number"><span>{{ loop.index }}</span><input type="hidden" name="row_id" value="{{ row.id }}"><input type="hidden" name="version" value="{{ row.version }}"></td>
+            <td><input name="updated_date" type="date" value="{{ row.updated_date }}" aria-label="Tanggal Update baris {{ loop.index }}" {% if g.read_only %}disabled{% endif %}></td>
+            <td>{{ payment_multi_choice('group_name', 'Group', row.group_name, payment_database_options.group_name, loop.index) }}</td>
+            <td>{{ payment_multi_choice('name2', 'Name 2', row.name2, payment_database_options.name2, loop.index) }}</td>
+            <td>{{ payment_multi_choice('project', 'Project', row.project, payment_database_options.project, loop.index) }}</td>
+            <td>{{ payment_multi_choice('customer', 'Customer', row.customer, payment_database_options.customer, loop.index) }}</td>
+            <td><input name="payment_date" type="date" value="{{ row.payment_date }}" aria-label="Tanggal payment baris {{ loop.index }}" {% if g.read_only %}disabled{% endif %}></td>
+            <td><input name="nominal" type="text" inputmode="decimal" maxlength="40" value="{{ row.nominal }}" aria-label="Nominal baris {{ loop.index }}" {% if g.read_only %}disabled{% endif %}></td>
+            <td><input name="description" type="text" maxlength="2000" value="{{ row.description }}" aria-label="Keterangan baris {{ loop.index }}" {% if g.read_only %}disabled{% endif %}></td>
+            <td><select name="payment_type" aria-label="Type Payment baris {{ loop.index }}" {% if g.read_only %}disabled{% endif %}><option value="">Pilih tipe</option>{% for kind in ('TT', 'SKBDN', 'SCF', 'KMK', 'BG') %}<option value="{{ kind }}" {% if row.payment_type == kind %}selected{% endif %}>{{ kind }}</option>{% endfor %}</select></td>
+            {% if not g.read_only %}<td class="no-print"><button class="delete payment-remove-row" type="button" aria-label="Hapus baris {{ loop.index }}">Hapus</button></td>{% endif %}
+          </tr>
+          {% endfor %}
+          {% if not payment_database_rows and g.read_only %}<tr><td colspan="10" class="payment-database-empty">Belum ada data pembayaran.</td></tr>{% endif %}
+        </tbody>
+      </table>
+    </div>
+    {% if not g.read_only %}<p class="payment-database-footnote">Penghapusan baris berlaku setelah menekan <strong>Simpan perubahan</strong>.</p>{% endif %}
+  </form>
+</section>
+<script src="{{ url_for('static', filename='database-payment-ds.js', v=5) }}" defer></script>

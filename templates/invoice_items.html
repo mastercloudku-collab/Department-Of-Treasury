@@ -1,0 +1,79 @@
+<section data-skeleton-loading aria-busy="true" id="invoice-sheet" class="panel invoice-sheet" data-workspace="{{ invoice_workspace }}" data-url="{{ url_for('invoice_data', workspace=invoice_workspace) }}" data-save-url="{{ url_for('invoice_save') }}" data-import-url="{{ url_for('invoice_import') }}" data-csrf="{{ session.csrf }}" aria-labelledby="invoice-sheet-title">
+  <div class="invoice-toolbar">
+    <div><h2 id="invoice-sheet-title">Lembar Input Data Tagihan{{ ' PT Wijaya Karya' if invoice_workspace == 'wika' }}</h2><p class="small">Isi langsung di sel tabel seperti Excel. Data tersimpan setelah menekan Simpan.</p></div>
+    <div class="invoice-actions">
+      <button id="invoice-add-row" class="outline" type="button" disabled>+ Tambah baris</button>
+      <button id="invoice-reload" class="outline" type="button" disabled>Muat ulang</button>
+      <button id="invoice-save" class="primary" type="button" disabled>Simpan</button>
+    </div>
+  </div>
+  <div class="invoice-import-controls">
+    <label class="file-label"><span class="sr-only">File Excel tagihan</span><input id="invoice-import-file" type="file" accept=".xlsx,.xls" aria-label="File Excel tagihan"></label>
+    <button id="invoice-import" class="outline" type="button" disabled>Upload Excel</button>
+    <a class="outline" href="{{ url_for('invoice_template', workspace=invoice_workspace) }}">Unduh template</a>
+    <a id="invoice-download" class="outline" href="{{ url_for('invoice_excel', workspace=invoice_workspace) }}">Download Excel</a>
+  </div>
+  <div class="invoice-guide-controls"><strong>Panduan pengisian</strong><button id="invoice-guide-toggle" class="outline" type="button" aria-controls="invoice-guide-panel" aria-expanded="true">Sembunyikan panduan</button></div>
+  <div id="invoice-guide-panel" class="invoice-guide-panel">
+  <p class="invoice-guide"><b>No Referensi:</b> tempel daftar nomor dari Excel atau teks langsung ke kolom ini. Semua nomor masuk ke satu sel, satu nomor per baris; angka nol di depan tetap disimpan. Klik Simpan setelah mengisi.</p>
+  <p class="invoice-guide">Gunakan koma untuk desimal, misalnya <b>485,29</b>. Anda bisa menempel beberapa sel dari Excel, memakai Tab untuk pindah sel, dan Enter untuk pindah baris. Upload menambahkan baris ke data yang tersimpan.</p>
+  <p class="invoice-guide">Ketik pada kolom <b>GROUP</b>, <b>NAME 2</b>, <b>PROJECT</b>, atau <b>SOLDTO</b> untuk melihat saran dari Data Soldto Customer. Pilihan Name 2, Project, dan Soldto menyesuaikan Group dan pilihan terkait. Tombol panah membuka daftar dengan kotak pencarian; nilai juga bisa diisi manual.</p>
+  <p class="invoice-guide">Pilih <b>Nomor SPB/PO</b> yang sama dengan data di Monitoring → PO Direct Selling. <b>Sisa Quantity</b> dihitung otomatis: Volume PO − total quantity seluruh tagihan untuk PO tersebut. Perubahan baru berlaku pada Monitoring setelah disimpan.</p>
+  <p class="invoice-guide">Setelah memilih <b>SOLDTO</b>, pilihan Nomor SPB/PO mengikuti SOLDTO pada Monitoring PO Direct Selling. Jika hanya ada satu PO yang sesuai, Nomor SPB/PO terisi otomatis; jika ada beberapa, buka daftar pada kolom Nomor SPB/PO. Sebaliknya, setelah memilih PO, daftar SOLDTO hanya menampilkan SOLDTO yang tercatat pada PO tersebut.</p>
+  <p class="invoice-guide">Gunakan tombol panah pada <b>Nomor SPB/PO</b> untuk mencentang beberapa PO sekaligus. Setiap PO akan dibuat pada baris tersendiri, lengkap dengan Quantity, Sisa Quantity, Harga Jual, DPP, dan PPN masing-masing. Baris TOTAL menjumlahkan seluruh PO yang dipilih.</p>
+  <p class="invoice-guide"><b>Harga Satuan</b> diambil otomatis dari Monitoring PO. <b>Harga Jual = Quantity tagihan × Harga Satuan PO</b>. DPP, PPN, PPh, Nilai Piutang SAP, Tagihan WAPU, dan Nilai Piutang (Tagihan) dihitung dari Harga Jual tersebut. Harga pada tagihan tidak perlu diisi manual.</p>
+  </div>
+  <section id="invoice-filter-panel" class="invoice-filter-panel" aria-label="Filter dan pencarian data tagihan">
+    <div class="invoice-filter-heading">
+      <label class="invoice-filter-global"><span>Cari pada kolom pilihan</span><input id="invoice-filter-search" type="search" placeholder="Cari Group, Name 2, Project, SOLDTO, Invoice, SPB/PO…" autocomplete="off"></label>
+      <button id="invoice-filter-reset" class="outline" type="button">Reset semua filter</button>
+    </div>
+    <div class="invoice-filter-grid">
+      {% for field, label in [('group', 'GROUP'), ('name_customer', 'NAME 2'), ('project', 'PROJECT'), ('soldto', 'SOLDTO'), ('tpp_fp', 'TPP/FP'), ('invoice', 'NO KWITANSI / INVOICE'), ('spb', 'NOMOR SPB / PO')] %}
+      <div class="invoice-filter-field">
+        <span class="invoice-filter-label" id="invoice-filter-label-{{ field }}">{{ label }}</span>
+        <details class="invoice-filter-details" data-invoice-filter="{{ field }}">
+          <summary data-invoice-filter-summary>Semua</summary>
+          <div class="invoice-filter-menu">
+            <label class="sr-only" for="invoice-filter-search-{{ field }}">Cari pilihan {{ label }}</label>
+            <input id="invoice-filter-search-{{ field }}" class="invoice-filter-option-search" type="search" data-invoice-filter-search="{{ field }}" placeholder="Cari {{ label }}…" autocomplete="off">
+            <div class="invoice-filter-options" data-invoice-filter-options="{{ field }}" role="group" aria-labelledby="invoice-filter-label-{{ field }}"></div>
+            <div class="invoice-filter-menu-actions">
+              <button class="outline" type="button" data-invoice-filter-action="select-all" data-invoice-filter-field="{{ field }}">Pilih semua</button>
+              <button class="outline" type="button" data-invoice-filter-action="clear" data-invoice-filter-field="{{ field }}">Kosongkan pilihan</button>
+            </div>
+          </div>
+        </details>
+      </div>
+      {% endfor %}
+    </div>
+    <p id="invoice-filter-count" class="invoice-filter-count" role="status" aria-live="polite">Memuat data…</p>
+  </section>
+  <datalist id="invoice-po-options"></datalist>
+  <p id="invoice-status" class="invoice-status" role="status" aria-live="polite">Memuat data tagihan…</p>
+  <div class="table-scroll invoice-grid-scroll" tabindex="0" role="region" aria-label="Lembar kerja tagihan, geser horizontal untuk melihat semua kolom">
+    {% include 'skeleton_rows.html' %}
+    <table class="invoice-grid" aria-label="Tabel input tagihan">
+      <thead>
+        <tr class="invoice-letters">{% for letter in 'ABCDEFGHIJKLMNOPQRSTUVW' %}<th scope="col">{{ letter }}</th>{% endfor %}<th scope="col"></th></tr>
+        <tr>
+          <th scope="col">No</th><th scope="col">GROUP</th><th scope="col">NAME 2</th><th scope="col">PROJECT</th><th scope="col">WAPU/NON WAPU</th><th scope="col">Nomer Surat/NPO</th><th scope="col">SOLDTO</th><th scope="col">TPP/FP</th><th scope="col">NO KWITANSI / INVOICE</th><th scope="col">NOMOR SPB / PO</th><th scope="col" class="invoice-reference-column">No Referensi<small>Satu nomor per baris</small></th><th scope="col">NOMOR FAKTUR PAJAK</th><th scope="col">BULAN RELEASE</th><th scope="col">QUANTITY<br>(TON)</th><th scope="col" class="invoice-calculated">SISA QUANTITY<br>(TON)<small>Volume PO − total tagihan</small></th>
+          <th scope="col" class="invoice-calculated">HARGA JUAL<small>Quantity × Harga Satuan PO</small></th>
+          <th scope="col" class="invoice-calculated">DPP<small>Harga Jual × 11/12</small></th>
+          <th scope="col" class="invoice-calculated">PPN 12%<small>DPP × 12%</small></th>
+          <th scope="col" class="invoice-calculated">PPH 1,5%<small>WAPU - 1: Harga Jual × 1,5%<br>NONWAPU - 0: nol</small></th>
+          <th scope="col" class="invoice-calculated">NILAI PIUTANG (SAP)<small>Harga Jual + PPN</small></th>
+          <th scope="col" class="invoice-calculated">NILAI PIUTANG (TAGIHAN)<small>Nilai Piutang (SAP) − PPH 1,5%</small></th>
+          <th scope="col" class="invoice-calculated">TAGIHAN WAPU<small>DPP − PPH</small></th>
+          <th scope="col" class="invoice-calculated">TAGIHAN WAPU<small>DPP + PPN − PPH</small></th>
+          <th scope="col">Tindakan</th>
+        </tr>
+      </thead>
+      <tbody id="invoice-body"></tbody>
+      <tfoot><tr id="invoice-total"><th colspan="13" scope="row">TOTAL</th><td data-total="quantity">0</td><td data-total="sisa_quantity">0</td>{% for field in ['harga_jual', 'dpp', 'ppn', 'pph', 'nilai_piutang', 'tagihan_wapu_ppn', 'tagihan_wapu', 'tagihan_wapu_dpp_ppn'] %}<td class="invoice-calculated" data-total="{{ field }}">0,00</td>{% endfor %}<td></td></tr></tfoot>
+    </table>
+  </div>
+  <p id="invoice-filter-empty" class="invoice-filter-empty" hidden>Tidak ada baris yang cocok dengan filter dan pencarian. Ubah pilihan atau tekan Reset semua filter.</p>
+  <p class="invoice-guide">Sisa Quantity dijumlahkan satu kali per nomor PO pada baris TOTAL. Jika nomor PO atau harga sumber belum lengkap, perbaiki data di Monitoring PO lalu klik Muat ulang. Nilai uang ditampilkan dengan dua angka desimal; total dihitung sebelum pembulatan tampilan. Harga dari Excel juga dihitung ulang menggunakan sumber PO.</p>
+</section>
+<script type="module" src="{{ url_for('static', filename='invoice-items.js', v=38) }}"></script>

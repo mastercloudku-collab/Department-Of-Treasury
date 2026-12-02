@@ -1,0 +1,75 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='company-directory.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='kpi-monthly.css') }}">
+<section id="directory-sheet" class="panel directory-sheet" data-kind="kpi-bulanan" data-url="{{ url_for('kpi_monthly_data') }}" data-source-url="{{ url_for('kpi_monthly_source') }}" data-pdf-url="{{ url_for('kpi_monthly_pdf') }}" data-save-url="{{ url_for('kpi_monthly_save') }}" data-csrf="{{ session.csrf }}" aria-labelledby="directory-title">
+  <div class="directory-toolbar">
+    <div>
+      <h2 id="directory-title">Monitoring KPI Penerimaan</h2>
+      <p class="directory-caption">Tabel manual dapat diedit dan disimpan; filter bulan menampilkan seluruh baris sumber.</p>
+    </div>
+    <div class="directory-actions">
+      <button id="directory-add-row" class="outline" type="button" disabled>+ Tambah baris</button>
+      <button id="directory-reload" class="outline" type="button" disabled>Muat ulang</button>
+      <button id="directory-view-pdf" class="outline" type="button" disabled>Lihat PDF</button>
+      <button id="directory-print-pdf" class="outline" type="button" disabled>Cetak PDF</button>
+      <a id="directory-download" class="outline" href="{{ url_for('data_excel', dataset='database_kpi_penerimaan_bulanan') }}">Download Excel</a>
+      <button id="directory-save" class="primary" type="button" disabled>Simpan</button>
+    </div>
+  </div>
+  <p id="directory-guide" class="directory-guide">Pilih bulan pada filter untuk menampilkan semua TRIGGER yang memiliki Tanggal Penarikan SAP pada bulan tersebut, bersumber dari Data base KPI Penerimaan. Gunakan Kolom filter, Daftar nilai, atau Pencarian untuk mempersempit hasil. Baris sumber tampil hanya untuk dibaca dan memuat seluruh kolom terkait; gunakan Tanggal pertama untuk kembali ke tabel yang bisa diedit. Di tabel manual, isi TRIGGER untuk mengisi detail transaksi dan nilai DES 25–DES 26 otomatis. Nilai bulanan mengambil Amount in local currency dengan pencocokan TRIGGER dan bulan yang sama. Nominal ditampilkan tanpa Rp; jika tidak ditemukan, nilainya 0. Kolom selisih dihitung otomatis sebagai nilai bulan di kiri dikurangi nilai bulan di kanan, misalnya DES 25 dikurangi JAN 26.</p>
+  <div class="directory-state">
+    <p id="directory-status" class="directory-status" role="status" aria-live="polite">Memuat data…</p>
+    <span id="directory-count" class="directory-count"></span>
+  </div>
+  <div class="directory-month-filter">
+    <label for="directory-month-filter">Filter bulan</label>
+    <select id="directory-month-filter" aria-label="Pilih bulan dari Data base KPI Penerimaan">
+      <option value="">Tanggal pertama</option>
+    </select>
+  </div>
+  <div class="directory-filter-bar" id="directory-filter-bar" role="group" aria-label="Filter dan pencarian data">
+    <label for="directory-filter-field">Kolom filter
+      <select id="directory-filter-field" disabled>
+        <option value="">Pilih kolom</option>
+      </select>
+    </label>
+    <div class="directory-filter-value-picker">
+      <span id="directory-filter-value-label">Daftar nilai</span>
+      <details id="directory-filter-picker" class="directory-filter-picker" aria-labelledby="directory-filter-value-label">
+        <summary id="directory-filter-summary" aria-label="Pilih satu atau beberapa nilai">Semua nilai</summary>
+        <div class="directory-filter-menu">
+          <div class="directory-filter-menu-actions">
+            <button id="directory-filter-select-all" type="button" disabled>Pilih semua</button>
+            <button id="directory-filter-uncheck-all" type="button" disabled>Hapus centang</button>
+          </div>
+          <input id="directory-filter-list-search" type="search" placeholder="Cari nilai dalam daftar" autocomplete="off" disabled>
+          <div id="directory-filter-options" class="directory-filter-options" role="group" aria-label="Daftar nilai"></div>
+        </div>
+      </details>
+    </div>
+    <label class="directory-filter-search" for="directory-filter-search">Pencarian
+      <input id="directory-filter-search" type="search" placeholder="Cari pada kolom yang dipilih" autocomplete="off" disabled>
+    </label>
+    <button id="directory-filter-clear" class="outline" type="button" disabled>Hapus filter</button>
+  </div>
+  <div id="directory-scroll" class="table-scroll directory-grid-scroll" tabindex="0" role="region" aria-label="Monitoring KPI Penerimaan, geser horizontal untuk melihat semua kolom" aria-describedby="directory-guide" aria-busy="true" data-skeleton-loading>
+    {% include 'skeleton_rows.html' %}
+    <table id="directory-grid" class="directory-grid directory-grid-kpi-bulanan" aria-label="Tabel Monitoring KPI Penerimaan">
+      <thead>
+        <tr class="directory-letters" aria-hidden="true">
+          <th class="directory-number">A</th>{% for letter in kpi_monthly_letters %}<th>{{ letter }}</th>{% endfor %}<th class="directory-action-column"></th>
+        </tr>
+        <tr class="directory-month-totals" aria-label="Total nominal bulanan sesuai filter">
+          <th class="directory-number">?</th>{% for field, label in kpi_monthly_columns %}<th data-total-field="{{ field }}"></th>{% endfor %}<th class="directory-action-column"></th>
+        </tr>
+        <tr>
+          <th scope="col" class="directory-number">No.</th>{% for field, label in kpi_monthly_columns %}<th scope="col" data-field="{{ field }}">{{ label }}</th>{% endfor %}<th scope="col" class="directory-action-column">Tindakan</th>
+        </tr>
+      </thead>
+      <tbody id="directory-body"></tbody>
+    </table>
+  </div>
+  <p class="directory-guide directory-footnote">Tabel yang bisa diedit memuat maksimum 1.000 baris dan 500 karakter per sel. Filter bulan menampilkan semua baris sumber yang cocok. Baris kosong tidak dimasukkan ke unduhan Excel.</p>
+  <noscript><p class="directory-status is-error">Aktifkan JavaScript untuk mengisi dan menyimpan tabel ini.</p></noscript>
+  <script id="directory-columns" type="application/json">{{ kpi_monthly_columns|tojson }}</script>
+</section>
+<script type="module" src="{{ url_for('static', filename='company-directory.js', v=30) }}"></script>

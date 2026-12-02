@@ -1,0 +1,78 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='ds-ar-direct-selling.css', v=4) }}">
+{% macro ar_amount(label, kind='') -%}
+<td class="ar-number {{ kind }} {{ 'ar-value-empty' if label in ('-', '—') else '' }}">{{ label }}</td>
+{%- endmacro %}
+<section class="ar-direct-selling" aria-labelledby="ar-direct-selling-title">
+  <div class="ar-toolbar">
+    <div><p class="ar-kicker">DASHBOARD · DIRECT SELLING</p><h2 id="ar-direct-selling-title">MUTASI AR DIRECT SELLING <span>{{ ar_direct_selling.month_name }} {{ ar_direct_selling.year }}</span></h2><p>Kelompok Karya mengikuti kolom Group pada Data Soldto Customer.</p></div>
+    <form method="get" action="{{ url_for('index') }}" class="ar-period-form" id="ar-period-form"><input type="hidden" name="page" value="mutasi_ar_direct_selling"><label for="ar-period">Periode mutasi</label><select id="ar-period" name="ar_period">{% for period in ar_direct_selling.periods %}<option value="{{ period }}" {% if period == ar_direct_selling.period %}selected{% endif %}>{{ period[5:] }}/{{ period[:4] }}</option>{% endfor %}</select><button class="primary" type="submit">Tampilkan</button></form>
+  </div>
+
+  <div class="ar-source-strip"><span>Saldo awal · FBL5N OPEN ITEM{% if ar_direct_selling.opening_snapshot_date %}<b>{{ ar_direct_selling.opening_snapshot_date.strftime('%d-%m-%Y') }}</b>{% endif %}</span><span>Mutasi · FBL5N ALL ITEM <b>{{ ar_direct_selling.month_name }} {{ ar_direct_selling.year }}</b></span><span>Saldo akhir · FBL5N OPEN ITEM{% if ar_direct_selling.closing_snapshot_date %}<b>{{ ar_direct_selling.closing_snapshot_date.strftime('%d-%m-%Y') }}</b>{% endif %}</span></div>
+
+  <details class="ar-notifications">
+    <summary><span>Catatan &amp; notifikasi</span><span class="ar-notification-count">{{ 1 + ar_direct_selling.warnings|length }}</span></summary>
+    <div class="ar-notification-list">
+      <p class="ar-balance-note">Saldo per Group mengikuti total seperti Aging Direct Selling: seluruh Amount in local currency pada Open Item yang dipetakan ke Group tersebut. Jatuh tempo tetap mengikuti snapshot saldo akhir.</p>
+      {% for warning in ar_direct_selling.warnings %}<p class="ar-warning" role="status">{{ warning }}</p>{% endfor %}
+    </div>
+  </details>
+
+  <div class="ar-table-card">
+    <div class="ar-table-heading">
+      <div class="ar-table-title"><span class="ar-table-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M9 15V9m5 6V5m5 10v-4"/></svg></span><div><h3>Ringkasan saldo dan mutasi per Karya</h3><p>Rincian pelanggan, subtotal per grup, dan kontribusi terhadap saldo akhir.</p></div></div>
+      <div class="ar-table-actions"><span class="ar-report-period"><span aria-hidden="true"></span>{{ ar_direct_selling.month_name }} {{ ar_direct_selling.year }}</span><a class="outline ar-download" href="{{ url_for('ar_direct_selling_excel', ar_period=ar_direct_selling.excel_url_period) }}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></svg>Unduh Excel</a><a class="outline ar-download" href="{{ url_for('ar_direct_selling_pdf', ar_period=ar_direct_selling.excel_url_period) }}">Unduh PDF</a><button class="outline ar-print" type="button" data-ar-print>Cetak</button></div>
+    </div>
+    <div class="ar-table-scroll" tabindex="0" role="region" aria-label="Tabel Mutasi AR Direct Selling">
+      <table class="ar-table">
+        <caption class="sr-only">Saldo dan mutasi per Karya {{ ar_direct_selling.month_name }} {{ ar_direct_selling.year }}. Persentase menunjukkan bagian saldo akhir grup terhadap total saldo akhir.</caption>
+        <thead>
+          <tr><th rowspan="2" scope="col" class="ar-name-heading">Karya / pelanggan</th><th rowspan="2" scope="col">Saldo awal<small>{{ ar_direct_selling.opening_date.day }} {{ ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][ar_direct_selling.opening_date.month - 1] }} {{ ar_direct_selling.opening_date.year }}</small></th><th colspan="3" scope="colgroup" class="ar-movement-heading">Mutasi {{ ar_direct_selling.month_name }} {{ ar_direct_selling.year }}</th><th rowspan="2" scope="col" class="ar-closing-heading">Saldo akhir<small>{{ ar_direct_selling.closing_date.day }} {{ ar_direct_selling.month_name }} {{ ar_direct_selling.year }}</small></th><th rowspan="2" scope="col">Persentase<small>Kontribusi saldo akhir</small></th><th rowspan="2" scope="col" class="ar-due-heading">Jatuh tempo<small>136 hari ke atas</small></th></tr>
+          <tr><th scope="col" class="ar-invoice-heading"><span class="ar-column-dot" aria-hidden="true"></span>Invoice baru</th><th scope="col" class="ar-payment-heading"><span class="ar-column-dot" aria-hidden="true"></span>Pembayaran</th><th scope="col" class="ar-clearing-heading">Kliring lainnya<small>PPh &amp; SKR</small></th></tr>
+        </thead>
+        <tbody>
+          {% for row in ar_direct_selling.detail_rows %}
+          <tr class="ar-row-{{ row.kind }} {{ 'ar-group-start' if row.kind == 'detail' and row.group else '' }}">
+            <th scope="row">{% if row.kind == 'subtotal' %}<span class="ar-group-name">{{ row.group[:-6] }}</span><span class="ar-subtotal-label">Subtotal</span>{% elif row.kind == 'grand-total' %}<span class="ar-total-label">Total keseluruhan</span>{% else %}<span class="ar-customer-name">{{ row.name2 }}</span>{% endif %}</th>
+            {{ ar_amount(row.opening_label) }}{{ ar_amount(row.invoice_label, 'ar-invoice-value') }}{{ ar_amount(row.payment_label, 'ar-payment-value') }}{{ ar_amount(row.clearing_label) }}<td class="ar-number ar-closing-value {% if row.closing is defined and row.opening is defined and row.closing > row.opening %}ar-change-up{% elif row.closing is defined and row.opening is defined and row.closing < row.opening %}ar-change-down{% elif row.closing is defined and row.opening is defined %}ar-change-flat{% endif %}" title="Saldo akhir dibanding saldo awal">{% if row.closing is defined and row.opening is defined %}{% if row.closing > row.opening %}<span class="ar-change-icon" aria-label="Naik">▲</span>{% elif row.closing < row.opening %}<span class="ar-change-icon" aria-label="Turun">▼</span>{% else %}<span class="ar-change-icon" aria-label="Tetap">●</span>{% endif %}{% endif %}{{ row.closing_label }}</td>
+            <td class="ar-share-cell">
+              {% if row.kind != 'detail' %}<div class="ar-share {{ 'ar-share-negative' if row.share.negative else '' }}" aria-label="{{ row.group }}: {{ row.share.label }} dari total saldo akhir"><span class="ar-share-value">{{ row.share.label }}</span><span class="ar-share-track" aria-hidden="true"><span style="width: {{ row.share.width }}%"></span></span></div>{% else %}<span class="ar-share-detail" aria-label="Persentase ditampilkan pada subtotal grup">—</span>{% endif %}
+            </td>
+            {{ ar_amount(row.due_label, 'ar-due-value') }}
+          </tr>
+          {% else %}<tr><td colspan="8" class="ar-empty">Belum ada grup dari Data Soldto Customer.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="ar-table-footnote"><span><i class="ar-legend-dot" aria-hidden="true"></i>Persentase ditampilkan pada subtotal setiap grup.</span><span>Jatuh tempo: bucket 136–365 dan &gt;365 hari.</span></div>
+  </div>
+  <section class="ar-conclusions" aria-labelledby="ar-conclusions-title">
+    <h2 id="ar-conclusions-title">KESIMPULAN MUTASI AR DIRECT SELLING</h2>
+    <p class="ar-conclusions-period">{{ ar_direct_selling.month_name }} {{ ar_direct_selling.year }}</p>
+    <div class="ar-conclusion-grid">
+      <article><span>Saldo akhir piutang</span><strong>{{ ar_direct_selling.conclusions.closing }} <small>IDR</small></strong><p>Saldo awal {{ ar_direct_selling.conclusions.opening }} IDR; perubahan bersih {{ ar_direct_selling.conclusions.change }} IDR.</p></article>
+      <article><span>Total pembayaran</span><strong>{{ ar_direct_selling.conclusions.payment }} <small>IDR</small></strong><p>Pembayaran tercatat pada periode pilihan.</p></article>
+      <article><span>Invoice baru</span><strong>{{ ar_direct_selling.conclusions.invoice }} <small>IDR</small></strong><p>Invoice baru yang tercatat pada periode pilihan.</p></article>
+      <article><span>Jatuh tempo lebih dari 136 hari</span><strong>{{ ar_direct_selling.conclusions.due }} <small>IDR</small></strong><p>{% if ar_direct_selling.conclusions.due_share is not none %}{{ ar_direct_selling.conclusions.due_share }}% dari saldo akhir.{% else %}Porsi belum tersedia.{% endif %} Nilai dari snapshot saldo akhir.</p></article>
+    </div>
+    <div class="ar-group-conclusions">
+      <h3>Perubahan saldo dan aktivitas per Karya</h3>
+      <p>Saldo bulan ini dibandingkan dengan snapshot bulan sebelumnya. Pembayaran dan invoice mengikuti transaksi pada periode pilihan.</p>
+      <div class="ar-group-conclusion-scroll" tabindex="0" role="region" aria-label="Kesimpulan saldo dan transaksi per Karya">
+        <table class="ar-group-conclusion-table">
+          <thead><tr><th scope="col">Karya</th><th scope="col">Saldo sebelumnya</th><th scope="col">Saldo {{ ar_direct_selling.month_name }}</th><th scope="col">Perubahan saldo</th><th scope="col">Invoice baru</th><th scope="col">Pembayaran</th></tr></thead>
+          <tbody>{% for item in ar_direct_selling.group_conclusions %}
+            <tr><th scope="row">{{ item.group }}</th>
+              <td>{% if item.previous_date %}{{ item.previous_label }} <small>IDR · {{ item.previous_date.strftime('%d-%m-%Y') }}</small>{% else %}<span class="ar-group-no-data">Data bulan sebelumnya tidak tersedia</span>{% endif %}</td>
+              <td>{{ item.closing_label }} <small>IDR</small></td>
+              <td class="ar-group-change ar-group-change-{{ item.direction }}">{% if item.change is not none %}<span class="ar-change-icon" aria-hidden="true">{{ '▲' if item.direction == 'up' else '▼' if item.direction == 'down' else '●' }}</span> {% if item.direction == 'up' %}Naik{% elif item.direction == 'down' %}Turun{% else %}Setara{% endif %} {{ item.change_label }} IDR{% else %}Belum dapat dibandingkan{% endif %}</td>
+              <td>{% if item.invoice %}{{ item.invoice_label }} IDR{% else %}Tidak ada{% endif %}</td>
+              <td>{% if item.payment %}{{ item.payment_label }} IDR{% else %}Tidak ada{% endif %}</td>
+            </tr>
+          {% else %}<tr><td colspan="6" class="ar-group-no-data">Belum ada data per Karya pada periode ini.</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <p class="ar-method-note">Invoice baru dan pembayaran mengikuti tanggal posting pada bulan pilihan. Kliring lainnya mencakup invoice yang tanggal kliringnya berada pada bulan pilihan, sementara tanggal posting-nya di luar bulan itu. Persentase = saldo akhir per grup ÷ total saldo akhir × 100%.</p>
+</section>

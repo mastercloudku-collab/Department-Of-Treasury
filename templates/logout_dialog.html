@@ -1,0 +1,10 @@
+<dialog id="logout-dialog" class="logout-dialog" data-logout-dialog aria-labelledby="logout-title" aria-describedby="logout-description logout-unsaved">
+  <div class="logout-dialog-visual"><span class="logout-dialog-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M14 8l4 4-4 4M8 12h10"/></svg></span></div>
+  <div class="logout-dialog-title-row"><img class="logout-mascot" src="{{ url_for('static', filename='maskot-logout.png') }}" loading="lazy" decoding="async" alt="Maskot SIG berpamitan"><h2 id="logout-title">Keluar dari SIG?</h2></div>
+  <p id="logout-description">Anda akan keluar dari akun ini. Silakan masuk kembali untuk melanjutkan pekerjaan.</p>
+  <p id="logout-unsaved" class="logout-unsaved" data-logout-unsaved hidden>Ada perubahan yang belum disimpan. Perubahan tersebut akan hilang jika Anda keluar.</p>
+  <div class="logout-dialog-actions">
+    <button type="button" class="logout-cancel" data-logout-cancel autofocus>Batal</button>
+    <button type="button" class="logout-confirm" data-logout-confirm>Ya, keluar</button>
+  </div>
+</dialog>

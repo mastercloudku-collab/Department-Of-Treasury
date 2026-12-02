@@ -1,0 +1,31 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='customer-profile-dashboard.css', v=7) }}">
+<section class="profile-dashboard" aria-labelledby="profile-dashboard-title">
+  <header class="profile-dashboard-heading"><div><span>PROFIL CUSTOMER</span><h2 id="profile-dashboard-title">Dashboard Profile Customer</h2><p>Ringkasan portofolio, saldo piutang, pembayaran, dan project customer.</p></div><span class="profile-dashboard-source">DATA FBL5N</span></header>
+  <div class="profile-dashboard-stats">
+    <article><span>Total Soldto</span><strong>{{ customer_profile_dashboard.soldto_count }}</strong></article>
+    <article><span>Total Project</span><strong>{{ customer_profile_dashboard.project_count }}</strong></article>
+    <article><span>Total Piutang · Open Item</span><strong>{{ customer_profile_dashboard.receivable_label }} <small>IDR</small></strong></article>
+    <article><span>Total Pembayaran · All Item</span><strong>{{ customer_profile_dashboard.payment_label }} <small>IDR</small></strong></article>
+  </div>
+  {% set receivable_amounts = customer_profile_dashboard.groups|map(attribute='receivable')|map('float')|list %}{% set payment_amounts = customer_profile_dashboard.groups|map(attribute='payment')|map('float')|list %}{% set group_amounts = receivable_amounts + payment_amounts %}{% set max_group_amount = group_amounts|max if group_amounts else 0 %}
+  <section class="profile-dashboard-panel profile-dashboard-chart-panel" aria-labelledby="profile-group-chart-title">
+    <div class="profile-chart-heading"><div><span>PORTOFOLIO PIUTANG</span><h3 id="profile-group-chart-title">Saldo dan Pembayaran per Group</h3></div><div class="profile-chart-legend"><span><i class="profile-legend-receivable"></i>Piutang</span><span><i class="profile-legend-payment"></i>Pembayaran</span></div></div>
+    {% if customer_profile_dashboard.groups %}<div class="profile-group-chart">{% for item in customer_profile_dashboard.groups[:8] %}<div class="profile-group-chart-row"><strong title="{{ item.group }}">{{ item.group }}</strong><div class="profile-group-bars"><span class="profile-group-bar profile-receivable-bar" style="--bar-width: {{ (item.receivable|float / max_group_amount * 100)|round(1) if max_group_amount else 0 }}%" title="Piutang {{ item.receivable_label }} IDR"></span><span class="profile-group-bar profile-payment-bar" style="--bar-width: {{ (item.payment|float / max_group_amount * 100)|round(1) if max_group_amount else 0 }}%" title="Pembayaran {{ item.payment_label }} IDR"></span></div><small>{{ item.payment_percent }}</small></div>{% endfor %}</div>{% else %}<p class="profile-dashboard-empty">Belum ada data untuk digrafikkan.</p>{% endif %}
+  </section>
+  <section class="profile-dashboard-panel"><h3>Ringkasan per Group</h3>
+    <div class="profile-dashboard-table-wrap"><table><thead><tr><th>Group</th><th>Jumlah Soldto</th><th>Jumlah Project</th><th>Piutang</th><th>Pembayaran</th><th>% Pembayaran</th></tr></thead><tbody>
+      {% for item in customer_profile_dashboard.groups %}<tr data-profile-group-row data-group="{{ item.group }}"><td>{{ item.group }}</td><td>{{ item.soldto_count }}</td><td>{{ item.project_count }}</td><td>{{ item.receivable_label }} IDR</td><td>{{ item.payment_label }} IDR</td><td>{{ item.payment_percent }}</td></tr>{% else %}<tr><td colspan="6" class="profile-dashboard-empty">Belum ada data customer dari FBL5N.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  <section class="profile-dashboard-panel"><div class="profile-dashboard-list-heading"><h3>Profil Customer dan Project</h3><div class="profile-dashboard-filters">
+    <details class="profile-filter" id="profile-filter-group"><summary>Group <span data-filter-count>Semua</span></summary><div class="profile-filter-menu"><div data-filter-options></div><button type="button" data-clear-filter>Hapus pilihan</button></div></details>
+    <details class="profile-filter" id="profile-filter-customer"><summary>Customer <span data-filter-count>Semua</span></summary><div class="profile-filter-menu"><div data-filter-options></div><button type="button" data-clear-filter>Hapus pilihan</button></div></details>
+    <details class="profile-filter" id="profile-filter-soldto"><summary>Soldto <span data-filter-count>Semua</span></summary><div class="profile-filter-menu"><div data-filter-options></div><button type="button" data-clear-filter>Hapus pilihan</button></div></details>
+    <details class="profile-filter" id="profile-filter-project"><summary>Project <span data-filter-count>Semua</span></summary><div class="profile-filter-menu"><div data-filter-options></div><button type="button" data-clear-filter>Hapus pilihan</button></div></details>
+  </div></div>
+    <div class="profile-dashboard-table-wrap"><table><thead><tr><th>Group</th><th>Customer</th><th>Soldto</th><th>Project</th><th>Jumlah Project</th><th>Piutang</th><th>Pembayaran</th><th>% Pembayaran</th></tr></thead><tbody>
+      {% for item in customer_profile_dashboard.profiles %}<tr data-profile-row data-group="{{ item.group }}" data-customer="{{ item.customer }}" data-soldto="{{ item.soldto }}" data-projects="{{ item.projects|tojson|forceescape }}"><td>{{ item.group }}</td><td>{{ item.customer }}</td><td>{{ item.soldto }}</td><td>{{ item.projects|join(', ') if item.projects else '—' }}</td><td>{{ item.project_count }}</td><td>{{ item.receivable_label }} IDR</td><td>{{ item.payment_label }} IDR</td><td>{{ item.payment_percent }}</td></tr>{% else %}<tr><td colspan="8" class="profile-dashboard-empty">Belum ada data customer dari FBL5N.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+</section>
+<script src="{{ url_for('static', filename='customer-profile-dashboard.js', v=2) }}" defer></script>

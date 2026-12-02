@@ -1,0 +1,50 @@
+<section data-skeleton-loading aria-busy="true" id="po-sheet" class="panel invoice-sheet" data-url="{{ url_for('po_data') }}" data-save-url="{{ url_for('po_save') }}" data-import-url="{{ url_for('po_import') }}" data-preview-pdf-url="{{ url_for('po_pdf_preview') }}" data-import-pdf-url="{{ url_for('po_pdf_import') }}" data-read-only="{{ 'true' if g.read_only else 'false' }}" data-csrf="{{ session.csrf }}" aria-labelledby="po-sheet-title">
+  <div class="invoice-toolbar">
+    <div><h2 id="po-sheet-title">Lembar PO Direct Selling</h2><p class="small">Isi atau edit langsung di sel, lalu tekan Simpan.</p></div>
+    <div class="invoice-actions">
+      <button id="po-add-row" class="outline" type="button" disabled>+ Tambah baris</button>
+      <button id="po-reload" class="outline" type="button" disabled>Muat ulang</button>
+      <button id="po-guide-toggle" class="outline" type="button" aria-controls="po-guide-panel" aria-expanded="true">Sembunyikan keterangan</button>
+      <button id="po-print" class="outline" type="button">Cetak</button>
+      <button id="po-save" class="primary" type="button" disabled>Simpan</button>
+      {% if not g.read_only %}<button id="po-delete-selected" class="outline" type="button" disabled>Hapus pilihan</button>{% endif %}
+    </div>
+  </div>
+  <div class="invoice-import-controls">
+    <div class="po-import-method"><label class="file-label"><span class="sr-only">File Excel PO Direct Selling</span><input id="po-import-file" type="file" accept=".xlsx,.xls" aria-label="File Excel PO Direct Selling"></label>
+    <button id="po-import" class="outline" type="button" disabled>Upload Excel</button></div>
+    {% if not g.read_only %}<div class="po-import-method"><label class="file-label"><span class="sr-only">File PDF PO Direct Selling</span><input id="po-import-pdf-file" type="file" accept="application/pdf,.pdf" aria-label="File PDF PO Direct Selling"></label>
+    <button id="po-import-pdf" class="outline" type="button" disabled>Upload PDF</button></div>{% endif %}
+    <a class="outline" href="{{ url_for('po_template') }}">Unduh template</a>
+    <a id="po-download" class="outline" href="{{ url_for('po_excel') }}">Download Excel</a>
+  </div>
+  <section id="po-guide-panel" aria-label="Keterangan pengisian PO Direct Selling">
+  <p class="invoice-guide">Gunakan koma untuk desimal, misalnya <b>500,00</b>. Tanggal dapat diisi <b>10 Mei 2026</b> atau <b>2026-05-10</b>. Anda bisa menempel beberapa sel dari Excel; Tab pindah sel dan Enter pindah baris.</p>
+        <p class="invoice-guide">Harga Jual = Volume PO × Harga Satuan; DPP = Harga Jual × 11/12; PPN = DPP × 12%; Nilai Total SPB = Harga Jual + PPN. Kolom hijau dihitung otomatis sesuai contoh Anda. Upload Excel menambahkan baris. Upload PDF membaca material dan menampilkan pratinjau; volume Kg dikonversi ke Ton.</p>
+  <p class="invoice-guide"><b>Quantity Terpakai</b> berasal dari seluruh tagihan tersimpan dengan Nomor SPB/PO yang sama. <b>Sisa PO = Volume PO − Quantity Terpakai</b>. Volume awal PO tetap menjadi acuan; klik Muat ulang untuk mengambil pemakaian terbaru.</p>
+  <p id="po-status" class="invoice-status" role="status" aria-live="polite">Memuat PO Direct Selling…</p>
+  </section>
+  <div class="table-scroll invoice-grid-scroll" tabindex="0" role="region" aria-label="Lembar PO Direct Selling, geser horizontal untuk melihat semua kolom">
+    {% include 'skeleton_rows.html' %}
+    <table class="invoice-grid po-grid" aria-label="Tabel PO Direct Selling">
+      <thead>
+        <tr class="invoice-letters">{% for letter in 'ABCDEFGHIJKLMNOPQRSTUVW' %}<th scope="col">{{ letter }}</th>{% endfor %}<th scope="col" class="po-attachment-cell">X</th><th scope="col"></th></tr>
+        <tr>
+          <th scope="col">NO</th><th scope="col">Group</th><th scope="col">Name 2</th><th scope="col">SOLDTO</th><th scope="col">Project</th><th scope="col">WAPU/NON WAPU</th><th scope="col">TANGGAL INPUT JAMINAN</th><th scope="col">TANGGAL SPB/PO</th><th scope="col">NOMOR SPB / PO</th><th scope="col">TOP</th><th scope="col">JENIS MATERIAL / BARANG</th><th scope="col">SPESIFIKASI</th><th scope="col">VOLUME PO (TON)</th><th scope="col">Toleransi Qty (%)</th><th scope="col" class="invoice-calculated">Qty Toleransi (TON)<small>Volume PO × toleransi ÷ 100</small></th><th scope="col">HARGA SATUAN</th>
+          <th scope="col" class="invoice-calculated">HARGA JUAL</th><th scope="col" class="invoice-calculated">DPP</th><th scope="col" class="invoice-calculated">PPN 12%</th><th scope="col" class="invoice-calculated">NILAI TOTAL SPB</th><th scope="col" class="invoice-calculated">QUANTITY TERPAKAI (TON)</th><th scope="col" class="invoice-calculated">SISA PO (TON)</th><th scope="col" class="invoice-calculated">Sisa Qty Toleransi (TON)</th><th scope="col" class="po-attachment-cell">File SPB/PO</th><th scope="col">Tindakan{% if not g.read_only %}<br><label><input type="checkbox" id="po-select-all" disabled> Centang semua</label>{% endif %}</th>
+        </tr>
+      </thead>
+      <tbody id="po-body"></tbody>
+      <tfoot><tr id="po-total"><th colspan="12" scope="row">TOTAL</th><td data-total="volume_po">0</td><td></td><td></td>{% for field in ['harga_satuan', 'harga_jual', 'dpp', 'ppn', 'nilai_total_spb', 'quantity_terpakai', 'sisa_po', 'sisa_qty_toleransi'] %}<td class="invoice-calculated" data-total="{{ field }}">0</td>{% endfor %}<td class="po-attachment-cell"></td><td></td></tr></tfoot>
+    </table>
+  </div>
+  <dialog id="po-pdf-preview" class="po-pdf-preview" aria-labelledby="po-pdf-preview-title">
+    <div class="po-pdf-preview-head"><div><span>PRATINJAU IMPOR</span><h2 id="po-pdf-preview-title">Periksa data PO dari PDF</h2><p id="po-pdf-preview-note">Pastikan data material dan satuan sudah terbaca dengan benar.</p></div><button type="button" id="po-pdf-preview-close" aria-label="Tutup pratinjau">×</button></div>
+    <div class="po-pdf-preview-table-wrap"><table><thead><tr><th>No.</th><th>Group / Name 2</th><th>Project</th><th>SOLDTO</th><th>Nomor PO</th><th>Tanggal PO</th><th>Material / Spesifikasi</th><th>Volume (Ton)</th><th>Harga Satuan</th><th>Toleransi</th><th>TOP</th></tr></thead><tbody id="po-pdf-preview-rows"></tbody></table></div>
+    <p class="po-pdf-preview-footnote">PDF yang dipindai tanpa teks tidak dapat dibaca otomatis. Group, Project, SOLDTO, atau data lain yang belum terbaca dapat dilengkapi pada tabel setelah impor.</p>
+    <div class="po-pdf-preview-actions"><button type="button" class="outline" id="po-pdf-preview-cancel">Batal</button><button type="button" class="primary" id="po-pdf-preview-confirm">Tambahkan ke tabel</button></div>
+  </dialog>
+  <p class="invoice-guide">Nilai uang ditampilkan dengan dua desimal dan total dihitung sebelum pembulatan tampilan. SOLDTO dan nomor SPB/PO disimpan sebagai teks agar nol di depan tetap utuh. Pemakaian dan sisa dihitung per nomor PO agar tidak dihitung dua kali saat terdapat beberapa baris PO.</p>
+</section>
+<datalist id="po-top-options">{% for days in (45, 60, 90, 120, 180) %}<option value="{{ days }}"></option>{% endfor %}</datalist>
+<script type="module" src="{{ url_for('static', filename='invoice-items.js', v=38) }}"></script>

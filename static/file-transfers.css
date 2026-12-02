@@ -1,0 +1,30 @@
+.file-transfers { position: fixed; right: 22px; bottom: 22px; z-index: 1100; display: grid; gap: 12px; width: min(380px, calc(100vw - 24px)); max-height: calc(100dvh - 40px); overflow-y: auto; padding: 4px; }
+.action-notifications { position: fixed; z-index: 1200; top: 118px; right: 24px; display: grid; gap: 8px; width: min(400px, calc(100vw - 24px)); pointer-events: none; }
+body.auth-body .action-notifications { top: 20px; }
+.action-notification { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 15px; border: 1px solid rgb(186 225 204 / 92%); border-left: 4px solid #167a5c; border-radius: 12px; background: rgb(255 255 255 / 92%); backdrop-filter: blur(14px) saturate(1.25); -webkit-backdrop-filter: blur(14px) saturate(1.25); box-shadow: 0 12px 32px rgb(16 62 46 / 16%), inset 0 1px 0 #fff; color: #194d3b; font-size: 13px; line-height: 1.5; pointer-events: auto; animation: sig-toast-in .28s cubic-bezier(.2, .8, .25, 1) both; }
+@keyframes sig-toast-in { from { opacity: 0; transform: translate3d(14px, -6px, 0) scale(.97); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+@media (max-width: 800px) { .action-notifications { top: 14px; right: 12px; } }
+@media (prefers-reduced-motion: reduce) { .action-notification { animation: none; } }
+.action-notification.is-error { border-color: #f0c9c2; border-left-color: #bd3025; color: #8e3028; }
+.action-notification.is-info, .action-notification.is-pending { border-color: #d6dff4; border-left-color: #4058e8; color: #344879; }
+.action-notification-close { flex: 0 0 auto; width: 25px; height: 25px; border: 0; border-radius: 5px; background: transparent; color: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
+.action-notification-close:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.file-transfer { padding: 22px; border: 1px solid #dfe4ef; border-radius: 18px; background: #fff; box-shadow: 0 12px 40px #17264a1c; color: #12213b; font-size: 13px; }
+.file-transfer-header { display: flex; align-items: center; gap: 12px; }
+.file-transfer-type { display: grid; place-items: center; flex: 0 0 42px; height: 50px; border-radius: 9px; background: #fce8e5; color: #bd3025; font-size: 10px; font-weight: 750; letter-spacing: .5px; }
+.file-transfer-copy { flex: 1; min-width: 0; }
+.file-transfer-name { display: block; overflow-wrap: anywhere; font-size: 15px; line-height: 1.4; }
+.file-transfer-size { display: block; margin-top: 3px; color: #61708a; font-size: 12px; }
+.file-transfer-percent { font-size: 16px; font-weight: 750; white-space: nowrap; }
+.file-transfer progress { display: block; width: 100%; height: 10px; margin: 16px 0; border: 0; border-radius: 20px; overflow: hidden; accent-color: #4058e8; background: #e9edfb; }
+.file-transfer progress::-webkit-progress-bar { background: #e9edfb; border-radius: 20px; }
+.file-transfer progress::-webkit-progress-value { background: #4058e8; border-radius: 20px; }
+.file-transfer progress::-moz-progress-bar { background: #4058e8; border-radius: 20px; }
+.file-transfer-actions { display: flex; gap: 10px; }
+.file-transfer button { min-height: 40px; padding: 9px 16px; border: 1px solid #d9dfed; border-radius: 10px; background: #fff; color: #647087; font: inherit; font-weight: 650; cursor: pointer; }
+.file-transfer .file-transfer-again { border-color: #4058e8; background: #4058e8; color: #fff; }
+.file-transfer button:focus-visible { outline: 2px solid #4058e8; outline-offset: 3px; }
+.file-transfer-message { margin: 12px 0 0; color: #425a87; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.file-transfer[data-state="error"] .file-transfer-message { color: #b33330; }
+@media(max-width: 540px) { .file-transfers { right: 8px; bottom: 12px; } .file-transfer { padding: 18px; } }
+@media print { .file-transfers { display: none; } }

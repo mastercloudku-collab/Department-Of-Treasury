@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#155e50">
+  <title>{{ code }} — SIG | Department Of Treasury</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='Gemini_Generated_Image_New.png', v=2) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css', v=4) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='responsive.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='glow-theme.css', v=20) }}">
+  {% if code == 404 %}<link rel="stylesheet" href="{{ url_for('static', filename='error-404.css', v=1) }}">{% endif %}
+<link rel="stylesheet" href="{{ url_for('static', filename='tailwind.css', v=1) }}"></head>
+<body class="auth-body min-h-screen antialiased">
+  <main class="auth-card error-card">
+    {% set brand_logo = 'sig-logo-transparent.png' %}
+    {% include 'brand.html' %}
+    {% if code in (500, 502, 503, 504) %}
+      <img class="error-illustration" src="{{ url_for('static', filename='Permohonan Maaf Server SIG Down.png') }}" alt="Permohonan maaf, server SIG sedang mengalami gangguan">
+      <p class="error-kicker">PEMBERITAHUAN LAYANAN</p>
+      <h1>Server sementara tidak dapat dibuka</h1>
+      <p class="notice">{{ message }}</p>
+      <p class="error-retry">Silakan coba lagi beberapa saat.</p>
+      <p id="auto-recovery" class="error-retry" role="status" hidden>Halaman akan dicoba ulang otomatis sekali…</p>
+      {% if report_id %}<p class="error-retry">ID laporan: <strong>{{ report_id }}</strong>. Cocokkan dengan folder log error.</p>{% endif %}
+      <a class="primary auth-submit" href="{{ request.path }}">Coba lagi <span aria-hidden="true">↻</span></a>
+    {% else %}
+      {% if code == 404 %}<div id="error-404-animation" class="error-404-animation" data-player-url="{{ url_for('static', filename='vendor/lottie/lottie.min.js') }}" data-animation-url="{{ url_for('static', filename='not-found-404.json') }}" role="presentation" aria-hidden="true"></div>{% endif %}
+      <h1>{{ code }}</h1>
+      <p class="notice">{{ message }}</p>
+      <a class="primary auth-submit" href="{{ url_for('index') }}">Kembali ke SIG</a>
+    {% endif %}
+  {% if code == 404 %}<script src="{{ url_for('static', filename='error-404.js', v=1) }}" defer></script>{% endif %}
+  </main>
+  {% if code in (500, 502, 503, 504) and request.method == 'GET' and request.args.get('auto_retry') != '1' %}<script>
+    (function () {
+      var status = document.getElementById('auto-recovery');
+      var url = new URL(window.location.href);
+      url.searchParams.set('auto_retry', '1');
+      status.hidden = false;
+      window.setTimeout(function () { window.location.replace(url.toString()); }, 2500);
+    }());
+  </script>{% endif %}
+  {% if config.LIVE_RELOAD %}<script src="{{ url_for('static', filename='dev-reload.js') }}" data-revision="{{ config.DEV_REVISION }}" defer></script>{% endif %}
+</body>
+</html>

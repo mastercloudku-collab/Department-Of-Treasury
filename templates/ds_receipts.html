@@ -1,0 +1,80 @@
+{% from 'data_notice.html' import data_notice with context %}
+<link rel="stylesheet" href="{{ url_for('static', filename='ds-receipts.css', v='5') }}">
+<section class="panel receipt-panel" id="ds-receipts" aria-labelledby="receipt-title"
+         data-version="{{ receipts_view.source_version }}"
+         data-version-url="{{ url_for('ds_receipts_version', **receipts_view.query) }}">
+  <div class="receipt-toolbar">
+    <div><h2 id="receipt-title">Realisasi Penerimaan Transaksi Direct Selling</h2>
+      <p class="receipt-help">Realisasi: <strong>FBL5N ALL ITEM</strong> · Prognose: <strong>Action &amp; Prognose sesuai bulan dan tahun</strong> · Rupiah (IDR)</p></div>
+    <div class="receipt-actions">
+      <a class="outline" data-receipt-export href="{{ url_for('ds_receipts_excel', **receipts_view.query) }}">Unduh Excel</a>
+      <a class="outline" data-receipt-export href="{{ url_for('ds_receipts_pdf', **receipts_view.query) }}">Unduh PDF A4</a>
+      <button class="outline" type="button" id="print-report">Cetak A4</button>
+    </div>
+  </div>
+
+  <form class="receipt-filters" method="get" action="{{ url_for('index') }}">
+    <input type="hidden" name="page" value="penerimaan_transaksi_ds">
+    <input type="hidden" name="types_set" value="1">
+    <label class="field">Tahun<select name="year">{% for option in receipts_view.years %}<option value="{{ option }}" {% if option == receipts_view.params.year %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></label>
+    <label class="field">Periode prognose dari Action &amp; Prognose<select name="forecast_period" {% if not receipts_view.forecast_periods %}disabled{% endif %}>{% for period in receipts_view.forecast_periods %}<option value="{{ period.value }}" {% if period.value == receipts_view.params.forecast_period %}selected{% endif %}>{{ period.label }}</option>{% else %}<option value="">Belum ada periode prognose valid</option>{% endfor %}</select></label>
+    <label class="field">Acuan tanggal<select name="date_basis">{% for key, definition in receipts_view.date_fields.items() %}<option value="{{ key }}" {% if key == receipts_view.params.date_basis %}selected{% endif %}>{{ definition[0] }}</option>{% endfor %}</select></label>
+    <label class="field">Perhitungan nominal<select name="amount_mode"><option value="reverse" {% if receipts_view.params.amount_mode == 'reverse' %}selected{% endif %}>Balik tanda nominal sumber (default)</option><option value="source" {% if receipts_view.params.amount_mode == 'source' %}selected{% endif %}>Sesuai tanda sumber</option></select></label>
+    <label class="field">Customer<select name="customer"><option value="">Semua customer</option>{% for customer in receipts_view.customers %}<option value="{{ customer }}" {% if customer == receipts_view.params.customer %}selected{% endif %}>{{ customer }}</option>{% endfor %}</select></label>
+    <div class="field"><span id="receipt-types-label">Document Type</span><details class="receipt-type-picker"><summary aria-labelledby="receipt-types-label receipt-types-summary"><span id="receipt-types-summary">{{ receipts_view.params.document_types|join(' + ') or 'Pilih Document Type' }}</span></summary><div class="receipt-type-options">{% for kind in receipts_view.document_types %}<label><input type="checkbox" name="document_type" value="{{ kind }}" {% if kind in receipts_view.params.document_types %}checked{% endif %}>{{ kind }}</label>{% endfor %}</div></details></div>
+    <div class="receipt-filter-actions"><button class="primary" type="submit">Terapkan Filter</button><a class="outline" href="{{ url_for('index', page='penerimaan_transaksi_ds') }}">Reset</a></div>
+  </form>
+
+  <p class="receipt-calculation">{{ receipts_view.included_count }} dari {{ receipts_view.source_count }} baris sumber masuk perhitungan | Bulan berdasarkan <strong>{{ receipts_view.date_label }}</strong> | Nominal Payment: <strong>{% if receipts_view.params.amount_mode == 'reverse' %}tanda Amount in local currency dibalik per transaksi; kredit SAP menjadi positif dan debit/reversal mengurangi total{% else %}mengikuti tanda Amount in local currency pada sumber{% endif %}</strong></p>
+  {% if not receipts_view.source_count %}<div class="receipt-alert">{% call data_notice('fbl5n_all_item', anchor='upload-title', label='Upload data') %}Belum ada data FBL5N ALL ITEM. Upload data untuk menampilkan realisasi.{% endcall %}</div>
+  {% elif not receipts_view.ready %}<div class="receipt-alert">{% call data_notice('fbl5n_all_item', anchor='upload-title', label='Buka sumber') %}Kolom tanggal, Document Type, atau Amount in local currency belum tersedia pada sumber.{% endcall %}</div>{% endif %}
+  {% if receipts_view.invalid_date or receipts_view.invalid_amount %}<div class="receipt-alert">{% call data_notice('fbl5n_all_item', issue='receipts', year=receipts_view.params.year, kinds=receipts_view.params.document_types) %}{{ receipts_view.invalid_date }} baris dengan tanggal kosong/tidak valid dan {{ receipts_view.invalid_amount }} baris dengan nominal kosong/tidak valid tidak dijumlahkan.{% endcall %}</div>{% endif %}
+  {% if not receipts_view.params.document_types %}<p class="receipt-alert">Pilih minimal satu Document Type, lalu terapkan filter.</p>{% endif %}
+  <div class="receipt-live-status" role="status" hidden>Data sumber atau prognose berubah. <button type="button" class="outline" id="receipt-reload">Muat ulang</button></div>
+
+  <div class="receipt-sheet">
+  <div class="receipt-sheet-title">
+    <div class="receipt-sheet-heading">
+      <span class="receipt-sheet-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16M9 15V9m5 6V5m5 10v-4"/></svg></span>
+      <div><p class="receipt-eyebrow">DIRECT SELLING</p><h3>Realisasi penerimaan <span>{{ receipts_view.params.year }}</span></h3></div>
+    </div>
+    <div class="receipt-sheet-meta"><span class="receipt-currency">IDR</span><span>Januari–Desember</span></div>
+  </div>
+  <section class="receipt-analytics" data-forecast-month="{{ receipts_view.params.forecast_month }}" data-forecast-label="{{ receipts_view.forecast_label }}" aria-label="Grafik analisis realisasi penerimaan">
+    <article class="receipt-chart-card">
+      <div class="receipt-chart-heading"><div><h4>Tren realisasi bulanan</h4><p>Total realisasi per bulan sesuai filter.</p></div><span class="receipt-chart-badge">{{ receipts_view.params.year }}</span></div>
+      <div class="receipt-month-chart-wrap" tabindex="0" role="region" aria-label="Grafik tren realisasi Januari sampai Desember"><svg class="receipt-month-chart" id="receipt-month-chart" role="img" aria-label="Realisasi penerimaan bulanan"></svg></div>
+      <p class="receipt-chart-insight" id="receipt-month-insight" aria-live="polite"></p>
+    </article>
+    <article class="receipt-chart-card">
+      <div class="receipt-chart-heading"><div><h4>Customer teratas</h4><p>Bandingkan customer berdasarkan total setahun atau prognose.</p></div><label class="receipt-chart-select" for="receipt-customer-metric"><span>Urutkan menurut</span><select id="receipt-customer-metric"><option value="annual">Total setahun</option><option value="forecast">Prognose {{ receipts_view.forecast_label }}</option></select></label></div>
+      <div class="receipt-customer-chart-wrap" tabindex="0" role="region" aria-label="Grafik 10 customer dengan penerimaan tertinggi"><svg class="receipt-customer-chart" id="receipt-customer-chart" role="img" aria-label="Sepuluh customer teratas"></svg></div>
+      <p class="receipt-chart-insight" id="receipt-customer-insight" aria-live="polite"></p>
+    </article>
+  </section>
+  <section class="receipt-conclusions" aria-labelledby="receipt-conclusions-title">
+    <h3 id="receipt-conclusions-title">KESIMPULAN PENERIMAAN TRANSAKSI DS</h3>
+    <div class="receipt-conclusion-grid">
+      <article><span>Total realisasi {{ receipts_view.params.year }}</span><strong>{{ receipts_view.conclusions.annual_total }} <small>IDR</small></strong><p>Akumulasi penerimaan Januari sampai Desember pada filter aktif.</p></article>
+      <article><span>Bulan dengan realisasi tertinggi</span><strong>{{ receipts_view.conclusions.peak_month }}</strong><p>{{ receipts_view.conclusions.peak_month_total }} IDR pada {{ receipts_view.params.year }}.</p></article>
+      <article><span>Customer dengan realisasi tertinggi</span>{% if receipts_view.conclusions.top_customer %}<strong>{{ receipts_view.conclusions.top_customer }}</strong><p>{{ receipts_view.conclusions.top_customer_total }} IDR selama {{ receipts_view.params.year }}.</p>{% else %}<strong>Belum tersedia</strong><p>Tidak ada realisasi pada filter aktif.</p>{% endif %}</article>
+      <article><span>Total prognose {{ receipts_view.forecast_label }}</span>{% if receipts_view.conclusions.forecast_total is not none %}<strong>{{ receipts_view.conclusions.forecast_total }} <small>IDR</small></strong><p>{% if receipts_view.conclusions.forecast_customer %}Customer prognose tertinggi: {{ receipts_view.conclusions.forecast_customer }} ({{ receipts_view.conclusions.forecast_customer_total }} IDR).{% else %}Jumlah prognose untuk periode terpilih.{% endif %}</p>{% else %}<strong>Belum tersedia</strong><p>Data prognose untuk periode terpilih belum tersedia.</p>{% endif %}</article>
+    </div>
+  </section>
+  <div class="receipt-table-scroll" tabindex="0" role="region" aria-label="Realisasi penerimaan per customer dan bulan">
+    <table class="receipt-table">
+      <caption class="sr-only">Realisasi penerimaan per customer, Januari sampai Desember {{ receipts_view.params.year }}, dalam Rupiah.</caption>
+      <colgroup><col class="receipt-customer-column"><col span="12"><col class="receipt-annual-total-column"><col class="receipt-forecast-column"></colgroup>
+      <thead><tr><th rowspan="2" scope="col">Customer</th><th colspan="12" scope="colgroup">Realisasi bulanan</th><th class="receipt-annual-total" rowspan="2" scope="col">Total Setahun</th><th class="receipt-forecast" rowspan="2" scope="col"><span class="receipt-forecast-label">Prognose</span><span class="receipt-forecast-period">{{ receipts_view.forecast_label }}</span></th></tr><tr>{% for month in receipts_view.months %}<th scope="col">{{ month }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in receipts_view.rows %}<tr><th scope="row">{{ row.customer }}</th>{% for amount in row.amounts %}<td class="{{ 'receipt-zero' if not row['values'][loop.index0] else 'receipt-negative' if row['values'][loop.index0] < 0 else 'receipt-value' }}">{{ amount }}</td>{% endfor %}<td class="receipt-annual-total">{{ row.annual_total_label }}</td><td class="receipt-forecast">{{ row.forecast_label }}</td></tr>
+        {% else %}<tr><td colspan="15" class="receipt-empty">Belum ada customer untuk tahun dan filter yang dipilih.</td></tr>{% endfor %}
+      </tbody>
+      <tfoot><tr><th scope="row">Grand Total</th>{% for amount in receipts_view.total_amounts %}<td>{{ amount }}</td>{% endfor %}<td class="receipt-annual-total">{{ receipts_view.annual_total_label }}</td><td class="receipt-forecast" id="receipt-forecast-total">{{ receipts_view.forecast_total_label }}</td></tr></tfoot>
+    </table>
+  </div>
+  <div class="receipt-sheet-footer"><div class="receipt-sheet-legend"><span><i aria-hidden="true"></i>Realisasi</span><span><i class="receipt-prognose-dot" aria-hidden="true"></i>Prognose dari Action &amp; Prognose</span></div><span class="receipt-sheet-count">{{ receipts_view.rows|length }} customer <span aria-hidden="true">·</span> <span class="receipt-scroll-hint">Geser untuk melihat bulan lainnya</span></span></div>
+  </div>
+  <p class="receipt-help receipt-footnote">Realisasi Jan–Des dijumlahkan sesuai bulan dan tahun Tanggal Penarikan SAP pada FBL5N ALL ITEM. Kolom Total Setahun menjumlahkan seluruh realisasi Jan–Des per customer. Prognose dijumlahkan dari kolom PROGNOSE pada Action &amp; Prognose dan dicocokkan ke customer melalui kode Customer / Soldto. Daftar periode dibuat dari baris Action & Prognose dengan TAHUN, BULAN, GRUP atau CUSTOMER, dan PROGNOSE yang valid. Nilai prognose hanya menjumlahkan baris yang tahun dan bulannya sama persis dengan periode pilihan; Group, Action, dan Evidence tetap mengikuti data sumber. Pilih periode lain dari daftar untuk melihat prognose bulan tersebut. Customer tanpa Name 2 menggunakan Name 1 dari sumber.</p>
+</section>
+<script src="{{ url_for('static', filename='ds-receipts.js', v='4') }}" defer></script>

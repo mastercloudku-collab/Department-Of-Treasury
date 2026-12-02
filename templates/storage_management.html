@@ -1,0 +1,12 @@
+<section class="panel maintenance-storage" id="storage-management" aria-labelledby="storage-management-title">
+  <div class="panel-head"><div><h2 id="storage-management-title">Kapasitas &amp; pengurangan penyimpanan</h2><p>Pantau disk penyimpanan data dan rapikan ruang kosong bekas penghapusan catatan.</p></div>
+    <form class="delete-form" method="post" action="{{ url_for('maintenance_storage_compact') }}" data-confirm="Rapikan database tanpa menghapus catatan? Proses dapat memerlukan waktu dan sementara menunda penyimpanan lain. Jalankan saat aktivitas lebih sepi."><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="primary" type="submit">Rapikan database</button></form>
+  </div>
+  {% if storage_view.available %}
+  <div class="maintenance-storage-summary" data-state="{{ storage_view.state }}"><progress value="{{ storage_view.percent }}" max="100" aria-label="Persentase pemakaian disk server"></progress><strong>{{ storage_view.percent }}% terpakai</strong><span>{{ storage_view.free_bytes|storage_bytes }} tersisa dari {{ storage_view.total_bytes|storage_bytes }}</span></div>
+  <ul class="maintenance-cache-list"><li><span>Database &amp; berkas pendukung</span><b>{{ storage_view.data_bytes|storage_bytes }}</b></li><li><span>Riwayat log aplikasi</span><b>{{ storage_view.log_bytes|storage_bytes }}</b></li></ul>
+  {% if storage_view.state != 'healthy' %}<p class="maintenance-capacity-warning" role="alert">{{ 'Kritis: disk hampir penuh.' if storage_view.state == 'critical' else 'Perhatian: pemakaian disk mulai tinggi.' }} Kurangi file yang tidak diperlukan atau tambah kapasitas penyimpanan.</p>{% endif %}
+  {% else %}<p class="maintenance-note">Kapasitas disk belum dapat diperiksa. Coba perbarui halaman.</p>{% endif %}
+  {% if storage_view.last_cleanup %}<p class="maintenance-note" id="storage-last-cleanup"><b>{{ storage_view.last_cleanup.kind }}</b>: {{ storage_view.last_cleanup.before_bytes|storage_bytes }} → {{ storage_view.last_cleanup.after_bytes|storage_bytes }}. Ruang berkurang <b>{{ storage_view.last_cleanup.freed_bytes|storage_bytes }}</b> setelah pembersihan terakhir pada browser ini.</p>{% endif %}
+  <p class="maintenance-note">Rapikan database mengembalikan ruang kosong bekas data yang sudah dihapus, tanpa menghapus catatan aktif. Hasil pengurangan bisa 0 B jika tidak ada ruang kosong. Proses memerlukan ruang sementara dan bisa menunda penyimpanan lain. Pemakaian disk juga mencakup file di luar aplikasi; kuota hosting dapat berbeda.</p>
+</section>

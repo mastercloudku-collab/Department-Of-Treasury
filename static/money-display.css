@@ -1,0 +1,7 @@
+.global-money-unit { display: flex; align-items: center; justify-content: flex-start; gap: 5px; min-height: 32px; margin: 0 0 5px; color: #69766e; font-size: 9px; }
+.global-money-unit button { min-height: 27px; padding: 4px 8px; border: 1px solid #d5ded8; border-radius: 4px; background: #fff; color: #4c5f52; font-size: 9px; font-weight: 650; cursor: pointer; }
+.global-money-unit button[aria-pressed="true"] { border-color: #315442; background: #315442; color: #fff; }
+.global-money-unit button:focus-visible { outline: 2px solid #4b8563; outline-offset: 2px; }
+@media (max-width: 600px) { .global-money-unit { flex-wrap: wrap; } }
+@media screen { #main-content:has(#po-sheet) .global-money-unit { display: none; } }
+@media print { body:has(#po-sheet) .global-money-unit, body:has(.release-dashboard) .global-money-unit { display: none !important; } }

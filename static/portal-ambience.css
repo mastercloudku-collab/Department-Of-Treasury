@@ -1,0 +1,27 @@
+/* SIG Secure Portal ambience across the signed-in workspace */
+body:not(.auth-body) {
+  background: linear-gradient(135deg, rgb(5 25 38 / 72%), rgb(8 34 49 / 56%)),
+    url("/static/latar%20belakang%20login.png") center / cover fixed;
+}
+body:not(.auth-body) #app-sidebar,
+body:not(.auth-body) header {
+  background-color: rgb(249 251 252 / 92%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+body:not(.auth-body) .panel,
+body:not(.auth-body) .stat,
+body:not(.auth-body) .table-panel,
+body:not(.auth-body) .module-panel,
+body:not(.auth-body) .security-card,
+body:not(.auth-body) .security-panel,
+body:not(.auth-body) main [class$="-panel"],
+body:not(.auth-body) main [class$="-card"] {
+  background-color: rgb(255 255 255 / 94%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 28px rgb(4 20 31 / 14%), 0 1px 2px rgb(255 255 255 / 60%) inset;
+}
+body:not(.auth-body) .stat:first-child {
+  background: linear-gradient(120deg, #243a47, #3f5a68);
+}

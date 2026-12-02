@@ -1,0 +1,72 @@
+<div class="maintenance" id="log-cache">
+  <div class="maintenance-stats">
+    <article class="panel"><span>Catatan aktivitas</span><strong>{{ log_cache_view.total }}</strong><small>Maksimal {{ log_cache_view.limit }} catatan / {{ log_cache_view.days }} hari</small></article>
+    <article class="panel"><span>Permintaan bermasalah</span><strong>{{ log_cache_view.failures }}</strong><small>Termasuk percobaan masuk yang gagal</small></article>
+    <article class="panel"><span>Cache di memori</span><strong>{{ log_cache_view.cache_entries }} <small>entri</small></strong><small>Perhitungan, logo, dan template</small></article>
+    <article class="panel"><span>Penyimpanan log</span><strong>{{ log_cache_view.log_kb }} <small>KiB</small></strong><small>{{ 'Terpisah dari data usaha' if log_cache_view.separate_database else 'Tabel log pada database server' }}</small></article>
+  </div>
+
+  <section class="panel maintenance-history" aria-labelledby="activity-title">
+    <div class="panel-head">
+      <div><h2 id="activity-title">Log aktivitas akun</h2><p>Lihat akun yang masuk atau keluar, serta halaman dan fitur yang digunakan. Waktu ditampilkan dalam WIB.</p></div>
+      <div class="maintenance-actions">
+        <a class="outline" href="{{ url_for('index', page='log_cache', log_filter=log_cache_view.mode, log_account=log_cache_view.account or none, log_page=log_cache_view.page) }}">Muat ulang</a>
+        <form class="delete-form" method="post" action="{{ url_for('maintenance_logs_clear') }}" data-confirm="Hapus seluruh riwayat log aktivitas? Catatan yang dihapus tidak dapat dikembalikan."><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="outline maintenance-danger" type="submit">Hapus log</button></form>
+      </div>
+    </div>
+    <form class="maintenance-filters" method="get" action="{{ url_for('index') }}">
+      <input type="hidden" name="page" value="log_cache">
+      <input type="hidden" name="log_filter" value="{{ log_cache_view.mode }}">
+      <label for="log-account">Akun</label>
+      <select id="log-account" name="log_account">
+        <option value="">Semua akun</option>
+        {% for key, name in log_cache_view.accounts %}
+        <option value="{{ key }}" {% if key == log_cache_view.account %}selected{% endif %}>{{ name }}{% if key.startswith('legacy:') %} (log lama){% elif key.startswith('owner:') %} (pemilik){% elif key.startswith('authorization:') %} (akun akses){% endif %}</option>
+        {% endfor %}
+      </select>
+      <button class="outline" type="submit">Terapkan</button>
+    </form>
+    <nav class="maintenance-filters" aria-label="Filter log">
+      {% for filter, label in [('all', 'Semua aktivitas'), ('access', 'Akses akun'), ('errors', 'Bermasalah')] %}
+      <a class="outline" {% if log_cache_view.mode == filter %}aria-current="page"{% endif %} href="{{ url_for('index', page='log_cache', log_filter=filter if filter != 'all' else none, log_account=log_cache_view.account or none) }}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Waktu (WIB)</th><th scope="col">Pengguna</th><th scope="col">Aktivitas</th><th scope="col">Halaman / Tindakan</th><th scope="col">Metode</th><th scope="col">Status HTTP</th><th scope="col">Durasi</th></tr></thead>
+        <tbody>
+          {% for record in log_cache_view.records %}
+          <tr>
+            <td>{{ record.timestamp }}</td><td>{{ record.actor }}</td><td>{{ record.event_label }}</td>
+            <td class="maintenance-target">{{ record.target }}</td><td>{{ record.method }}</td>
+            <td><span class="maintenance-status {{ 'is-error' if record.problem }}">{{ record.status }}</span></td><td>{{ record.duration_ms }} ms</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="empty">Tidak ada aktivitas untuk filter ini.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if log_cache_view.pages > 1 %}
+    <nav class="maintenance-filters maintenance-pagination" aria-label="Halaman log">
+      {% if log_cache_view.page > 1 %}<a class="outline" href="{{ url_for('index', page='log_cache', log_filter=log_cache_view.mode, log_account=log_cache_view.account or none, log_page=log_cache_view.page - 1) }}">Sebelumnya</a>{% endif %}
+      <span>Halaman {{ log_cache_view.page }} dari {{ log_cache_view.pages }}</span>
+      {% if log_cache_view.page < log_cache_view.pages %}<a class="outline" href="{{ url_for('index', page='log_cache', log_filter=log_cache_view.mode, log_account=log_cache_view.account or none, log_page=log_cache_view.page + 1) }}">Berikutnya</a>{% endif %}
+    </nav>
+    {% endif %}
+    <p class="maintenance-note">{{ log_cache_view.matched }} catatan sesuai filter. Pada percobaan masuk yang gagal, nama akun menunjukkan akun yang dicoba.</p>
+  </section>
+
+  {% include 'storage_management.html' %}
+  <section class="panel maintenance-cleanup" aria-labelledby="cache-title">
+    <div class="panel-head"><div><h2 id="cache-title">Bersihkan cache aplikasi</h2><p>Hapus hasil sementara di memori. Data usaha, akun, unggahan, dan dokumen tetap tersimpan.</p></div>
+      <form class="delete-form" method="post" action="{{ url_for('maintenance_cache_clear') }}" data-confirm="Bersihkan cache aplikasi? Hasil sementara akan dibuat kembali saat diperlukan.">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="primary" type="submit">Bersihkan cache</button>
+      </form>
+    </div>
+    <ul class="maintenance-cache-list">{% for cache in log_cache_view.caches %}<li><span>{{ cache.name }}</span><b>{{ cache.entries }} entri</b></li>{% endfor %}</ul>
+    <p class="maintenance-note">Cache terisi kembali saat halaman atau laporan dibuka. Akses pertama setelah pembersihan bisa lebih lambat.</p>
+    <p class="maintenance-note">Cache browser juga diminta untuk dibersihkan pada HTTPS/localhost jika didukung browser. Anda tetap masuk; preferensi tetap tersimpan. Ukuran cache browser tidak tersedia.</p>
+  </section>
+
+</div>

@@ -1,0 +1,41 @@
+<div class="wika-document-hub">
+{% if 'input_data_tagihan_wika' in g.allowed_pages %}<a class="billing-document-card document-start-card" href="{{ url_for('index', page='input_data_tagihan_wika', period=period) }}">
+  <span class="document-card-icon">{{ nav_icon('database') }}</span>
+  <div class="document-start-copy"><h2>Input Data Tagihan</h2><p>Data tagihan khusus untuk dokumen PT Wijaya Karya.</p></div>
+  <span class="document-start-action">Buka data tagihan <span aria-hidden="true">&#8594;</span></span>
+</a>{% endif %}
+{% if 'bank_mandiri_presentasi' in g.allowed_pages or 'salin_text_dokumen_bank' in g.allowed_pages %}<details class="document-type-menu wika-bank-presentation-menu">
+  <summary class="billing-document-card"><span class="document-card-icon">{{ nav_icon('database') }}</span><strong>Input Data Presentasi Bank</strong></summary>
+  <ul>
+    {% if 'bank_mandiri_presentasi' in g.allowed_pages %}<li><a href="{{ url_for('index', page='bank_mandiri_presentasi') }}">BANK MANDIRI</a></li>{% endif %}
+    {% if 'salin_text_dokumen_bank' in g.allowed_pages %}<li><a href="{{ url_for('index', page='salin_text_dokumen_bank') }}">Salin Text Dokumen Bank</a></li>{% endif %}
+  </ul>
+</details>{% endif %}
+{% if 'bank_mandiri_presentasi' in g.allowed_pages or 'salin_text_dokumen_bank' in g.allowed_pages or 'po_direct_selling' in g.allowed_pages or 'wika_surat_pengantar' in g.allowed_pages or 'wika_e_invoice' in g.allowed_pages or 'wika_bap' in g.allowed_pages or 'wika_baop' in g.allowed_pages or 'wika_bastb' in g.allowed_pages or 'wika_lampiran_bastb' in g.allowed_pages or 'routing_tanda_tangan' in g.allowed_pages or 'database_perusahaan' in g.allowed_pages or 'database_karyawan' in g.allowed_pages or 'database_bank' in g.allowed_pages or 'database_perpajakan' in g.allowed_pages %}<h2 class="wika-document-section-title">Dokumen &amp; Data PT Wijaya Karya</h2>{% endif %}
+<nav class="document-template-nav document-template-grid" aria-label="Dokumen dan data PT Wijaya Karya">
+  {% for key, label, icon in [
+    ('wika_surat_pengantar', 'Surat Pengantar', 'letter'),
+    ('wika_e_invoice', 'E-Invoice', 'invoice'),
+    ('wika_bap', 'BAP', 'check'),
+    ('wika_baop', 'BAOP', 'report'),
+    ('wika_bastb', 'BASTB', 'handover'),
+    ('wika_lampiran_bastb', 'Lampiran BASTB', 'attachment'),
+    ('po_direct_selling', 'PO Direct Selling', 'document'),
+    ('routing_tanda_tangan', 'Routing Tanda tangan', 'specimen'),
+    ('database_perusahaan', 'Data Perusahaan', 'directory'),
+    ('database_karyawan', 'Data Karyawan', 'directory'),
+    ('database_bank', 'Data Bank', 'database'),
+    ('database_perpajakan', 'Data Perpajakan', 'document')
+  ] %}
+    {% if key in g.allowed_pages %}
+    <a class="billing-document-card document-template-card document-tone-{{ icon }}" href="{{ url_for('index', page=key, period=period) }}">
+      <span class="document-card-top">
+        <span class="document-card-icon">{{ nav_icon(icon) }}</span>
+        <span class="document-card-arrow" aria-hidden="true">&#8594;</span>
+      </span>
+      <strong>{{ label }}</strong>
+    </a>
+    {% endif %}
+  {% endfor %}
+</nav>
+</div>

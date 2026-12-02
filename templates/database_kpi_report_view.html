@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laporan KPI Direct Selling {{ month_name }} {{ state.year }}</title>
+  <style>
+    *{box-sizing:border-box}body{margin:24px;color:#162a36;font:12px Arial,sans-serif}.print-actions{display:flex;justify-content:flex-end;margin-bottom:16px}.print-actions button{padding:9px 16px;border:0;border-radius:4px;background:#155e50;color:#fff;font-weight:700;cursor:pointer}.report-title{font-size:14px;line-height:1.5;margin:0 0 14px}.report-title small{font-size:11px;font-weight:400}.report-table{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:26px}.report-table th,.report-table td{border:1px solid #d1d7d5;padding:6px 7px}.report-table thead th{background:#087bc1;color:white;text-align:center}.report-table th.metric{width:20%;background:#c5ddf1;text-align:left}.report-table th.kind{width:8%;background:#f7b787;text-align:left}.report-table th.kind.actual,.report-table td.actual{background:#ff0}.report-table td{text-align:right;font-variant-numeric:tabular-nums}.report-table.summary th.metric,.report-table.summary td{background:#c95a0b;color:#fff;font-weight:700}.report-table.summary td{text-align:right}.unit{display:block;font-size:11px;font-weight:400}.summary-title{font-size:14px;margin:0 0 8px}
+    @media print{@page{size:A4 landscape;margin:10mm}body{margin:0}.print-actions{display:none}.report-table{page-break-inside:avoid}.report-title{margin-top:0}}
+  </style>
+</head>
+<body>
+  <div class="print-actions"><button type="button" onclick="window.print()">Cetak / Simpan sebagai PDF</button></div>
+  <h1 class="report-title">LAPORAN PENCAPAIAN KINERJA DIRECT SELLING<br>KPI OTOBOS &amp; TIMELY {{ state.year }}<span class="unit">({{ unit_label }})</span></h1>
+  <table class="report-table" aria-label="KPI bulanan">
+    <thead><tr><th>KETERANGAN</th><th></th>{% for label in main_headers %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for metric in main_metrics %}{% set metric_index = loop.index0 %}{% for kind in main_types %}{% set type_index = loop.index0 %}{% set row_index = metric_index * 2 + type_index %}<tr>{% if type_index == 0 %}<th class="metric" rowspan="2">{{ metric }}</th>{% endif %}<th class="kind {{ 'actual' if kind == 'Realisasi' }}">{{ kind }}</th>{% for value in state.report.main[row_index] %}<td class="{{ 'actual' if kind == 'Realisasi' }}">{{ value if value else ' ' }}</td>{% endfor %}</tr>{% endfor %}{% endfor %}</tbody>
+  </table>
+  <h2 class="summary-title">Indikator KPI S1</h2>
+  <table class="report-table summary" aria-label="Ringkasan KPI semester pertama">
+    <thead><tr><th>Indikator KPI S1</th>{% for label in summary_headers %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for metric in main_metrics %}{% set metric_index = loop.index0 %}<tr><th class="metric">{{ metric }}</th>{% for value in state.report.summary[metric_index] %}<td>{{ value if value else ' ' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table>
+  <h2 class="summary-title">Indikator KPI S2</h2>
+  <table class="report-table summary" aria-label="Ringkasan KPI semester kedua">
+    <thead><tr><th>Indikator KPI S2</th>{% for label in summary_headers %}<th>{{ label|replace('S1', 'S2')|replace('SEM1', 'SEM2') }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for metric in main_metrics %}{% set metric_index = loop.index0 %}<tr><th class="metric">{{ metric }}</th>{% for value in state.report.summary_s2[metric_index] %}<td>{{ value if value else ' ' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table>
+  <h2 class="summary-title">Indikator KPI Gabungan S1 + S2</h2>
+  <table class="report-table summary" aria-label="Ringkasan KPI gabungan S1 dan S2">
+    <thead><tr><th>Indikator KPI Gabungan S1 + S2</th>{% for label in summary_headers %}<th>{{ label|replace('S1', 'S1 + S2')|replace('SEM1', 'Capaian') }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for metric in main_metrics %}{% set metric_index = loop.index0 %}<tr><th class="metric">{{ metric }}</th>{% for value in state.report.summary_year[metric_index] %}<td>{{ value if value else ' ' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table>
+  {% if print_on_load %}<script>window.addEventListener('load', () => window.print());</script>{% endif %}
+</body>
+</html>

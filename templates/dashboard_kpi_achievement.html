@@ -1,0 +1,15 @@
+<section id="ds-kpi-achievement" class="panel ds-kpi-achievement" data-dashboard-widget data-layout-default-span="2" aria-labelledby="ds-kpi-achievement-title">
+  <div class="ds-panel-heading">
+    <div><span class="ds-eyebrow">PENCAPAIAN KPI DIRECT SELLING</span><h2 id="ds-kpi-achievement-title">Target dan realisasi bulanan</h2>
+      <p class="ds-help">Data target dan realisasi dari Data Base KPI untuk tahun yang dipilih. Realisasi mengikuti sumber masing-masing indikator.</p></div>
+    <a class="ds-source-chip" href="{{ url_for('index', page='database_kpi_direct_selling') }}">Buka Data Base KPI</a>
+  </div>
+  <div id="ds-kpi-gauges" class="ds-kpi-gauges" aria-label="Meter persentase pencapaian KPI tahunan"></div>
+  <div class="ds-kpi-achievement-scroll" role="region" aria-label="Tabel pencapaian KPI bulanan, geser ke kanan untuk melihat seluruh bulan" tabindex="0">
+    <table class="ds-kpi-achievement-table">
+      <thead><tr><th scope="col">Indikator</th><th scope="col">Jenis</th><th scope="col">Total End year</th>{% for month in ('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec') %}<th scope="col">{{ month }}</th>{% endfor %}</tr></thead>
+      <tbody id="ds-kpi-achievement-rows"><tr><td colspan="15" class="ds-empty">Memuat pencapaian KPI…</td></tr></tbody>
+    </table>
+  </div>
+  <p class="ds-help ds-kpi-achievement-note">Strategic Initiative Execution bersumber dari Monitoring KPI Penerimaan. Timely Task bersumber dari FBL5N ALL ITEM (AB, DZ, DA).</p>
+</section>

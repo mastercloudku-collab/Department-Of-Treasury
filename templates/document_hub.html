@@ -1,0 +1,45 @@
+{% macro menu_icon(kind) %}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {% if kind == 'table' %}<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10M3 15h18"/>
+  {% elif kind == 'letter' %}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>
+  {% elif kind == 'invoice' %}<path d="M6 3h9l4 4v14l-3-2-4 2-3-2-3 2V3Z"/><path d="M14 3v5h5M9 12h6M9 15h4"/>
+  {% elif kind == 'report' %}<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6M8 16v-3M12 16v-5M16 16v-2"/>
+  {% elif kind == 'check' %}<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 3h6v3H9zM9 12l2 2 4-4M9 18h6"/>
+  {% elif kind == 'handover' %}<path d="m12 3 9 5-9 5-9-5 9-5ZM3 8v9l9 5 9-5V8M12 13v9M7.5 5.5l9 5"/>
+  {% else %}<path d="M8 3h10a2 2 0 0 1 2 2v12M16 7H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2ZM8 12h6M8 16h6"/>{% endif %}
+</svg>
+{% endmacro %}
+<a class="billing-document-card document-start-card" href="{{ url_for('index', page='input_data_tagihan', period=period) }}">
+  <span class="document-card-icon">{{ menu_icon('table') }}</span>
+  <div class="document-start-copy"><h2>Input Data Tagihan</h2><p>Kelola data sumber untuk seluruh dokumen tagihan Anda.</p></div>
+  <span class="document-start-action">Buka data tagihan <span aria-hidden="true">→</span></span>
+</a>
+{% if billing_document_pages %}
+<nav class="document-template-nav document-template-grid" aria-label="Jenis dokumen tagihan">
+  {% set invoice_types = billing_document_pages.items() | selectattr('0', 'in', ['e_invoice_1', 'e_invoice_2', 'e_invoice_3']) | list %}
+  {% for key, label, icon in [
+    ('surat_pengantar', 'Surat Pengantar', 'letter'), ('invoice', 'E - Invoice', 'invoice'),
+    ('bap', 'BAP', 'check'), ('baop', 'BAOP', 'report'), ('bastb', 'BASTB', 'handover'),
+    ('lampiran_bastb', 'Lampiran BASTB', 'attachment')
+  ] %}
+    {% set options = invoice_types if key == 'invoice' else [(key, 'Buka ' ~ billing_document_pages[key])] if key in billing_document_pages else [] %}
+    {% if options %}
+    <details class="document-type-menu document-tone-{{ icon }}" name="billing-document-type">
+      <summary class="billing-document-card">
+        <span class="document-card-icon">{{ menu_icon(icon) }}</span>
+        <strong>{{ label }}</strong>
+      </summary>
+      <ul>
+        {% for option_key, option_label in options %}
+        <li><a href="{{ url_for('index', page=option_key, period=period) }}">{{ option_label }}</a></li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+  {% endfor %}
+</nav>
+{% endif %}
+<div class="document-hub-reference">
+  <div><strong>Data perusahaan &amp; penandatangan</strong><p>Lengkapi data referensi agar informasi pada dokumen terisi otomatis.</p></div>
+  <div class="document-hub-reference-links"><a href="{{ url_for('index', page='database_perusahaan') }}">Perusahaan <span>{{ document_directory_counts.get('perusahaan', 0) }}</span><span aria-hidden="true">↗</span></a><a href="{{ url_for('index', page='database_karyawan') }}">Karyawan <span>{{ document_directory_counts.get('karyawan', 0) }}</span><span aria-hidden="true">↗</span></a></div>
+</div>

@@ -1,0 +1,201 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='aging-all-group.css', v=6) }}">
+<section class="panel aging-panel" id="{{ aging_view.report.page|replace('_', '-') }}" data-aging-report aria-labelledby="aging-title"
+         data-source-version="{{ aging_view.source_version }}"
+         data-version-url="{{ url_for('aging_all_group_source_version') }}">
+  <div class="aging-panel-heading">
+    <div>
+      <p class="aging-eyebrow">LAPORAN PIUTANG · {{ aging_view.report.first_label|upper }}</p>
+      <h2 id="aging-title">{{ aging_view.report.heading }}</h2>
+      <p class="aging-source">Sumber: <strong>FBL5N OPEN ITEM</strong> · {{ aging_view.report.grouping }} · Filter tanggal dari {{ aging_view.clearing_date_source }} · Pemeriksaan otomatis tiap 15 detik</p>
+    </div>
+    <div class="aging-heading-actions">
+      <span class="aging-source-chip">{{ aging_view.currency_label }}</span>
+      <div class="aging-report-actions" aria-label="Unduh dan cetak laporan">
+        <a class="outline" href="{{ url_for(aging_view.report.excel_endpoint, month=aging_view.filters.months, year=aging_view.filters.years, group=aging_view.filters.groups, name=aging_view.filters.names, soldto=aging_view.filters.soldtos, q=aging_view.filters.q or None) }}">Unduh Excel</a>
+        <a class="outline" href="{{ url_for(aging_view.report.pdf_endpoint, month=aging_view.filters.months, year=aging_view.filters.years, group=aging_view.filters.groups, name=aging_view.filters.names, soldto=aging_view.filters.soldtos, q=aging_view.filters.q or None) }}">Unduh PDF A4</a>
+        <button class="primary" id="print-report" type="button">Cetak A4</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="aging-live-status" role="status" aria-live="polite" hidden></div>
+
+  <form class="aging-filters" method="get" action="{{ url_for('index') }}">
+    <input type="hidden" name="page" value="{{ aging_view.report.page }}">
+    <div class="field">
+      <span>Bulan Clearing Document</span>
+      <details class="aging-check-picker">
+        <summary>{% if aging_view.filters.months %}{{ aging_view.filters.months|length }} bulan dipilih{% else %}Semua bulan{% endif %}</summary>
+        <div class="aging-check-menu" role="group" aria-label="Pilih bulan Clearing Document">
+          <p class="aging-picker-hint">Kosongkan centang untuk menampilkan semua bulan.</p>
+          {% for month in aging_view.months %}<label><input type="checkbox" name="month" value="{{ month.value }}" {% if month.value|string in aging_view.filters.months %}checked{% endif %}><span>{{ month.label }} <small>({{ month.count }})</small></span></label>{% endfor %}
+        </div>
+      </details>
+    </div>
+    <div class="field">
+      <span>Tahun Clearing Document</span>
+      <details class="aging-check-picker">
+        <summary>{% if aging_view.filters.years %}{{ aging_view.filters.years|length }} tahun dipilih{% else %}Semua tahun{% endif %}</summary>
+        <div class="aging-check-menu" role="group" aria-label="Pilih tahun Clearing Document">
+          <p class="aging-picker-hint">Kosongkan centang untuk menampilkan semua tahun.</p>
+          {% for year_option in aging_view.years %}<label><input type="checkbox" name="year" value="{{ year_option }}" {% if year_option|string in aging_view.filters.years %}checked{% endif %}><span>{{ year_option }}</span></label>{% endfor %}
+        </div>
+      </details>
+    </div>
+    <div class="field">
+      <span>Pencarian 1 ({{ aging_view.report.first_label }})</span>
+      <details class="aging-check-picker">
+        <summary>{% if aging_view.filters.groups %}{{ aging_view.filters.groups|length }} {{ aging_view.report.first_option }} dipilih{% else %}Semua {{ aging_view.report.first_option }}{% endif %}</summary>
+        <div class="aging-check-menu" role="group" aria-label="Pilih satu atau beberapa {{ aging_view.report.first_label }}">
+          <p class="aging-picker-hint">Centang satu atau beberapa {{ aging_view.report.first_label }}.</p>
+          {% for option in aging_view.group_options %}<label><input type="checkbox" name="group" value="{{ option.value }}" {% if option.value in aging_view.filters.groups %}checked{% endif %}><span>{{ option.label }} <small>({{ option.count }})</small></span></label>{% endfor %}
+        </div>
+      </details>
+    </div>
+    <div class="field">
+      <span>Pencarian 2 ({{ aging_view.report.second_label }})</span>
+      <details class="aging-check-picker">
+        <summary>{% if aging_view.filters.names %}{{ aging_view.filters.names|length }} {{ aging_view.report.second_option }} dipilih{% else %}Semua {{ aging_view.report.second_option }}{% endif %}</summary>
+        <div class="aging-check-menu" role="group" aria-label="Pilih satu atau beberapa {{ aging_view.report.second_header }}">
+          <p class="aging-picker-hint">Centang satu atau beberapa {{ aging_view.report.second_header }}.</p>
+          {% for option in aging_view.name_options %}<label><input type="checkbox" name="name" value="{{ option.value }}" {% if option.value in aging_view.filters.names %}checked{% endif %}><span>{{ option.label }} <small>({{ option.count }})</small></span></label>{% endfor %}
+        </div>
+      </details>
+    </div>
+    <div class="field">
+      <span>Pencarian 3 (Soldto)</span>
+      <details class="aging-check-picker">
+        <summary>{% if aging_view.filters.soldtos %}{{ aging_view.filters.soldtos|length }} soldto dipilih{% else %}Semua soldto{% endif %}</summary>
+        <div class="aging-check-menu" role="group" aria-label="Pilih satu atau beberapa Soldto customer">
+          <p class="aging-picker-hint">Nama customer ditampilkan bersama kode Soldto.</p>
+          {% for option in aging_view.soldto_options %}<label><input type="checkbox" name="soldto" value="{{ option.value }}" {% if option.value in aging_view.filters.soldtos %}checked{% endif %}><span>{{ option.label }} <small>{{ option.group }} · {{ option.count }} data</small></span></label>{% endfor %}
+        </div>
+      </details>
+    </div>
+    <div class="aging-filter-actions">
+      <button class="primary" type="submit">Terapkan Filter</button>
+      <a class="outline" href="{{ url_for('index', page=aging_view.report.page) }}">Reset</a>
+    </div>
+  </form>
+
+  {% if aging_view.rows %}
+  {% set grand = aging_view.rows[-1] %}
+  <div class="aging-metrics" aria-label="Ringkasan saldo sesuai filter">
+    <article class="aging-metric-total"><span>Total piutang neto</span><strong>{{ grand.amounts.total }}</strong><small>{{ aging_view.currency_label }} · sesuai filter aktif</small></article>
+    <article class="aging-metric-overdue"><span>Umur 136–365 hari</span><strong>{{ grand.amounts['136_365'] }}</strong><small>Saldo piutang berumur panjang</small></article>
+    <article class="aging-metric-critical"><span>Umur &gt;365 hari</span><strong>{{ grand.amounts.over_365 }}</strong><small>Saldo lebih dari satu tahun</small></article>
+  </div>
+  {% endif %}
+
+  <div class="aging-summary" aria-live="polite">
+    <span><strong>{{ aging_view.included_count }}</strong> baris masuk perhitungan</span>
+    <span><strong>{{ aging_view.filtered_count }}</strong> baris sesuai filter</span>
+    <span><strong>{{ aging_view.clearing_date_count }}</strong> baris memiliki tanggal Clearing Document</span>
+    <span><strong>{{ aging_view.missing_clearing_date_count }}</strong> baris tanpa tanggal Clearing Document</span>
+    <span>Nominal: <strong>{{ aging_view.basis_label }}</strong></span>
+    <span>Bucket: <strong>{{ aging_view.arrears_label }}</strong></span>
+  </div>
+
+  {% if not aging_view.source_rows %}
+  <p class="aging-empty">Belum ada data FBL5N OPEN ITEM. Impor file sumber melalui menu DATA BASE.</p>
+  {% elif not aging_view.clearing_date_ready %}
+  <p class="aging-alert" role="status">Kolom <strong>Clearing Document</strong> tidak berisi tanggal yang dapat dipakai untuk filter bulan dan tahun.</p>
+  {% elif not aging_view.amount_ready %}
+  <p class="aging-alert" role="status">Kolom <strong>Amount in local currency</strong> belum ditemukan. Impor ulang FBL5N OPEN ITEM dengan kolom tersebut untuk menampilkan nominal.</p>
+  {% elif not aging_view.rows and aging_view.filtered_count == 0 and (aging_view.period_filters_active or aging_view.data_filters_active) %}
+  <p class="aging-empty">Tidak ada data yang cocok dengan pilihan filter{% if aging_view.selected_period_label %} untuk {{ aging_view.selected_period_label }}{% endif %}. Periksa pilihan Group, Name, Soldto, bulan, dan tahun, atau tekan Reset.</p>
+  {% elif not aging_view.rows %}
+  <p class="aging-empty">{{ aging_view.filtered_count }} baris sesuai filter, tetapi tidak ada yang dapat dihitung karena nominal lokal atau nilai arrears kosong/tidak valid.</p>
+  {% endif %}
+
+  <div class="aging-table-card">
+    <div class="aging-table-heading"><div><h3>Rincian umur piutang</h3><p>{{ aging_view.report.first_label }} dan {{ aging_view.report.second_header }} · {{ aging_view.currency_label }}</p></div><div class="aging-table-tools"><div class="aging-movement-unit-toggle" role="group" aria-label="Pilih satuan rincian aging"><button type="button" data-aging-unit-mode="billion" aria-pressed="true">Miliar (Rp)</button><button type="button" data-aging-unit-mode="raw" aria-pressed="false">Nilai asli (Rp)</button></div><div class="aging-table-legend"><span><i class="aging-legend-overdue"></i>136–365 hari</span><span><i class="aging-legend-critical"></i>&gt;365 hari</span></div></div></div>
+  {% if aging_view.rows %}
+    <section class="aging-chart-card" data-aging-chart aria-labelledby="aging-chart-title">
+      <div class="aging-chart-heading">
+        <div><h3 id="aging-chart-title">Visualisasi saldo piutang</h3><p class="aging-chart-caption">Ringkasan mengikuti filter laporan yang sedang aktif.</p></div>
+        <div class="aging-chart-controls" role="group" aria-label="Pilih tampilan grafik">
+          <button type="button" class="active" data-chart-mode="buckets" aria-pressed="true">Menurut umur</button>
+          <button type="button" data-chart-mode="groups" aria-pressed="false">Kelompok terbesar</button>
+        </div>
+      </div>
+      <div class="aging-chart-legend" data-chart-legend aria-label="Legenda bucket umur piutang"></div>
+      <div class="aging-chart-scroll" tabindex="0" role="region" aria-label="Grafik saldo piutang">
+        <svg class="aging-chart" data-chart-svg role="img" aria-label="Grafik ringkasan saldo piutang"></svg>
+      </div>
+      <p class="aging-chart-note" data-chart-note></p>
+    </section>
+  {% endif %}
+  <div class="aging-table-scroll" tabindex="0" role="region" aria-label="Tabel {{ aging_view.report.title }}; geser untuk melihat seluruh kolom">
+    <table class="aging-table" data-aging-unit="billion">
+      <caption class="sr-only">{{ aging_view.report.heading }}. Nominal {{ aging_view.currency_label }} mengikuti filter aktif, dengan subtotal setiap kelompok dan Grand Total.</caption>
+      <colgroup><col class="aging-col-group"><col class="aging-col-name"><col span="6"></colgroup>
+      <thead>
+        <tr>
+          <th scope="col">{{ aging_view.report.first_header }}</th>
+          <th scope="col">{{ aging_view.report.second_header }}</th>
+          {% for label in aging_view.report.bucket_headers %}<th scope="col" class="numeric {{ 'aging-col-total' if loop.first else 'aging-col-overdue' if loop.index == 5 else 'aging-col-critical' if loop.index == 6 else '' }}">{{ label.lstrip('.') }}{% if loop.index > 2 %}<small>hari</small>{% endif %}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in aging_view.rows %}
+        <tr class="{{ row.kind }} {{ 'aging-group-start' if row.kind == 'detail' and row.group else '' }}">
+          <td title="{{ row.group }}"><span class="aging-group-name">{{ row.group }}</span></td>
+          <td title="{{ row.name2 }}">{% if row.kind == 'subtotal' %}<span class="aging-subtotal-badge">Subtotal</span>{% elif row.kind == 'grand-total' %}<span class="aging-grand-label">Total keseluruhan</span>{% else %}<span class="aging-customer-name">{{ row.name2 }}</span>{% endif %}</td>
+          {% for key in ('total', 'current', '0_45', '46_135', '136_365', 'over_365') %}<td class="numeric aging-value-{{ key }} {{ 'aging-value-zero' if row.amount_values[key] == 0 else 'aging-value-negative' if row.amount_values[key] < 0 else '' }}"><span class="aging-unit-number"><span data-aging-unit-value="billion">{{ row.amounts_billion[key] }}</span><span data-aging-unit-value="raw">{{ row.amounts[key] }}</span></span></td>{% endfor %}
+        </tr>
+        {% else %}
+        <tr><td class="aging-empty-cell" colspan="8">Belum ada ringkasan untuk ditampilkan.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+    <div class="aging-table-footer"><span><i aria-hidden="true"></i>Subtotal ditampilkan pada akhir setiap {{ aging_view.report.first_option }}.</span><span>Geser tabel · dua kolom identitas tetap terlihat</span></div>
+  </div>
+
+  <section class="aging-conclusions" aria-labelledby="aging-conclusions-title">
+    <h2 id="aging-conclusions-title">KESIMPULAN SALDO DAN AGING PIUTANG</h2>
+    <div class="aging-conclusion-grid">
+      <article><span>Total saldo piutang</span><strong>{{ aging_view.conclusions.total }} <small>IDR</small></strong><p>Jumlah saldo seluruh bucket sesuai filter yang aktif.</p></article>
+      <article class="{% if aging_view.conclusions.over_136_share is not none and aging_view.conclusions.over_136_share >= 50 %}is-risk{% endif %}"><span>Piutang berumur lebih dari 136 hari</span><strong>{{ aging_view.conclusions.over_136 }} <small>IDR</small></strong><p>{% if aging_view.conclusions.over_136_share is not none %}{{ aging_view.conclusions.over_136_share }}% dari total saldo.{% else %}Porsi belum dapat dihitung karena total saldo nol.{% endif %} Gabungan bucket 136–365 hari dan &gt;365 hari.</p></article>
+      <article><span>Group dengan saldo terbesar</span>{% if aging_view.conclusions.largest_group %}<strong>{{ aging_view.conclusions.largest_group }}</strong><p>{{ aging_view.conclusions.largest_group_amount }} IDR pada seluruh bucket umur.</p>{% else %}<strong>Belum tersedia</strong><p>Tidak ada saldo pada filter aktif.</p>{% endif %}</article>
+      <article><span>Bucket saldo terbesar</span><strong>{{ aging_view.conclusions.largest_bucket }}</strong><p>{{ aging_view.conclusions.largest_bucket_amount }} IDR dari total saldo yang dihitung.</p></article>
+    </div>
+    {% if aging_view.report.page in ('aging_all_group', 'aging_customer_project') %}
+    <div class="aging-movement-conclusion">
+      <h3>Pergerakan saldo per Group, Name 2{% if aging_view.report.page == 'aging_customer_project' %}, dan Project{% endif %}</h3>
+      {% if aging_view.comparison.enabled %}
+        <p>Perbandingan {{ aging_view.comparison.current_label }} dengan {{ aging_view.comparison.previous_label }}. Setiap bucket menunjukkan saldo bulan lalu → saldo bulan ini, lalu selisihnya.</p>
+        {% if aging_view.comparison.available %}
+          {% if aging_view.comparison.rows %}
+          <div class="aging-movement-toolbar">
+            <span data-aging-unit-label>Nominal ditampilkan dalam miliar rupiah</span>
+            <div class="aging-movement-unit-toggle" role="group" aria-label="Pilih satuan nilai pergerakan">
+              <button type="button" data-aging-unit-mode="billion" aria-pressed="true">Miliar (Rp)</button>
+              <button type="button" data-aging-unit-mode="raw" aria-pressed="false">Nilai asli (Rp)</button>
+            </div>
+          </div>
+          <div class="aging-movement-scroll" tabindex="0" role="region" aria-label="Pergerakan saldo per Group dan Name 2">
+            <table class="aging-movement-table" data-aging-unit="billion" {% if aging_view.report.page == 'aging_customer_project' %}data-aging-project="true"{% endif %}>
+              <colgroup><col class="aging-movement-group-col"><col class="aging-movement-name-col">{% if aging_view.report.page == 'aging_customer_project' %}<col class="aging-movement-project-col">{% endif %}{% for _ in range(6) %}<col class="aging-movement-value-col"><col class="aging-movement-value-col"><col class="aging-movement-delta-col">{% endfor %}</colgroup>
+              <thead>
+                <tr><th rowspan="2" scope="col">Group</th><th rowspan="2" scope="col">Name 2</th>{% if aging_view.report.page == 'aging_customer_project' %}<th rowspan="2" scope="col">Project</th>{% endif %}{% for key, label in [('total', 'Total'), ('current', 'Current'), ('0_45', '0–45 hari'), ('46_135', '46–135 hari'), ('136_365', '136–365 hari'), ('over_365', '>365 hari')] %}<th class="aging-movement-bucket-{{ key }}" colspan="3" scope="colgroup">{{ label }}</th>{% endfor %}</tr>
+                <tr>{% for key, label in [('total', 'Total'), ('current', 'Current'), ('0_45', '0–45 hari'), ('46_135', '46–135 hari'), ('136_365', '136–365 hari'), ('over_365', '>365 hari')] %}<th scope="col">{{ aging_view.comparison.previous_label }}</th><th scope="col">{{ aging_view.comparison.current_label }}</th><th scope="col">Selisih</th>{% endfor %}</tr>
+              </thead>
+              <tbody>{% for item in aging_view.comparison.rows %}
+                <tr class="{{ 'aging-movement-group-start' if loop.first or item.group != loop.previtem.group else '' }} {{ 'aging-movement-total-row' if item.is_total else '' }}"><th scope="row">{{ item.group }}</th><td>{{ item.name2 }}</td>{% if aging_view.report.page == 'aging_customer_project' %}<td>{{ item.project }}</td>{% endif %}
+                  <td><span class="aging-unit-number"><span data-aging-unit-value="billion">{{ item.previous_total_billion_label }}</span><span data-aging-unit-value="raw">{{ item.previous_total_label }}</span></span></td><td><span class="aging-unit-number"><span data-aging-unit-value="billion">{{ item.current_total_billion_label }}</span><span data-aging-unit-value="raw">{{ item.current_total_label }}</span></span></td><td class="aging-movement-delta {{ 'is-up' if item.total_change > 0 else 'is-down' if item.total_change < 0 else 'is-equal' }}"><span aria-hidden="true">{{ '▲' if item.total_change > 0 else '▼' if item.total_change < 0 else '●' }}</span><span class="aging-unit-number"><span data-aging-unit-value="billion">{{ item.total_change_billion_label }}</span><span data-aging-unit-value="raw">{{ item.total_change_label }}</span></span></td>
+                  {% for bucket in item.buckets %}<td><span class="aging-unit-number"><span data-aging-unit-value="billion">{{ bucket.previous_billion_label }}</span><span data-aging-unit-value="raw">{{ bucket.previous_label }}</span></span></td><td><span class="aging-unit-number"><span data-aging-unit-value="billion">{{ bucket.current_billion_label }}</span><span data-aging-unit-value="raw">{{ bucket.current_label }}</span></span></td><td class="aging-movement-delta {{ 'is-up' if bucket.change > 0 else 'is-down' if bucket.change < 0 else 'is-equal' }}"><span aria-hidden="true">{{ '▲' if bucket.change > 0 else '▼' if bucket.change < 0 else '●' }}</span><span class="aging-unit-number"><span data-aging-unit-value="billion">{{ bucket.change_billion_label }}</span><span data-aging-unit-value="raw">{{ bucket.change_label }}</span></span></td>{% endfor %}
+                </tr>
+              {% endfor %}</tbody>
+            </table>
+          </div>
+          <p class="aging-movement-note">Selisih positif berarti saldo bucket naik; selisih negatif berarti turun. Selisih menunjukkan perubahan bersih saldo per bucket, bukan pelacakan invoice satu per satu.</p>
+          {% else %}<p class="aging-movement-empty">Tidak ada Group atau Name 2 yang cocok dengan filter aktif pada dua periode tersebut.</p>{% endif %}
+        {% else %}<p class="aging-movement-empty">Data valid untuk {{ aging_view.comparison.current_label }} atau {{ aging_view.comparison.previous_label }} belum tersedia, jadi perbandingan belum dapat dihitung.</p>{% endif %}
+      {% else %}<p class="aging-movement-empty">Pilih tepat satu bulan dan satu tahun pada filter Clearing Document untuk membandingkan saldo dengan bulan sebelumnya.</p>{% endif %}
+    </div>
+    {% endif %}
+  </section>
+  <p class="aging-footnote">Perhitungan memakai <strong>Arrears after net due date</strong>: CURRENT &lt; 1; 0–45 = 1 sampai 45; 46–135 = 46 sampai 135; 136–365 = 136 sampai 365; dan &gt;365. Nominal dijumlahkan dari <strong>Amount in local currency</strong>. Filter hanya memakai bulan dan tahun dari kolom <strong>Clearing Document</strong>; Posting Date tidak digunakan sebagai filter. Baris tanpa tanggal clearing, nominal lokal, atau nilai arrears tidak dijumlahkan.</p>
+</section>

@@ -1,0 +1,38 @@
+<section id="directory-sheet" class="panel directory-sheet" data-kind="{{ directory_kind }}" data-url="{{ url_for('directory_data', kind=directory_kind) }}" data-save-url="{{ url_for('directory_save', kind=directory_kind) }}" data-csrf="{{ session.csrf }}" aria-labelledby="directory-title">
+  <div class="directory-toolbar">
+    <div>
+      <h2 id="directory-title">Lembar {{ pages[page] }}</h2>
+      <p class="directory-caption">Isi langsung di tabel, lalu klik Simpan untuk menyimpan perubahan.</p>
+    </div>
+    <div class="directory-actions">
+      <button id="directory-add-row" class="outline" type="button" disabled>+ Tambah baris</button>
+      <button id="directory-reload" class="outline" type="button" disabled>Muat ulang</button>
+      <a id="directory-download" class="outline" href="{{ url_for('directory_excel', kind=directory_kind) }}">Download Excel</a>
+      <a class="outline" href="{{ url_for('directory_print', kind=directory_kind) }}" target="_blank" rel="noopener">Cetak</a>
+      <button id="directory-save" class="primary" type="button" disabled>Simpan</button>
+    </div>
+  </div>
+  <p id="directory-guide" class="directory-guide">Ketik pada sel atau salin dan tempel beberapa sel dari Excel. Gunakan Tab untuk pindah kolom dan Enter untuk pindah baris. {{ 'NPWP dan NITKU / IDTKU' if directory_kind == 'perpajakan' else 'Nomor rekening, nomor pegawai, dan telepon' }} disimpan sebagai teks agar nol di depan tetap utuh. Simpan perubahan sebelum mengunduh atau mencetak.</p>
+  <div class="directory-state">
+    <p id="directory-status" class="directory-status" role="status" aria-live="polite">Memuat data…</p>
+    <span id="directory-count" class="directory-count"></span>
+  </div>
+  <div id="directory-scroll" class="table-scroll directory-grid-scroll" tabindex="0" role="region" aria-label="Lembar data {{ directory_kind }}, geser horizontal untuk melihat semua kolom" aria-describedby="directory-guide" aria-busy="true" data-skeleton-loading>
+    {% include 'skeleton_rows.html' %}
+    <table id="directory-grid" class="directory-grid directory-grid-{{ directory_kind }}" aria-label="Tabel input data {{ directory_kind }}">
+      <thead>
+        <tr class="directory-letters" aria-hidden="true">
+          <th class="directory-number">{{ 'A' if directory_kind == 'perpajakan' }}</th>{% for field, label in directory_columns %}<th>{{ 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[loop.index if directory_kind == 'perpajakan' else loop.index0] }}</th>{% endfor %}<th class="directory-action-column"></th>
+        </tr>
+        <tr>
+          <th scope="col" class="directory-number">No.</th>{% for field, label in directory_columns %}<th scope="col" data-field="{{ field }}">{{ label }}</th>{% endfor %}<th scope="col" class="directory-action-column">Tindakan</th>
+        </tr>
+      </thead>
+      <tbody id="directory-body"></tbody>
+    </table>
+  </div>
+  <p class="directory-guide directory-footnote">Maksimum 1.000 baris dan 500 karakter per sel. Baris baru yang masih kosong tidak dimasukkan ke unduhan Excel.</p>
+  <noscript><p class="directory-status is-error">Aktifkan JavaScript untuk mengisi dan menyimpan tabel ini.</p></noscript>
+  <script id="directory-columns" type="application/json">{{ directory_columns|tojson }}</script>
+</section>
+<script type="module" src="{{ url_for('static', filename='company-directory.js', v=30) }}"></script>

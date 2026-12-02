@@ -1,0 +1,133 @@
+{% macro pdf_icon(kind) %}
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{% if kind in ['merge', 'arrange'] %}<rect x="8" y="7" width="12" height="14" rx="2"/><path d="M16 7V3H4v14h4M11 13h6M14 10v6"/>
+{% elif kind in ['split', 'extract_pages', 'delete_pages'] %}<path d="M9 3H4v18h5M15 3h5v18h-5M12 5v2M12 11v2M12 17v2"/>
+{% elif kind == 'organize' %}<path d="M9 5h12M9 12h12M9 19h12M3 4v16M1 6l2-2 2 2M1 18l2 2 2-2"/>
+{% elif kind in ['compress', 'optimize'] %}<path d="M3 8h6V2M21 16h-6v6M9 8 3 2M15 16l6 6M15 8h6V2M15 8l6-6M9 16H3v6M9 16l-6 6"/>
+{% elif kind == 'repair' %}<path d="m14 6 4 4M8 12l-5 5 4 4 5-5M14 3a6 6 0 0 0-6 8l5 5a6 6 0 0 0 8-6l-4 4-5-5 4-4Z"/>
+{% elif kind in ['image_to_pdf', 'pdf_to_jpg', 'convert'] %}<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/>
+{% elif kind == 'rotate' %}<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6M12 7v5l3 2"/>
+{% elif kind in ['add_text', 'edit', 'signature'] %}<path d="m15 4 5 5M4 20l5-1L21 7a2 2 0 0 0-5-4L4 15l-1 6M12 21h9"/>
+{% elif kind in ['protect', 'security'] %}<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/><path d="m8 12 3 3 5-6"/>
+{% elif kind == 'unlock' %}<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0M12 14v3"/>
+{% elif kind == 'crop' %}<path d="M7 3v14h14M3 7h14v14M17 3v4M3 17h4"/>
+{% elif kind == 'compare' %}<path d="M3 4h7v16H3zM14 4h7v16h-7M7 8h10M15 6l2 2-2 2M17 16H7M9 14l-2 2 2 2"/>
+{% elif kind in ['intelligence', 'pdf_to_markdown'] %}<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/>
+{% else %}<path d="M14 3H5v18h14V8l-5-5ZM14 3v6h5M8 13h8M8 17h5"/>{% endif %}
+</svg>
+{% endmacro %}
+<section id="pdf-editor" class="pdf-editor" data-process-url="{{ url_for('pdf_editor_process') }}" data-fields-url="{{ url_for('pdf_editor_form_fields') }}" data-csrf="{{ session.csrf }}">
+  <div class="pdf-editor-overview"><div><span class="pdf-overview-eyebrow">RUANG KERJA PDF</span><h2>Apa yang ingin Anda kerjakan?</h2><p>Pilih alat untuk menata, mengubah, atau melindungi dokumen Anda.</p></div><span class="pdf-overview-symbol" aria-hidden="true">{{ pdf_icon('edit') }}</span></div>
+  <div class="pdf-editor-note"><span class="pdf-note-icon">{{ pdf_icon('security') }}</span><div><strong>Editor PDF lokal</strong><span>PDF diproses di server aplikasi dan tidak disimpan. Maksimal 10 MB dan 200 halaman per PDF; Document Screening mendukung hingga 120 MB total.</span></div></div>
+  <details class="pdf-menu-settings">
+    <summary>Sesuaikan menu PDF</summary>
+    <p>Aktifkan fitur yang ingin ditampilkan. Pilihan disimpan di browser ini.</p>
+    <div class="pdf-menu-toggle-groups" data-pdf-menu-toggles></div>
+    <button class="outline" type="button" data-pdf-menu-reset>Tampilkan semua menu</button>
+  </details>
+  <div id="pdf-tool-catalog" class="pdf-tool-catalog">
+    <section class="pdf-tool-group pdf-group-arrange" data-menu-group="arrange"><div class="pdf-group-heading"><span class="pdf-group-icon">{{ pdf_icon('arrange') }}</span><div><h2>Atur PDF</h2><p>Susun halaman sesuai kebutuhan.</p></div></div><div class="pdf-tool-list">
+      <button type="button" class="pdf-tool" data-tool="merge"><span class="pdf-tool-icon icon-red">{{ pdf_icon('merge') }}</span><span class="pdf-tool-label">Gabungkan PDF</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></button>
+      <button type="button" class="pdf-tool" data-tool="split"><span class="pdf-tool-icon icon-red">{{ pdf_icon('split') }}</span><span class="pdf-tool-label">Pisahkan PDF</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></button>
+      <button type="button" class="pdf-tool" data-tool="delete_pages"><span class="pdf-tool-icon icon-red">{{ pdf_icon('delete_pages') }}</span><span class="pdf-tool-label">Hapus halaman</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></button>
+      <button type="button" class="pdf-tool" data-tool="extract_pages"><span class="pdf-tool-icon icon-red">{{ pdf_icon('extract_pages') }}</span><span class="pdf-tool-label">Ekstrak halaman</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></button>
+      <button type="button" class="pdf-tool" data-tool="organize"><span class="pdf-tool-icon icon-red">{{ pdf_icon('organize') }}</span><span class="pdf-tool-label">Atur urutan PDF</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></button>
+      <button type="button" class="pdf-tool" data-tool="image_to_pdf"><span class="pdf-tool-icon icon-red">{{ pdf_icon('image_to_pdf') }}</span><span class="pdf-tool-label">Scan ke PDF</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></button>
+    </div></section>
+    <section class="pdf-tool-group pdf-group-optimize" data-menu-group="optimize"><div class="pdf-group-heading"><span class="pdf-group-icon">{{ pdf_icon('optimize') }}</span><div><h2>Optimalkan PDF</h2><p>Rapikan dan perkecil ukuran file.</p></div></div><div class="pdf-tool-list">
+      <button type="button" class="pdf-tool" data-tool="compress"><span class="pdf-tool-icon icon-green">{{ pdf_icon('compress') }}</span><span class="pdf-tool-label">Kompres PDF</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></button>
+      <button type="button" class="pdf-tool" data-tool="repair"><span class="pdf-tool-icon icon-green">{{ pdf_icon('repair') }}</span><span class="pdf-tool-label">Perbaiki PDF</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></button>
+      <button type="button" class="pdf-tool unavailable" disabled title="OCR belum tersedia secara lokal"><span class="pdf-tool-icon icon-green">{{ pdf_icon('document') }}</span><span class="pdf-tool-label">OCR PDF <small>Belum tersedia</small></span></button>
+    </div></section>
+    <section class="pdf-tool-group pdf-group-convert" data-menu-group="convert-to"><div class="pdf-group-heading"><span class="pdf-group-icon">{{ pdf_icon('convert') }}</span><div><h2>Konversi ke PDF</h2><p>Ubah gambar dan file ke PDF.</p></div></div><div class="pdf-tool-list">
+      <button type="button" class="pdf-tool" data-tool="image_to_pdf"><span class="pdf-tool-icon icon-yellow">{{ pdf_icon('image_to_pdf') }}</span><span class="pdf-tool-label">JPG / PNG ke PDF</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></button>
+      <button type="button" class="pdf-tool unavailable" disabled><span class="pdf-tool-icon icon-blue">{{ pdf_icon('document') }}</span><span class="pdf-tool-label">Word ke PDF <small>Belum tersedia</small></span></button>
+      <button type="button" class="pdf-tool unavailable" disabled><span class="pdf-tool-icon icon-orange">{{ pdf_icon('document') }}</span><span class="pdf-tool-label">PowerPoint ke PDF <small>Belum tersedia</small></span></button>
+      <button type="button" class="pdf-tool unavailable" disabled><span class="pdf-tool-icon icon-green">{{ pdf_icon('document') }}</span><span class="pdf-tool-label">Excel ke PDF <small>Belum tersedia</small></span></button>
+      <button type="button" class="pdf-tool unavailable" disabled><span class="pdf-tool-icon icon-yellow">{{ pdf_icon('document') }}</span><span class="pdf-tool-label">HTML ke PDF <small>Belum tersedia</small></span></button>
+    </div></section>
+    <section class="pdf-tool-group pdf-group-convert" data-menu-group="convert-from"><div class="pdf-group-heading"><span class="pdf-group-icon">{{ pdf_icon('convert') }}</span><div><h2>Konversi dari PDF</h2><p>Gunakan PDF dalam format lain.</p></div></div><div class="pdf-tool-list">
+      <button type="button" class="pdf-tool" data-tool="pdf_to_jpg"><span class="pdf-tool-icon icon-blue">{{ pdf_icon('pdf_to_jpg') }}</span><span class="pdf-tool-label">PDF ke JPG</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></button>
+      <button type="button" class="pdf-tool unavailable" disabled><span class="pdf-tool-icon icon-blue">{{ pdf_icon('document') }}</span><span class="pdf-tool-label">PDF ke Word <small>Belum tersedia</small></span></button>
+      <button type="button" class="pdf-tool unavailable" disabled><span class="pdf-tool-icon icon-orange">{{ pdf_icon('document') }}</span><span class="pdf-tool-label">PDF ke PowerPoint <small>Belum tersedia</small></span></button>
+      <button type="button" class="pdf-tool unavailable" disabled><span class="pdf-tool-icon icon-green">{{ pdf_icon('document') }}</span><span class="pdf-tool-label">PDF ke Excel <small>Belum tersedia</small></span></button>
+      <button type="button" class="pdf-tool unavailable" disabled><span class="pdf-tool-icon icon-blue">{{ pdf_icon('document') }}</span><span class="pdf-tool-label">PDF ke PDF/A <small>Belum tersedia</small></span></button>
+    </div></section>
+    <section class="pdf-tool-group pdf-group-edit" data-menu-group="edit"><div class="pdf-group-heading"><span class="pdf-group-icon">{{ pdf_icon('edit') }}</span><div><h2>Edit PDF</h2><p>Tambahkan sentuhan pada dokumen.</p></div></div><div class="pdf-tool-list">
+      <button type="button" class="pdf-tool" data-tool="rotate"><span class="pdf-tool-icon icon-purple">{{ pdf_icon('rotate') }}</span><span class="pdf-tool-label">Putar PDF</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></button>
+      <button type="button" class="pdf-tool" data-tool="page_numbers"><span class="pdf-tool-icon icon-purple">{{ pdf_icon('page_numbers') }}</span><span class="pdf-tool-label">Tambah nomor halaman</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></button>
+      <button type="button" class="pdf-tool" data-tool="watermark"><span class="pdf-tool-icon icon-purple">{{ pdf_icon('watermark') }}</span><span class="pdf-tool-label">Tambah tanda air</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></button>
+      <button type="button" class="pdf-tool" data-tool="crop"><span class="pdf-tool-icon icon-purple">{{ pdf_icon('crop') }}</span><span class="pdf-tool-label">Potong PDF</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></button>
+      <button type="button" class="pdf-tool" data-tool="add_text"><span class="pdf-tool-icon icon-purple">{{ pdf_icon('add_text') }}</span><span class="pdf-tool-label">Tambah teks PDF</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></button>
+      <button type="button" class="pdf-tool" data-tool="fill_form"><span class="pdf-tool-icon icon-purple">{{ pdf_icon('fill_form') }}</span><span class="pdf-tool-label">Isi formulir PDF</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></button>
+    </div></section>
+    <section class="pdf-tool-group pdf-group-security" data-menu-group="security"><div class="pdf-group-heading"><span class="pdf-group-icon">{{ pdf_icon('security') }}</span><div><h2>Keamanan PDF</h2><p>Atur akses dan lindungi dokumen.</p></div></div><div class="pdf-tool-list">
+      <button type="button" class="pdf-tool" data-tool="unlock"><span class="pdf-tool-icon icon-blue">{{ pdf_icon('unlock') }}</span><span class="pdf-tool-label">Buka PDF terkunci</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></button>
+      <button type="button" class="pdf-tool" data-tool="protect"><span class="pdf-tool-icon icon-blue">{{ pdf_icon('protect') }}</span><span class="pdf-tool-label">Proteksi PDF</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></button>
+      <a class="pdf-tool" href="{{ url_for('index', page='signature') }}"><span class="pdf-tool-icon icon-purple">{{ pdf_icon('signature') }}</span><span class="pdf-tool-label">Tanda tangan PDF</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></a>
+      <button type="button" class="pdf-tool unavailable" disabled title="Samarkan PDF secara permanen belum tersedia"><span class="pdf-tool-icon icon-blue">{{ pdf_icon('document') }}</span><span class="pdf-tool-label">Samarkan PDF <small>Belum tersedia</small></span></button>
+      <button type="button" class="pdf-tool" data-tool="compare"><span class="pdf-tool-icon icon-blue">{{ pdf_icon('compare') }}</span><span class="pdf-tool-label">Bandingkan PDF</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></button>
+    </div></section>
+    <section class="pdf-tool-group pdf-group-intelligence" data-menu-group="screening"><div class="pdf-group-heading"><span class="pdf-group-icon">{{ pdf_icon('compare') }}</span><div><h2>Document Screening</h2><p>Periksa kecocokan data antar dokumen.</p></div></div><div class="pdf-tool-list">
+      <button type="button" class="pdf-tool" data-tool="document_screening"><span class="pdf-tool-icon icon-blue">{{ pdf_icon('compare') }}</span><span class="pdf-tool-label">Document Screening</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></button>
+    </div></section>
+    <section class="pdf-tool-group pdf-group-edit" data-menu-group="edit-pdf-manual"><div class="pdf-group-heading"><span class="pdf-group-icon">{{ pdf_icon('edit') }}</span><div><h2>Edit PDF Manual</h2><p>Edit teks pada dokumen PDF.</p></div></div><div class="pdf-tool-list">
+      <button type="button" class="pdf-tool" data-tool="edit_text"><span class="pdf-tool-icon icon-purple">{{ pdf_icon('edit') }}</span><span class="pdf-tool-label">Edit Text PDF</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></button>
+    </div></section>
+    <section class="pdf-tool-group pdf-group-intelligence" data-menu-group="intelligence"><div class="pdf-group-heading"><span class="pdf-group-icon">{{ pdf_icon('intelligence') }}</span><div><h2>PDF Intelligence</h2><p>Olah informasi dari dokumen PDF.</p></div></div><div class="pdf-tool-list">
+      <button type="button" class="pdf-tool unavailable" disabled><span class="pdf-tool-icon icon-purple">{{ pdf_icon('document') }}</span><span class="pdf-tool-label">Perangkum AI <small>Belum tersedia</small></span></button>
+      <button type="button" class="pdf-tool unavailable" disabled><span class="pdf-tool-icon icon-purple">{{ pdf_icon('document') }}</span><span class="pdf-tool-label">Terjemahkan PDF <small>Belum tersedia</small></span></button>
+      <button type="button" class="pdf-tool" data-tool="pdf_to_markdown"><span class="pdf-tool-icon icon-purple">{{ pdf_icon('pdf_to_markdown') }}</span><span class="pdf-tool-label">PDF ke Markdown</span><span class="pdf-tool-arrow" aria-hidden="true">&#8599;</span></button>
+    </div></section>
+  </div>
+  <section id="pdf-tool-panel" class="pdf-tool-panel" hidden aria-labelledby="pdf-tool-title">
+    <button type="button" class="outline pdf-tool-back" id="pdf-tool-back">← Semua fitur PDF</button>
+    <h2 id="pdf-tool-title"></h2><p id="pdf-tool-description" class="notice"></p>
+    <form id="pdf-tool-form" enctype="multipart/form-data">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="action"><input type="hidden" name="edit_location"><input type="hidden" name="find_text"><input type="hidden" name="replacement">
+      <div id="pdf-tool-inputs" class="pdf-tool-inputs"></div>
+      <section id="screening-rules" hidden aria-label="Aturan Document Screening">
+        <div class="screening-rules-heading"><h3>Aturan pencocokan</h3><button type="button" class="outline" id="screening-rules-toggle" aria-controls="screening-rules-content" aria-expanded="true">Sembunyikan aturan</button></div>
+        <div id="screening-rules-content">
+          <p class="notice">Aturan tersimpan di browser. Setiap proses hanya memakai PDF yang diunggah saat itu; aturan dengan sumber yang tidak diunggah akan dilewati. Isi label field dan pisahkan variasi label dengan tanda /.</p>
+          <div class="screening-table-wrap"><table class="screening-table"><thead><tr><th>No.</th><th>Lembar</th><th>Lembaran Text yang di-screening</th><th>Yang dicocokkan adalah</th><th>Dicocokkan dengan Lembar</th><th>Text yang di-screening</th><th>Yang dicocokkan adalah</th><th></th></tr></thead><tbody id="screening-rule-rows"></tbody></table></div>
+          <div class="screening-actions"><button type="button" class="outline" id="screening-add-row">Tambah baris</button><button type="button" class="outline" id="screening-save-rules">Simpan aturan</button><a class="outline" href="{{ url_for('document_screening_template') }}">Unduh template Excel</a></div>
+          <p id="screening-rule-status" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+      <section id="pdf-merge-files" class="pdf-merge-files" hidden aria-label="Urutan dan pilihan PDF">
+        <div class="pdf-merge-files-heading"><strong>Urutan penggabungan</strong><small>Seret kartu untuk mengubah urutan</small><span data-merge-selection-count>0 PDF dipilih</span></div>
+        <div class="pdf-merge-sort-tools">
+          <button class="outline" type="button" data-merge-auto-sort>Urutkan otomatis</button>
+          <details class="pdf-merge-priorities">
+            <summary>Atur nomor urut jenis dokumen</summary>
+            <div class="pdf-merge-profile-fields">
+              <label class="pdf-merge-profile-field"><span>Profil aktif</span><select data-merge-profile-select aria-label="Pilih profil pengaturan"></select></label>
+              <label class="pdf-merge-profile-field"><span>Nama profil untuk disimpan</span><input type="text" maxlength="60" data-merge-profile-name placeholder="Contoh: Faktur Vendor A"></label>
+            </div>
+            <div class="pdf-merge-priority-grid" data-merge-type-ranks></div>
+            <div class="pdf-merge-priority-actions">
+              <button class="primary" type="button" data-merge-save-settings>Simpan Pengaturan</button>
+              <button class="outline" type="button" data-merge-reset-settings>Reset</button>
+            </div>
+            <p>Pilih profil sebelum mengurutkan. Isi nama baru untuk membuat profil; nama yang sama akan memperbarui profil tersebut. Setiap profil menyimpan nomor urut dan kata kunci sendiri. Nomor urut boleh dikosongkan; kata kunci dicocokkan dengan nama file dan teks halaman pertama PDF.</p>
+          </details>
+        </div>
+        <p class="pdf-merge-sort-status" data-merge-sort-status role="status" aria-live="polite"></p>
+        <div id="pdf-merge-file-grid" class="pdf-merge-file-grid" role="list"></div>
+        <p class="pdf-merge-note" data-merge-note aria-live="polite"></p>
+      </section>
+      <section id="pdf-form-fields" class="pdf-form-fields" hidden aria-live="polite"></section>
+      <section id="pdf-editor-preview" class="pdf-editor-preview" hidden>
+        <div class="pdf-editor-preview-toolbar"><strong>Pratinjau PDF</strong><label>Halaman <input id="pdf-preview-number" class="period" type="number" min="1" value="1"></label><span id="pdf-preview-count"></span><button type="button" id="pdf-edit-download" class="outline" hidden>Unduh hasil edit</button></div>
+        <p id="pdf-preview-status" class="notice" role="status"></p><div id="pdf-preview-page"><canvas id="pdf-preview-canvas"></canvas><div id="pdf-text-layer" aria-label="Teks PDF yang dapat dipilih"></div><div id="pdf-text-edit-choice" hidden><button type="button" data-edit-selected-text>Edit</button><button type="button" data-delete-selected-text>Hapus</button></div></div><div id="pdf-screening-pages" class="pdf-screening-pages" hidden></div>
+      </section>
+      <p id="pdf-tool-status" class="notice" role="status" aria-live="polite"></p>
+      <button id="pdf-tool-submit" class="primary" type="submit">Proses PDF</button>
+    </form>
+    <dialog class="pdf-text-edit-dialog" data-pdf-text-edit-dialog><form method="dialog"><h3>Edit teks</h3><label for="pdf-text-replacement">Teks pengganti</label><input id="pdf-text-replacement" type="text" maxlength="500" placeholder="Masukkan teks pengganti"><div><button type="button" data-pdf-edit-cancel class="outline">Batal</button><button type="button" data-pdf-edit-apply class="primary">Terapkan</button></div></form></dialog>
+    <pre id="pdf-tool-result" class="pdf-tool-result" hidden></pre>
+    <div id="pdf-tool-screening-results" class="screening-results" role="list" aria-label="Hasil screening dokumen" aria-live="polite" hidden></div>
+  </section>
+</section>
+<script type="module" src="{{ url_for('static', filename='pdf-editor.js', v=72) }}"></script>

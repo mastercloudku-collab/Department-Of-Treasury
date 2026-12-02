@@ -1,0 +1,56 @@
+<section class="panel manual-ds-panel" aria-labelledby="manual-ds-title">
+  <div class="manual-ds-heading">
+    <div><span class="manual-ds-eyebrow">DATA BASE DIRECT SELLING</span><h2 id="manual-ds-title">Pengisian Manual Laporan DS</h2>
+      <p class="small">Nominal ditampilkan dalam IDR Miliar dengan dua angka desimal. Isi angka dalam satuan miliar, misalnya 12,00. Mulai Februari, Beginning Balance mengikuti Ending Balance bulan sebelumnya; klik kolomnya untuk mengisi manual, atau kosongkan kembali agar otomatis.</p></div>
+    <div class="manual-ds-actions no-print">
+      <label class="manual-ds-year-picker" for="manual-ds-year-select">Tahun
+        <select id="manual-ds-year-select" aria-label="Pilih tahun laporan">
+          {% for report in manual_ds_reports %}<option value="{{ report.year }}"{% if loop.first %} selected{% endif %}>{{ report.year }}</option>{% endfor %}
+        </select>
+      </label>
+      <span class="manual-ds-year-picker">Satuan nominal <strong>IDR Miliar</strong></span>
+      {% if not g.read_only %}<button type="button" class="outline" id="manual-ds-add">+ Tambah tahun</button>{% endif %}
+      <a class="outline" href="{{ url_for('manual_ds_download') }}">Unduh Excel</a>
+      <button type="button" class="outline" id="manual-ds-print">Cetak / Simpan PDF</button>
+      {% if not g.read_only %}<button type="submit" form="manual-ds-form" class="primary">Simpan perubahan</button>{% endif %}
+    </div>
+  </div>
+  <form id="manual-ds-form" method="post" action="{{ url_for('manual_ds_save') }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <div id="manual-ds-sheets">
+      {% for report in manual_ds_reports %}
+      {% set index = loop.index0 %}
+      <article class="manual-report-sheet" data-report-card data-index="{{ index }}">
+        <div class="manual-report-title"><span>Laporan bulanan</span>
+          <div class="manual-report-actions no-print">{% if not g.read_only %}<button class="delete manual-ds-delete" type="button">Hapus tahun</button>{% endif %}</div>
+          <input type="hidden" name="row_id" value="{{ report.id }}"><input type="hidden" name="version" value="{{ report.version }}"><input type="hidden" name="report_index" value="{{ index }}">
+        </div>
+        <div class="manual-ds-scroll" role="region" aria-label="Laporan DS tahun {{ report.year }}" tabindex="0">
+          <table class="manual-ds-table"><thead><tr class="manual-year-row"><th scope="col">TAHUN</th><th colspan="12"><input class="manual-year-input" type="number" name="year" min="1900" max="9999" step="1" value="{{ report.year }}" required {% if g.read_only %}disabled{% endif %}></th></tr><tr><th scope="col">Indikator</th>{% for month in ('Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember') %}<th scope="col">{{ month }}</th>{% endfor %}</tr></thead>
+            <tbody>{% for field, label in (('beginning_balance','Beginning Balance'),('payment_clearing','Payment & Clearing'),('balance_after','Balance After'),('new_invoice','New Invoice'),('ending_balance','Ending Balance')) %}
+              <tr><th scope="row">{{ label }}{% if field == 'balance_after' %}<span class="manual-formula-mark" title="Otomatis; bisa diedit manual, kosongkan untuk kembali otomatis"> AUTO / MANUAL</span>{% elif field == 'ending_balance' %}<span class="manual-formula-mark" title="Otomatis; bisa diedit manual, kosongkan untuk kembali otomatis"> AUTO / MANUAL</span>{% endif %}</th>{% for month_index in range(12) %}<td><input type="text" inputmode="decimal" name="{{ field }}_{{ index }}" value="{{ report[field][month_index] }}" aria-label="{{ label }} {{ ('Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember')[month_index] }} {{ report.year }}" {% if field == 'beginning_balance' %}class="manual-balance-start" title="Ketik untuk mengisi manual; kosongkan agar mengikuti bulan sebelumnya"{% elif field == 'balance_after' %}class="manual-balance-after" title="Ketik untuk mengisi manual; kosongkan agar mengikuti rumus otomatis"{% elif field == 'ending_balance' %}class="manual-ending-balance" title="Ketik untuk mengisi manual; kosongkan agar mengikuti rumus otomatis"{% endif %} {% if g.read_only %}disabled{% endif %}>{% if field == 'beginning_balance' %}<input type="hidden" name="beginning_balance_manual_{{ index }}" value="{{ 1 if report.beginning_balance_manual[month_index] else 0 }}" data-manual-balance-mode{% if g.read_only %} disabled{% endif %}>{% elif field == 'balance_after' %}<input type="hidden" name="balance_after_manual_{{ index }}" value="{{ 1 if report.balance_after_manual[month_index] else 0 }}" data-manual-after-mode{% if g.read_only %} disabled{% endif %}>{% elif field == 'ending_balance' %}<input type="hidden" name="ending_balance_manual_{{ index }}" value="{{ 1 if report.ending_balance_manual[month_index] else 0 }}" data-manual-ending-mode{% if g.read_only %} disabled{% endif %}>{% endif %}</td>{% endfor %}</tr>
+            {% endfor %}</tbody>
+          </table>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <div id="manual-ds-deletions"></div>
+    {% if not manual_ds_reports %}<p class="manual-ds-empty" id="manual-ds-empty">Belum ada laporan. Pilih <strong>Tambah tahun</strong> untuk mulai mengisi.</p>{% endif %}
+  </form>
+  <p class="manual-ds-help">Rumus otomatis: <strong>Balance After = Beginning Balance - Payment &amp; Clearing</strong>; <strong>Ending Balance = Balance After + New Invoice</strong>. Hapus dan perubahan tersimpan setelah memilih <strong>Simpan perubahan</strong>. Untuk PDF, pilih <strong>Simpan sebagai PDF</strong> pada dialog cetak browser.</p>
+</section>
+<template id="manual-ds-template">
+  <article class="manual-report-sheet" data-report-card data-index="__INDEX__">
+    <div class="manual-report-title"><span>Laporan bulanan</span>
+      <div class="manual-report-actions no-print"><button class="delete manual-ds-delete" type="button">Hapus tahun</button></div>
+      <input type="hidden" name="row_id" value=""><input type="hidden" name="version" value=""><input type="hidden" name="report_index" value="__INDEX__">
+    </div>
+    <div class="manual-ds-scroll" role="region" aria-label="Laporan DS tahun baru" tabindex="0">
+      <table class="manual-ds-table"><thead><tr class="manual-year-row"><th scope="col">TAHUN</th><th colspan="12"><input class="manual-year-input" type="number" name="year" min="1900" max="9999" step="1" required></th></tr><tr><th scope="col">Indikator</th>{% for month in ('Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember') %}<th scope="col">{{ month }}</th>{% endfor %}</tr></thead><tbody>
+        {% for field, label in (('beginning_balance','Beginning Balance'),('payment_clearing','Payment & Clearing'),('balance_after','Balance After'),('new_invoice','New Invoice'),('ending_balance','Ending Balance')) %}<tr><th scope="row">{{ label }}{% if field in ('balance_after','ending_balance') %}<span class="manual-formula-mark" title="Otomatis; bisa diedit manual, kosongkan untuk kembali otomatis"> AUTO / MANUAL</span>{% endif %}</th>{% for month in range(12) %}<td><input type="text" inputmode="decimal" name="{{ field }}___INDEX__" aria-label="{{ label }} bulan {{ month + 1 }}" {% if field == 'beginning_balance' %}class="manual-balance-start" title="Ketik untuk mengisi manual; kosongkan agar mengikuti bulan sebelumnya"{% elif field == 'balance_after' %}class="manual-balance-after" title="Ketik untuk mengisi manual; kosongkan agar mengikuti rumus otomatis"{% elif field == 'ending_balance' %}class="manual-ending-balance" title="Ketik untuk mengisi manual; kosongkan agar mengikuti rumus otomatis"{% endif %}>{% if field == 'beginning_balance' %}<input type="hidden" name="beginning_balance_manual___INDEX__" value="0" data-manual-balance-mode>{% elif field == 'balance_after' %}<input type="hidden" name="balance_after_manual___INDEX__" value="0" data-manual-after-mode>{% elif field == 'ending_balance' %}<input type="hidden" name="ending_balance_manual___INDEX__" value="0" data-manual-ending-mode>{% endif %}</td>{% endfor %}</tr>{% endfor %}
+      </tbody></table>
+    </div>
+  </article>
+</template>
+<script src="{{ url_for('static', filename='database-manual-ds.js', v=13) }}" defer></script>

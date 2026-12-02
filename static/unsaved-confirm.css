@@ -1,0 +1,46 @@
+.unsaved-confirm-dialog {
+  width: min(720px, calc(100vw - 32px));
+  min-width: min(560px, calc(100vw - 32px));
+  max-width: none;
+  padding: 0;
+  border: 1px solid rgba(29, 75, 62, .16);
+  border-radius: 22px;
+  color: #19382f;
+  background: #fff;
+  box-shadow: 0 26px 80px rgba(17, 37, 32, .28);
+  overflow: hidden;
+}
+.unsaved-confirm-dialog::backdrop { background: rgba(23, 32, 35, .52); backdrop-filter: blur(5px); }
+.unsaved-confirm-dialog[open] { animation: unsaved-pop .2s ease-out; }
+.unsaved-confirm-dialog > * { box-sizing: border-box; }
+.unsaved-confirm-art {
+  display: grid;
+  place-items: end center;
+  min-height: 180px;
+  padding: 14px 20px 0;
+  background: radial-gradient(ellipse at 50% 90%, #d5eee3 0, #edf7f2 42%, #f6f8f6 76%);
+}
+.unsaved-confirm-art img { display: block; width: 165px; height: 165px; object-fit: contain; object-position: bottom; }
+.unsaved-confirm-copy { padding: 22px 28px 26px; text-align: center; }
+.unsaved-confirm-kicker { color: #268469; font-size: 11px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.unsaved-confirm-copy h2 { margin: 8px 0; color: #203a32; font-size: clamp(20px, 4vw, 25px); line-height: 1.2; }
+.unsaved-confirm-copy p { max-width: 430px; margin: 0 auto; color: #687a73; font-size: 14px; line-height: 1.55; }
+.unsaved-confirm-actions { display: flex; justify-content: center; gap: 10px; margin-top: 22px; }
+.unsaved-confirm-actions button { min-height: 42px; padding: 0 18px; border: 1px solid #d6e2dc; border-radius: 11px; color: #315147; background: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+.unsaved-confirm-actions button:hover { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(35, 76, 62, .12); }
+.unsaved-confirm-actions [data-unsaved-leave] { border-color: #214f40; color: #fff; background: #214f40; }
+.unsaved-confirm-actions [data-unsaved-leave]:hover { background: #183e32; }
+.unsaved-confirm-actions button:focus-visible { outline: 3px solid #90cfb5; outline-offset: 2px; }
+@keyframes unsaved-pop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (max-width: 520px) {
+  .unsaved-confirm-dialog { width: calc(100vw - 24px); min-width: 0; border-radius: 17px; }
+  .unsaved-confirm-art { min-height: 145px; }
+  .unsaved-confirm-art img { width: 135px; height: 135px; }
+  .unsaved-confirm-copy { padding: 20px 18px 22px; }
+  .unsaved-confirm-actions { flex-direction: column-reverse; }
+  .unsaved-confirm-actions button { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .unsaved-confirm-dialog[open] { animation: none; }
+  .unsaved-confirm-actions button { transition: none; }
+}

@@ -1,0 +1,23 @@
+<div class="chatbot-floating" id="chatbot-floating" data-access-url="{{ url_for('chatbot_track_access') }}" data-csrf="{{ session.csrf }}">
+  <section class="chatbot-popup" id="chatbot-popup" aria-label="SIG Assistant" aria-hidden="true" hidden>
+    <header class="chatbot-popup-header" id="chatbot-drag-handle">
+      <span class="chatbot-popup-logo-tile"><img src="{{ url_for('static', filename='sig-logo.svg') }}" alt="SIG" class="chatbot-popup-logo"><span class="chatbot-live-animation" id="chatbot-live-animation" data-player-url="{{ url_for('static', filename='vendor/lottie/lottie.min.js') }}" data-animation-url="{{ url_for('static', filename='chatbot-live.json') }}" aria-hidden="true"></span></span>
+      <div class="chatbot-popup-brand"><strong>SIG Assistant</strong><span>Department Of Treasury</span></div>
+      <div class="chatbot-popup-controls"><button type="button" data-chatbot-minimize aria-label="Minimalkan Tanya Assistant SIG" title="Minimalkan"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 10h10"/></svg></button><button type="button" data-chatbot-close aria-label="Tutup Tanya Assistant SIG" title="Tutup"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m6 6 8 8m0-8-8 8"/></svg></button></div>
+    </header>
+    <div class="chatbot-conversation-label"><span>PUSAT BANTUAN</span><span class="chatbot-source-label">Database jawaban</span></div>
+    <div class="chatbot-messages" id="chatbot-messages" data-response-mascot="{{ url_for('static', filename='maskot ada ide.png') }}" data-fallback-mascot="{{ url_for('static', filename='maskot minta maaf.png') }}" role="log" aria-live="polite" aria-relevant="additions">
+      <div class="chatbot-message chatbot-from-bot chatbot-welcome"><img class="chatbot-welcome-mascot" src="{{ url_for('static', filename='maskot-menyampaikan-informasi.png') }}" loading="lazy" decoding="async" alt="Maskot SIG menyampaikan informasi"><div class="chatbot-welcome-copy"><strong>SIG Assistant</strong><h3>Halo, ada yang bisa dibantu?</h3><p>Silakan bertanya. Saya akan mencari jawaban dari informasi yang tersedia.</p></div></div>
+    </div>
+    <div class="chatbot-composer">
+    <form id="chatbot-question-form" class="chatbot-question-form" action="{{ url_for('chatbot_ask') }}" method="get">
+      <label class="sr-only" for="chatbot-question">Pertanyaan</label>
+      <input id="chatbot-question" name="q" maxlength="500" placeholder="Tulis pertanyaan Anda…" autocomplete="off" required>
+      <button class="primary" type="submit" aria-label="Kirim pertanyaan">Kirim <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 14 7-14 7 3-7-3-7Zm3 7h11"/></svg></button>
+    </form>
+    <p class="chatbot-composer-hint">Tekan Enter untuk mengirim pertanyaan.</p>
+    </div>
+    <footer class="chatbot-popup-footer"><span><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="6" cy="4" r="1"/><circle cx="10" cy="4" r="1"/><circle cx="6" cy="8" r="1"/><circle cx="10" cy="8" r="1"/><circle cx="6" cy="12" r="1"/><circle cx="10" cy="12" r="1"/></svg>Geser panel dari header</span><a href="{{ url_for('index', page='chatbot') }}">Kelola database jawaban <span aria-hidden="true">↗</span></a></footer>
+  </section>
+  <button class="chatbot-launcher" id="chatbot-launcher" type="button" aria-controls="chatbot-popup" aria-expanded="false" title="Klik untuk membuka. Seret untuk memindahkan."><span class="chatbot-launcher-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 1-8 8H4l-3 3V11a9 9 0 0 1 19 0Z"/><path d="M6 10h9M6 14h6"/></svg></span> Tanya Assistant SIG</button>
+</div>

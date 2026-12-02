@@ -1,0 +1,31 @@
+<article class="billing-paper billing-baop-paper" aria-label="Berita Acara Opname Pekerjaan">
+  <h2>BERITA ACARA OPNAME PEKERJAAN (BAOP)</h2>
+  <dl class="baop-meta">
+    <dt>Nomor</dt><dd data-baop-number>—</dd>
+    <dt>Nama Mitra / Pemasok</dt><dd>PT. Semen Indonesia (Persero) Tbk</dd>
+    <dt>Nomor PO</dt><dd data-baop-po>—</dd>
+    <dt>Periode BAOP</dt><dd data-doc="periode">—</dd>
+  </dl>
+  <table class="baop-table" aria-label="Rincian opname pekerjaan">
+    <thead>
+      <tr><th rowspan="2">No</th><th rowspan="2">Uraian Pekerjaan</th><th rowspan="2">Satuan</th>
+        <th colspan="3" scope="colgroup">PO</th><th colspan="3" scope="colgroup">Volume (kg)</th>
+        <th colspan="3" scope="colgroup">Jumlah Harga</th><th rowspan="2">% s/d Saat Ini</th></tr>
+      <tr><th>Volume (kg)</th><th>Harga Satuan</th><th>Jumlah Harga</th>
+        {% for group in range(2) %}<th>s/d Yang Lalu</th><th>Saat Ini</th><th>s/d Saat Ini</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody data-baop-rows><tr><td colspan="13">Pilih data tagihan.</td></tr></tbody>
+    <tfoot data-baop-total></tfoot>
+  </table>
+  <div class="baop-signers">
+    <div><strong data-doc="penerima">—</strong><span>Menyetujui,</span>
+      <div class="baop-signature-space"></div><strong data-doc="nama_penerima">—</strong><span data-doc="jabatan_penerima">—</span></div>
+    <div><span>Diverifikasi / diperiksa oleh,</span>
+      <div class="baop-signature-space"></div><strong data-doc="baop_pemeriksa_1">—</strong><span data-doc="baop_jabatan_1">—</span></div>
+    <div><div class="baop-signature-space"></div><strong data-doc="baop_pemeriksa_2">—</strong><span data-doc="baop_jabatan_2">—</span></div>
+    <div><span data-signature-location>—</span><strong>PT. Semen Indonesia (Persero) Tbk</strong><span>Diajukan oleh,</span>
+      <div class="baop-signature-space"><img src="{{ url_for('static', filename='sig-logo.svg') }}" alt="SIG"></div>
+      <strong data-doc="pengirim">—</strong><span data-doc="jabatan_pengirim">—</span></div>
+  </div>
+</article>

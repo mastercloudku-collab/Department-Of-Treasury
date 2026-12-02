@@ -1,0 +1,82 @@
+<section class="reminder-workspace" aria-label="Jadwal pesan WhatsApp">
+  <section class="panel reminder-compose" aria-labelledby="reminder-compose-title">
+    <div class="panel-head"><div><h2 id="reminder-compose-title">Buat pesan WhatsApp</h2><p class="subtitle">Isi nomor tujuan, waktu, dan pesan yang akan dikirim.</p></div></div>
+    <div class="reminder-sender"><span>Nomor pengirim yang ditetapkan</span><strong>{{ whatsapp_sender_phone }}</strong></div>
+    {% if whatsapp_api_enabled %}
+    <div class="reminder-api-state is-ready"><strong>WhatsApp Cloud API aktif.</strong> Jadwal akan dikirim otomatis pada waktunya.{% if whatsapp_webhook_enabled %} Status terkirim/gagal diperbarui dari Meta.{% else %} Webhook Meta belum dikonfigurasi; status pengiriman mungkin hanya menunjukkan penerimaan oleh API.{% endif %}</div>
+    {% else %}
+    <div class="reminder-api-state"><strong>WhatsApp Cloud API belum dikonfigurasi.</strong> Jadwal belum mengirim pesan otomatis. Lengkapi variabel WHATSAPP di <code>.env</code> atau lingkungan server, lalu restart aplikasi. <a href="{{ url_for('static', filename='WHATSAPP_API_SETUP.md') }}">Panduan konfigurasi API</a></div>
+    {% endif %}
+    <form method="post" action="{{ url_for('whatsapp_reminder_create') }}" class="reminder-form">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <fieldset class="reminder-recipient-field" {% if not employee_phones %}disabled{% endif %}>
+        <legend>Pilih penerima <span>(nama dan nomor HP)</span></legend>
+        {% if employee_phones %}
+        <div class="reminder-recipient-tools"><input id="reminder-contact-search" type="search" placeholder="Cari nama atau nomor HP" aria-label="Cari penerima"><button type="button" class="outline" id="reminder-select-visible">Pilih semua yang tampil</button></div>
+        <div class="reminder-contact-list" id="reminder-contact-list" role="group" aria-label="Daftar penerima">
+          {% for contact in employee_phones %}<label class="reminder-contact-option" data-search="{{ (contact.name ~ ' ' ~ contact.phone)|lower }}"><input type="checkbox" name="contact_ids" value="{{ contact.id }}"><span class="reminder-contact-name">{{ contact.name }}</span><span class="reminder-contact-phone">{{ contact.phone }}</span></label>{% endfor %}
+        </div>
+        <div class="reminder-recipient-summary" id="reminder-recipient-summary" aria-live="polite">Belum ada penerima dipilih</div>
+        <small>Nomor diambil dari Data Karyawan dan dibagikan ke jadwal yang sama. Nomor lokal berawalan 0 akan memakai kode negara +62.</small>
+        {% else %}<small>Belum ada nomor valid. <a href="{{ url_for('index', page='database_karyawan') }}">Lengkapi Data Karyawan</a> terlebih dahulu.</small>{% endif %}
+      </fieldset>
+      <label class="field">Tanggal dan jam pengiriman
+        <input name="scheduled_at" type="datetime-local" required>
+        <small>Tanggal mencakup hari, bulan, dan tahun. Waktu mengikuti zona WIB.</small>
+      </label>
+      <label class="field">Kirim berulang
+        <select name="recurrence" id="reminder-recurrence"><option value="none">Tidak berulang</option><option value="daily">Setiap hari</option><option value="weekly">Setiap minggu</option><option value="monthly">Setiap bulan</option></select>
+        <small>Pilih pola pengulangan pesan.</small>
+      </label>
+      <label class="field" id="reminder-repeat-until-field">Ulangi sampai tanggal
+        <input name="repeat_until" id="reminder-repeat-until" type="date" disabled>
+        <small>Wajib diisi jika pengulangan dipilih.</small>
+      </label>
+      <label class="field full">Text yang dikirim
+        <textarea name="message" rows="5" maxlength="4000" placeholder="Tulis pesan WhatsApp…" required></textarea>
+        <small>Maksimal 4.000 karakter.</small>
+      </label>
+      <div class="reminder-form-actions"><button class="primary" type="submit" {% if not employee_phones %}disabled{% endif %}>Simpan untuk penerima terpilih</button></div>
+    </form>
+    <p class="reminder-note"><strong>Cara pengiriman:</strong> Penerima yang dipilih mendapat jadwal dan pesan yang sama. Setiap orang tersimpan sebagai tujuan terpisah. Tombol "Buka WhatsApp &amp; kirim" membuka chat dengan pesan terisi; pengiriman perlu dikonfirmasi di WhatsApp. Status diubah berdasarkan konfirmasi Anda; WhatsApp Web tidak mengirim tanda terima ke aplikasi ini. Pengiriman terjadwal otomatis memerlukan WhatsApp Business API.</p>
+  </section>
+
+  <section class="panel reminder-list" aria-labelledby="reminder-list-title">
+    <div class="panel-head"><div><h2 id="reminder-list-title">Daftar jadwal pesan</h2><p class="subtitle">{{ whatsapp_reminders|length }} jadwal tersimpan</p></div></div>
+    {% if whatsapp_reminders %}
+    <div class="reminder-table-wrap">
+      <table class="reminder-table">
+        <thead><tr><th>Nama penerima</th><th>Nomor tujuan</th><th>Tanggal</th><th>Jam (WIB)</th><th>Pengulangan</th><th>Text pesan</th><th>Status dan konfirmasi</th><th>Aksi</th></tr></thead>
+        <tbody>
+          {% for reminder in whatsapp_reminders %}
+          <tr>
+            <td>{{ reminder.recipient_name }}<small class="reminder-batch-note">Kelompok {{ reminder.recipients_in_batch }} penerima</small></td>
+            <td class="reminder-phone">+{{ reminder.phone }}</td>
+            <td>{{ reminder.date }}</td>
+            <td>{{ reminder.time }}</td>
+            <td>{{ reminder.recurrence }}{% if reminder.repeat_until %}<small class="reminder-repeat-end">sampai {{ reminder.repeat_until }}</small>{% endif %}</td>
+            <td class="reminder-message">{{ reminder.message }}</td>
+            <td>
+              <span class="reminder-status {{ 'is-failed' if reminder.status in ('failed', 'reported_failed') else 'is-sent' if reminder.status in ('sent', 'delivered', 'read', 'reported_sent') else 'is-pending' }}">{{ reminder.status_label }}</span>
+              {% if reminder.status_updated_label %}<small class="reminder-status-time">{{ reminder.status_updated_label }}</small>{% endif %}
+              {% if reminder.last_error %}<small class="reminder-api-error">{{ reminder.last_error }}</small>{% endif %}
+              {% if not whatsapp_api_enabled %}<div class="reminder-status-actions">
+                <form method="post" action="{{ url_for('whatsapp_reminder_status', reminder_id=reminder.id) }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="status-mark" type="submit" name="status" value="reported_sent">Terkirim</button></form>
+                <form method="post" action="{{ url_for('whatsapp_reminder_status', reminder_id=reminder.id) }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="status-mark status-mark-failed" type="submit" name="status" value="reported_failed">Tidak terkirim</button></form>
+              </div>{% endif %}
+            </td>
+            <td><div class="reminder-row-actions">
+              {% if whatsapp_api_enabled %}{% if reminder.status in ('pending', 'failed', 'missed', 'reported_sent', 'reported_failed') %}<form method="post" action="{{ url_for('whatsapp_reminder_send', reminder_id=reminder.id) }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="primary reminder-send" type="submit">Kirim sekarang via API</button></form>{% endif %}
+              {% else %}<a class="primary reminder-send" href="{{ reminder.whatsapp_url }}" target="_blank" rel="noopener noreferrer">Buka WhatsApp &amp; kirim</a>{% endif %}
+              <form method="post" action="{{ url_for('whatsapp_reminder_delete', reminder_id=reminder.id) }}" data-confirm="Hapus jadwal pesan ini?"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="delete" type="submit">Hapus</button></form></div></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="reminder-empty"><span class="module-empty-icon" aria-hidden="true">&#128172;</span><h3>Belum ada jadwal pesan</h3><p>Isi formulir di atas untuk membuat jadwal WhatsApp pertama.</p></div>
+    {% endif %}
+  </section>
+</section>
+<script src="{{ url_for('static', filename='reminders.js') }}" defer></script>

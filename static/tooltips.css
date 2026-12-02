@@ -1,0 +1,8 @@
+.sig-tooltip { position: fixed; inset: auto; z-index: 10000; width: max-content; max-width: min(300px, calc(100vw - 24px)); margin: 0; padding: 11px 14px; border: 1px solid #ffffff1a; border-radius: 10px; background: #30363e; color: #fff; box-shadow: 0 8px 26px #17202a26; font-family: inherit; font-size: 12px; font-weight: 450; line-height: 1.65; text-align: left; white-space: normal; overflow-wrap: break-word; }
+.sig-tooltip[hidden] { display: none; }
+.sig-tooltip::backdrop { background: transparent; pointer-events: none; }
+.ui-help-button { display: inline-grid; place-items: center; flex-shrink: 0; width: 30px; height: 30px; padding: 0; border: 1px solid #dce1e4; border-radius: 50%; background: #fff; color: #68737e; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ui-help-button:hover { border-color: #aab3bc; background: #f3f5f6; color: #303b45; }
+.ui-help-button:focus-visible { outline: 2px solid #768492; outline-offset: 3px; }
+@keyframes sig-tooltip-appear { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) { .sig-tooltip:popover-open, .sig-tooltip:not([popover]):not([hidden]) { animation: sig-tooltip-appear .14s ease-out; } }

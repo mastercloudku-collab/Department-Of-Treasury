@@ -1,0 +1,183 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='data-selection.css') }}">{% if page == 'action_prognose' %}<link rel="stylesheet" href="{{ url_for('static', filename='action-prognose.css') }}">{% endif %}
+{% macro data_filter_fields() %}{% for name, values in data_view.filter_values.items() %}{% for value in values %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}{% endfor %}{% endmacro %}
+{% set sap_table = page in ['fbl5n_open_item', 'fbl5n_all_item'] %}
+{% macro sap_column_class(column) -%}
+  {%- set key = column|lower|replace(' ', '')|replace('.', '') -%}
+  {%- if 'amount' in key or key in ['current', '1-45', '46-135', '136-365', '>365', 'total', 'nominal'] -%}sap-col-amount
+  {%- elif key in ['documenttype', 'doctype'] -%}sap-col-type
+  {%- elif 'date' in key or 'tanggal' in key or key in ['clearingdocument', 'baselinepaymentdte', 'jatuhtempo'] -%}sap-col-date
+  {%- elif 'name' in key or 'nama' in key or 'project' in key or key == 'group' -%}sap-col-name
+  {%- elif key in ['text', 'materialdescription', 'keterangan'] -%}sap-col-text
+  {%- else -%}sap-col-value{%- endif -%}
+{%- endmacro %}
+{% if data_view.quality %}
+<section class="data-quality-banner" id="data-quality-summary" role="status">
+  <span class="data-quality-icon" aria-hidden="true">!</span><div><h2>{{ data_view.quality.title }}</h2><p>{{ data_view.count }} baris cocok dengan pemeriksaan ini. {% if data_view.quality.summary %}{{ data_view.quality.summary }}{% else %}Tanggal bermasalah: {{ data_view.quality.date_count }} · Nominal bermasalah: {{ data_view.quality.amount_count }}. Klik Edit untuk memperbaiki kolom yang ditandai.{% endif %}</p><p class="small">Daftar mengikuti sumber notifikasi. Setelah diperbaiki, baris yang sudah valid otomatis keluar dari daftar.</p></div><a class="outline" href="{{ url_for('index', page=page) }}">Lihat semua data</a>
+  {% if data_view.quality.mode.startswith('customer') %}<nav class="data-quality-tabs" aria-label="Jenis masalah data">{% for issue, title in [('customer', 'Semua masalah'), ('customer_date', 'Tanggal'), ('customer_amount', 'Nominal')] %}<a href="{{ url_for('index', page=page, data_issue=issue, _anchor='data-quality-summary') }}" {{ 'aria-current=page' if data_view.quality.mode == issue else '' }}>{{ title }}</a>{% endfor %}</nav>{% endif %}
+</section>
+{% endif %}
+{% if data_view.quality %}<details class="data-quality-upload"><summary>Upload data atau unduh template</summary>{% endif %}
+{% if page == 'salin_text_dokumen_bank' %}<p class="small">Contoh format: Kode B5; Name Incoming SWIFT Header 5; Text F01BMRIIDJAX1070000000000.</p>{% endif %}
+{% if page == 'salin_text_dokumen_bank' and not g.read_only %}
+<section class="panel data-upload-panel bank-text-scan-panel" aria-labelledby="bank-text-scan-title">
+  <div><h2 id="bank-text-scan-title">Pindai PDF Dokumen Bank</h2><p class="small">Unggah PDF hasil scan atau PDF digital. Sistem membaca semua halaman dan menambahkan setiap kode, nama field, serta teks yang ditemukan ke tabel ini. PDF diproses di server aplikasi.</p></div>
+  <form method="post" action="{{ url_for('data_bank_text_scan', dataset=page) }}" enctype="multipart/form-data" class="excel-upload-form" data-bank-scan-form data-progress-url="{{ url_for('data_bank_text_scan_progress', dataset=page, scan_id='SCAN_ID') }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <input type="hidden" name="q" value="{{ query }}">
+    <input type="hidden" name="scan_id" value="">
+    <label class="file-label"><span class="sr-only">Pilih PDF Dokumen Bank</span><input type="file" name="pdf_file" accept="application/pdf,.pdf" required aria-label="Pilih PDF Dokumen Bank"></label>
+    <button class="primary" type="submit" data-bank-scan-submit>Pindai dan masukkan ke tabel</button>
+  </form>
+  <div class="bank-scan-progress" data-bank-scan-progress hidden>
+    <div class="bank-scan-progress-meter"><progress max="100" value="0" aria-label="Progres pemindaian PDF"></progress><strong data-bank-scan-percent>0%</strong></div>
+    <p data-bank-scan-message role="status" aria-live="polite">Menunggu PDF.</p>
+  </div>
+  <p class="small">Maksimal 10 MB dan 20 halaman per PDF. Baris yang sama tidak akan ditambahkan dua kali.</p>
+</section>
+{% endif %}
+<section class="panel data-upload-panel" aria-labelledby="upload-title">
+  <div><h2 id="upload-title">Upload Excel</h2><p class="small">Pilih hingga 10 file sekaligus (.xlsx / .xls). Maksimal 10 MB dan 10.000 baris per file. Sheet pertama yang berisi data akan dibaca.</p></div>
+  <form method="post" action="{{ url_for('data_upload', dataset=page) }}" enctype="multipart/form-data" class="excel-upload-form">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    {{ data_filter_fields() }}<input type="hidden" name="q" value="{{ query }}">
+    {% if page == 'fbl5n_open_item' %}<label class="field snapshot-upload-date">Tanggal snapshot (jika tidak ada di Excel)<input type="date" name="snapshot_date" aria-label="Tanggal snapshot OPEN ITEM"></label>{% endif %}
+    <label class="file-label"><span class="sr-only">File Excel</span><input type="file" name="excel_file" accept=".xlsx,.xls" multiple required aria-label="File Excel"></label>
+    <button class="primary" type="submit">Upload Excel</button>
+    <a class="outline" href="{{ url_for('data_excel', dataset=page, template=1) }}">Unduh template</a>
+  </form>
+  <div class="data-upload-files" hidden aria-live="polite"><strong class="data-upload-files-count"></strong><ul class="data-upload-files-list"></ul></div>
+  <p class="upload-help">Baris pertama berisi nama kolom. Saat tabel masih kosong, header upload menentukan kolom; setelah ada data, gunakan header yang sama. Upload menambahkan baris dan data lama tetap tersimpan.</p>
+  <p class="small">Gunakan Ctrl atau Shift untuk memilih beberapa file. Semua file harus valid agar upload disimpan. Hindari memilih ulang file yang sudah diunggah agar data tidak terduplikasi.</p>
+  {% if page == 'fbl5n_open_item' %}<p class="small">Isi Tanggal Penarikan SAP di setiap baris template agar saldo snapshot per akhir bulan dapat dipisahkan. Jika file tidak memiliki kolom tersebut, isi tanggal snapshot di atas; tanggal itu akan diterapkan ke seluruh baris upload.</p>{% else %}<p class="small">Unduh template untuk halaman ini, isi sheet Data mulai baris 2, lalu upload kembali. Panduan pengisian tersedia di sheet Petunjuk.</p>{% endif %}
+</section>
+{% if data_view.quality %}</details>{% endif %}
+{% if page == 'action_prognose' %}
+<section class="panel action-manual-panel" id="data-form" aria-labelledby="action-manual-title">
+  <div class="panel-head"><div><h2 id="action-manual-title">Input manual seperti Excel</h2><p class="small">Isi beberapa baris sekaligus. Baris kosong tidak akan disimpan.</p></div><button type="button" class="outline" id="action-add-row">+ Tambah baris</button></div>
+  <form method="post" action="{{ url_for('data_add', dataset=page) }}" id="action-manual-form">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="schema_revision" value="{{ data_view.revision }}"><input type="hidden" name="q" value="{{ query }}"><input type="hidden" name="manual_row_count" id="action-manual-row-count" value="5">
+    {{ data_filter_fields() }}
+    <div class="action-manual-scroll"><table class="action-manual-table"><thead><tr><th>No.</th><th>Tahun</th><th>Bulan</th><th>Grup</th><th>Customer / Soldto</th><th>Action</th><th>Prognose</th><th></th></tr></thead><tbody id="action-manual-rows">
+      {% for row_index in range(5) %}<tr data-row-index="{{ row_index }}"><td class="action-row-number">{{ row_index + 1 }}</td><td><input name="manual_field_{{ row_index }}_0" type="number" min="1900" max="9999" step="1" placeholder="2026"></td><td><select name="manual_field_{{ row_index }}_1"><option value="">Pilih bulan</option>{% for month in ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'] %}<option value="{{ month }}">{{ month }}</option>{% endfor %}</select></td><td><select name="manual_field_{{ row_index }}_2"><option value="">Pilih grup</option>{% for group in data_view.manual_group_options %}<option value="{{ group }}">{{ group }}</option>{% endfor %}</select></td><td><select name="manual_field_{{ row_index }}_3"><option value="">Pilih customer</option>{% for option in data_view.manual_customer_options %}<option value="{{ option.value }}">{{ option.label }}</option>{% endfor %}</select></td><td><input name="manual_field_{{ row_index }}_4" type="text" maxlength="2000" placeholder="Action manual"></td><td><input name="manual_field_{{ row_index }}_5" type="number" inputmode="decimal" step="any" placeholder="0"></td><td><button type="button" class="delete action-remove-row" aria-label="Hapus baris {{ row_index + 1 }}">Hapus</button></td></tr>{% endfor %}
+    </tbody></table></div>
+    <div class="modal-actions"><button class="primary" type="submit">Simpan semua baris</button><span class="small" id="action-manual-status">5 baris input tersedia</span></div>
+  </form>
+</section>
+{% elif data_view.show_form and page not in ('ics_register', 'routing_tanda_tangan') %}
+<section class="panel data-form-panel {{ 'letter-number-form-panel' if page == 'buat_nomor_surat' }}" id="data-form" aria-labelledby="data-form-title">
+  <h2 id="data-form-title">{{ 'Edit data' if data_view.editing else 'Tambah data' }}</h2>
+  <form class="{{ 'letter-number-form' if page == 'buat_nomor_surat' }}" method="post" action="{{ url_for('data_edit', dataset=page, item_id=data_view.form.id) if data_view.editing else url_for('data_add', dataset=page) }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="schema_revision" value="{{ data_view.revision }}"><input type="hidden" name="q" value="{{ query }}">
+    {{ data_filter_fields() }}
+    {% if data_view.editing %}<input type="hidden" name="version" value="{{ data_view.form.version }}">{% endif %}
+    <div class="form-grid">
+      {% for column in data_view.columns %}{% set value = data_view.form['values'][loop.index0]|cell_display %}<label class="field {{ 'data-field-problem' if data_view.issue_form and loop.index0 in data_view.issue_form.fields else '' }} {{ 'letter-number-hidden' if page == 'buat_nomor_surat' and column == 'No.' }}">{{ column }}{% if page == 'action_prognose' and column|upper == 'BULAN' %}<select name="field_{{ loop.index0 }}" {% if loop.first %}autofocus{% endif %}><option value="">Pilih bulan</option>{% for month in ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'] %}<option value="{{ month }}" {% if value|upper == month %}selected{% endif %}>{{ month }}</option>{% endfor %}{% if value and value|upper not in ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI', 'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'] %}<option value="{{ value }}" selected>{{ value }}</option>{% endif %}</select>{% elif page == 'buat_nomor_surat' and column == 'Description' %}<select id="data-field-{{ loop.index0 }}" name="field_{{ loop.index0 }}" required><option value="">Pilih Description</option>{% for source in letter_number_sources %}<option value="{{ source.fields.get('Description', '') }}" data-source-fields="{{ source.fields|tojson|forceescape }}" {% if value == source.fields.get('Description', '') or (not data_view.editing and loop.first) %}selected{% endif %}>{{ source.fields.get('Description', '') }}</option>{% endfor %}</select>{% elif page == 'buat_nomor_surat' and column in ['Work Unit', 'Classification'] %}<select id="data-field-{{ loop.index0 }}" name="field_{{ loop.index0 }}" required><option value="">Pilih {{ column }}</option>{% for option in letter_number_options.get(column, []) %}<option value="{{ option.value }}" {% if value == option.value %}selected{% endif %}>{{ option.label }}</option>{% endfor %}</select>{% else %}<input type="{{ 'date' if column == 'Tanggal Scanner' or column in ['Tanggal Penarikan SAP', 'Tanggal Penarikan'] or (page == 'database_nomor_surat' and column in ['Tanggal Update', 'Date']) or (page == 'buat_nomor_surat' and column == 'Date') or (page == 'ics_register' and column in ['Tanggal Pajak', 'Jatuh Tempo', 'Tgl Pengiriman Fisik / SoftFile Dokumen']) else 'number' if page == 'action_prognose' and column|upper == 'TAHUN' else 'text' }}" {% if page == 'action_prognose' and column|upper == 'TAHUN' %}min="1900" max="9999" step="1"{% endif %} {% if page == 'action_prognose' and column|upper == 'PROGNOSE' %}inputmode="decimal" placeholder="Contoh: 1000000000"{% endif %} id="data-field-{{ loop.index0 }}" name="field_{{ loop.index0 }}" value="{{ value }}" maxlength="2000" {% if page == 'buat_nomor_surat' and column in ['Type', 'Title', 'Date', 'To'] %}required{% endif %} {% if (data_view.issue_form and data_view.issue_form.column == loop.index0) or (not data_view.issue_form and loop.first and not (page == 'buat_nomor_surat' and column == 'No.')) %}autofocus{% endif %}>{% endif %}{% if data_view.issue_form and loop.index0 in data_view.issue_form.fields %}<small class="data-field-explanation">Nilai sumber: {{ value or '(kosong)' }}. Perbaiki kolom ini sebelum menyimpan.</small>{% endif %}</label>{% endfor %}
+    </div>
+    <div class="modal-actions"><a class="outline" href="{{ url_for('index', page=page, q=query, **data_view.filter_values) }}">Batal</a><button class="primary" type="submit">{{ 'Simpan perubahan' if data_view.editing else 'Simpan data' }}</button></div>
+  </form>
+</section>
+{% endif %}
+<section class="panel table-panel data-table-panel {{ 'sap-data-panel' if sap_table }}" aria-labelledby="data-table-title" data-data-selection data-dataset="{{ page }}" data-query="{{ query }}" data-filter-query="{{ data_view.filter_query }}" data-total="{{ data_view.count }}" data-revision="{{ data_view.revision }}" data-csrf="{{ session.csrf }}" data-selection-url="{{ url_for('data_selection', dataset=page) }}" data-excel-url="{{ url_for('data_selection_excel', dataset=page) }}" data-pdf-url="{{ url_for('data_selection_pdf', dataset=page) }}" data-print-url="{{ url_for('data_pdf', dataset=page, q=query, **data_view.filter_values) if page == 'database_kpi_penerimaan' else '' }}" data-delete-url="{{ url_for('data_selection_delete', dataset=page) }}">
+  <div class="panel-head"><div><h2 id="data-table-title">Daftar data</h2><span class="small">{{ data_view.total }} baris tersimpan · {{ data_view.columns|length }} kolom</span></div><div class="table-actions">{% if page == 'routing_tanda_tangan' %}<button type="button" class="primary" id="signature-routing-add-row">+ Tambah baris</button>{% endif %}
+    <form method="get" class="filter-form"><input type="hidden" name="page" value="{{ page }}">{{ data_filter_fields() }}<input class="search" name="q" value="{{ query }}" placeholder="Cari di semua kolom…" aria-label="Cari data"><button class="outline">Cari</button>{% if query and not data_view.filters %}<a class="outline" href="{{ url_for('index', page=page) }}">Reset</a>{% endif %}</form>
+    <a class="outline" href="{{ url_for('data_excel', dataset=page, q=query, **data_view.filter_values) }}">↓ Download Excel</a>
+    {% if page == 'database_kpi_penerimaan' %}<a class="outline" href="{{ url_for('data_pdf', dataset=page, q=query, **data_view.filter_values) }}" target="_blank" rel="noopener">Lihat PDF</a><button type="button" class="outline data-print-pdf">Cetak PDF</button>{% else %}<a class="outline" href="{{ url_for('data_pdf', dataset=page, q=query, **data_view.filter_values) }}" target="_blank" rel="noopener">Cetak PDF</a>{% endif %}{% if page == 'ics_register' %}<button class="primary ics-register-save-top" type="submit" form="ics-register-inline-form">Simpan</button>{% endif %}
+  </div></div>
+  {% if page == 'database_kpi_penerimaan' %}
+  <form method="get" action="{{ url_for('index') }}" class="data-list-filters kpi-database-filters" aria-label="Filter Data base KPI Penerimaan">
+    <input type="hidden" name="page" value="{{ page }}"><input type="hidden" name="q" value="{{ query }}">
+    <div class="data-list-filter kpi-month-control">
+      <label for="kpi-filter-month">Filter bulan</label>
+      <select id="kpi-filter-month" name="kpi_month"><option value="">Semua bulan</option>{% for month in data_view.kpi_filter.months %}<option value="{{ month.value }}" {% if month.value == data_view.kpi_filter.selected_month %}selected{% endif %}>{{ month.label }}</option>{% endfor %}</select>
+    </div>
+    <div class="data-list-filter kpi-column-control">
+      <label for="kpi-filter-field">Kolom filter</label>
+      <select id="kpi-filter-field" name="kpi_filter_field">{% for field in data_view.kpi_filter.fields %}<option value="{{ field.value }}" {% if field.value == data_view.kpi_filter.selected_field %}selected{% endif %}>{{ field.label }}</option>{% endfor %}</select>
+    </div>
+    <div class="data-list-filter kpi-values-control">
+      <span id="kpi-filter-values-label">Daftar nilai</span>
+      <details class="data-filter-picker kpi-filter-picker">
+        <summary aria-labelledby="kpi-filter-values-label kpi-filter-values-summary"><span id="kpi-filter-values-summary">{% if data_view.kpi_filter.selected_values and data_view.kpi_filter.selected_values|length < data_view.kpi_filter['values']|length %}{{ data_view.kpi_filter.selected_values|length }} dipilih{% else %}Semua nilai ({{ data_view.kpi_filter['values']|length }}){% endif %}</span></summary>
+        <div class="data-filter-menu" role="group" aria-labelledby="kpi-filter-values-label">
+          <div class="kpi-filter-menu-actions"><button type="button" class="outline kpi-filter-select-all">Pilih semua</button><button type="button" class="outline kpi-filter-clear-values">Hapus centang</button></div>
+          <input type="search" class="kpi-filter-option-search" placeholder="Cari nilai dalam daftar" autocomplete="off" aria-label="Cari nilai dalam daftar">
+          {% for option in data_view.kpi_filter['values'] %}<label class="kpi-filter-option"><input type="checkbox" name="kpi_filter_values" value="{{ option.value }}" {% if not data_view.kpi_filter.selected_values or option.value in data_view.kpi_filter.selected_values %}checked{% endif %}><span>{{ option.label }}</span></label>
+          {% else %}<p>Pilih kolom untuk melihat daftar nilai.</p>{% endfor %}
+        </div>
+      </details>
+    </div>
+    <label class="data-list-filter kpi-search-control" for="kpi-filter-search">Pencarian<input id="kpi-filter-search" class="search" name="kpi_filter_search" value="{{ data_view.kpi_filter.search }}" placeholder="Cari pada kolom yang dipilih" autocomplete="off"></label>
+    <div class="data-list-filter-actions"><button class="primary" type="submit">Terapkan filter</button><a class="outline" href="{{ url_for('index', page=page, q=query) }}">Hapus filter</a></div>
+  </form>
+  {% elif data_view.filters %}
+  <form method="get" action="{{ url_for('index') }}" class="data-list-filters" data-filter-count="{{ data_view.filters|length }}" aria-label="Filter {{ pages[page] }}">
+    <input type="hidden" name="page" value="{{ page }}"><input type="hidden" name="q" value="{{ query }}">{% for key, values in data_view.filter_values.items() if key.startswith('issue_') or key == 'data_issue' %}{% for value in values %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}{% endfor %}
+    {% for filter in data_view.filters %}
+    <div class="data-list-filter">
+      <span id="filter-{{ filter.name }}-label">{{ filter.label }}</span>
+      <details class="data-filter-picker">
+        <summary aria-labelledby="filter-{{ filter.name }}-label filter-{{ filter.name }}-summary"><span id="filter-{{ filter.name }}-summary">{{ (filter.selected|length|string ~ ' dipilih') if filter.selected else 'Semua' }}</span></summary>
+        <div class="data-filter-menu" role="group" aria-labelledby="filter-{{ filter.name }}-label">
+          {% for option in filter.options %}<label><input type="checkbox" name="{{ filter.name }}" value="{{ option.value }}" {% if option.value in filter.selected %}checked{% endif %}><span>{{ option.label }}{% if option.missing %} <small>(tidak tersedia)</small>{% endif %}</span></label>
+          {% else %}<p>{{ 'Belum ada pilihan dari data tersimpan.' if filter.available else 'Kolom belum tersedia pada tabel ini.' }}</p>{% endfor %}
+        </div>
+      </details>
+    </div>
+    {% endfor %}
+    <div class="data-list-filter-actions"><p>Centang satu atau beberapa nilai. Tanpa centang berarti semua nilai.</p><button class="primary" type="submit">Terapkan Filter</button><a class="outline" href="{{ url_for('index', page=page) }}">Reset</a></div>
+  </form>
+  {% endif %}
+  <div class="data-selection-bar" aria-label="Tindakan pada data pilihan" hidden>
+    <strong class="data-selection-count" aria-live="polite">0 baris dipilih</strong>
+    <button type="button" class="outline data-select-all" {% if not data_view.count %}disabled{% endif %}>Pilih semua hasil ({{ data_view.count }})</button>
+    <button type="button" class="outline data-clear-selection" disabled>Batal pilihan</button>
+    <button type="button" class="outline data-export-selection" data-format="excel" disabled>Download Excel pilihan</button>
+    <button type="button" class="outline data-export-selection" data-format="pdf" disabled>Cetak PDF pilihan</button>
+    <button type="button" class="delete data-delete-selection" disabled>Hapus pilihan</button>
+    <p class="data-selection-status small" role="status" aria-live="polite"></p>
+  </div>
+  {% if data_view.date_delete_config %}
+  {% set date_delete = data_view.date_delete_config %}
+  <div class="clearing-date-delete" aria-labelledby="clearing-date-delete-title">
+    <div><h3 id="clearing-date-delete-title">Hapus berdasarkan {{ date_delete.label }}</h3><p class="small">Pilih tanggal untuk melihat jumlah baris yang akan dihapus dari seluruh data {{ pages[page] }}.</p></div>
+    {% if data_view.date_delete_available %}
+    <form method="get" action="{{ url_for('index') }}" class="clearing-date-preview-form">
+      <input type="hidden" name="page" value="{{ page }}">
+      {{ data_filter_fields() }}<input type="hidden" name="q" value="{{ query }}">
+      <label for="{{ date_delete.input_id }}">{{ 'Tanggal ' if page == 'fbl5n_open_item' else '' }}{{ date_delete.label }}</label>
+      <select id="{{ date_delete.input_id }}" name="{{ date_delete.query }}" required {% if not data_view.date_delete_dates %}disabled{% endif %}>
+        <option value="">{{ 'Pilih tanggal dari daftar' if data_view.date_delete_dates else 'Belum ada tanggal tersedia' }}</option>
+        {% for option in data_view.date_delete_dates %}<option value="{{ option.value }}" {% if option.value == data_view.date_delete_date %}selected{% endif %}>{{ option.label }} · {{ option.count }} baris</option>{% endfor %}
+      </select>
+      <button type="submit" class="outline">Lihat jumlah</button>
+    </form>
+    {% if data_view.date_delete_date %}
+      <div class="clearing-date-preview" role="status" aria-live="polite">
+        <span>{{ data_view.date_delete_count|default(0) }} baris cocok dengan tanggal {{ data_view.date_delete_date }}.</span>
+        {% if data_view.date_delete_count and not g.read_only %}
+        <form method="post" action="{{ url_for(date_delete.endpoint) }}" class="delete-form" data-confirm="Hapus {{ data_view.date_delete_count }} baris {{ pages[page] }} dengan {{ date_delete.label }} {{ data_view.date_delete_date }}? Tindakan ini tidak dapat dibatalkan.">
+          <input type="hidden" name="csrf" value="{{ session.csrf }}">
+          <input type="hidden" name="{{ date_delete.field }}" value="{{ data_view.date_delete_date }}">
+          <input type="hidden" name="expected_count" value="{{ data_view.date_delete_count }}">
+          <button class="delete" type="submit">Hapus {{ data_view.date_delete_count }} baris</button>
+        </form>
+        {% endif %}
+      </div>
+    {% endif %}
+    {% else %}<p class="small">Kolom {{ date_delete.label }} tidak ditemukan pada tabel ini.</p>{% endif %}
+  </div>
+  {% endif %}
+  {% if sap_table %}<div class="sap-table-caption"><div><span class="sap-table-dot" aria-hidden="true"></span><strong>Rincian transaksi</strong><span class="sap-table-page-count">{{ data_view.rows|length }} baris di halaman ini</span></div><span class="sap-table-scroll-hint"><span aria-hidden="true">?</span> Geser untuk melihat seluruh kolom</span></div>{% endif %}
+  {% if page == 'routing_tanda_tangan' %}<div class="signature-routing-visibility" role="group" aria-label="Pilih grup tanda tangan opsional yang ditampilkan"><span>Tampilkan:</span>{% for signature_group in range(1, 11) %}<button type="button" class="outline signature-routing-toggle" data-signature-toggle="{{ signature_group }}" aria-pressed="{{ 'true' if signature_group <= 3 else 'false' }}">Opsional {{ signature_group }}</button>{% endfor %}</div>{% endif %}<div class="table-scroll {{ 'sap-table-scroll' if sap_table }}" tabindex="0" role="region" aria-label="Tabel {{ pages[page] }}"><table class="{{ 'sap-data-table' if sap_table }} {{ 'nomor-surat-table' if page in ['database_nomor_surat', 'buat_nomor_surat'] }} {{ 'signature-routing-table' if page == 'routing_tanda_tangan' }}"><thead>{% if page == 'routing_tanda_tangan' %}<tr><th scope="col" class="data-select-cell" rowspan="2"><input type="checkbox" class="data-select-page" aria-label="Pilih semua hasil pencarian, termasuk halaman lain" {% if not data_view.count %}disabled{% endif %}></th><th scope="col" rowspan="2">No.</th>{% for column in data_view.table_columns[:5] %}<th scope="col" rowspan="2">{{ column }}</th>{% endfor %}<th scope="colgroup" colspan="5">Tanda tangan Pengirim</th>{% for signature_group in range(1, 11) %}<th scope="colgroup" data-signature-group-header="{{ signature_group }}" colspan="5">Tanda tangan Optional {{ signature_group }}</th>{% endfor %}<th scope="col" rowspan="2">Tindakan</th></tr><tr>{% for label in ['Nama', 'Jabatan', 'No. Hp', 'Email', 'Alamat'] %}<th scope="col">{{ label }}</th>{% endfor %}{% for signature_group in range(1, 11) %}{% for label in ['Nama', 'Jabatan', 'No. Hp', 'Email', 'Alamat'] %}<th scope="col" data-signature-optional-group="{{ signature_group }}">{{ label }}</th>{% endfor %}{% endfor %}</tr>{% else %}<tr><th scope="col" class="data-select-cell"><input type="checkbox" class="data-select-page" aria-label="Pilih semua hasil pencarian, termasuk halaman lain" {% if not data_view.count %}disabled{% endif %}></th><th scope="col">No.</th>{% for column in data_view.table_columns %}<th scope="col" class="{% if page == 'salin_text_dokumen_bank' %}bank-text-col-{{ column|lower|replace(' ', '-') }} {% endif %}{% if sap_table %}{{ sap_column_class(column) }} {{ 'sap-col-first-date' if loop.first and column|lower == 'tanggal penarikan sap' }}{% endif %}">{{ column }}</th>{% endfor %}<th scope="col">Tindakan</th></tr>{% endif %}</thead><tbody>
+    {% if page == 'ics_register' %}<tr class="ics-register-inline-row"><td class="data-select-cell"></td><td>Baru</td>{% for column in data_view.columns %}<td><input class="ics-register-inline-input" form="ics-register-inline-form" type="{{ 'date' if column in ['Tanggal Pajak', 'Jatuh Tempo', 'Tgl Pengiriman Fisik / SoftFile Dokumen'] else 'text' }}" name="field_{{ loop.index0 }}" aria-label="{{ column }}" maxlength="2000"></td>{% endfor %}<td><form id="ics-register-inline-form" method="post" action="{{ url_for('data_add', dataset=page) }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="schema_revision" value="{{ data_view.revision }}"><input type="hidden" name="q" value="{{ query }}"><button class="primary ics-register-save" type="submit">Simpan baris</button></form></td></tr>{% endif %}
+    {% if page == 'routing_tanda_tangan' %}<tr class="signature-routing-inline-row"><td class="data-select-cell"></td><td>Baru</td>{% for column in data_view.columns %}<td{% if loop.index0 >= 10 %} data-signature-optional-group="{{ ((loop.index0 - 10) // 5) + 1 }}"{% endif %}><input class="signature-routing-input" form="signature-routing-inline-form" type="text" name="field_{{ loop.index0 }}" aria-label="{{ column }}" placeholder="{{ column }}" maxlength="2000"></td>{% endfor %}<td><form id="signature-routing-inline-form" method="post" action="{{ url_for('data_add', dataset=page) }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="schema_revision" value="{{ data_view.revision }}"><input type="hidden" name="q" value="{{ query }}"><button class="primary" type="submit">Simpan</button></form></td></tr>{% endif %}
+    {% for record in data_view.rows %}{% set evidence = action_prognose_evidence.get(record.id) if page == 'action_prognose' else none %}<tr class="{{ 'data-row-problem' if record.issue else '' }}"><td class="data-select-cell"><input type="checkbox" class="data-select-row" data-id="{{ record.id }}" data-version="{{ record.version }}" aria-label="Pilih baris {{ record.id }}"></td><td>{{ (data_view.number-1)*50 + loop.index }}{% if record.issue %}<span class="data-problem-tag">{{ record.issue.label }}</span>{% endif %}</td>{% for value in record['table_values'] %}<td{% if page == 'routing_tanda_tangan' and loop.index0 >= 10 %} data-signature-optional-group="{{ ((loop.index0 - 10) // 5) + 1 }}"{% endif %} class="data-cell{% if page == 'salin_text_dokumen_bank' %} bank-text-col-{{ data_view.table_columns[loop.index0]|lower|replace(' ', '-') }}{% endif %}{% if record.issue and data_view.table_columns[loop.index0] in record.issue.field_names %} data-cell-problem{% endif %}{% if sap_table %} {{ sap_column_class(data_view.table_columns[loop.index0]) }} {{ 'sap-col-first-date' if loop.first and data_view.table_columns[loop.index0]|lower == 'tanggal penarikan sap' }}{% endif %}">{% if page == 'action_prognose' and data_view.columns[loop.index0] == 'EVIDEN' and evidence %}<a href="{{ url_for('action_prognose_evidence_download', item_id=record.id) }}">{{ evidence.filename }}</a>{% else %}{% if page == 'ics_alamat' %}<div class="ics-alamat-value">{{ value|data_cell_display(data_view.table_columns[loop.index0], data_view.table_columns, record['table_values'], true) }}</div>{% elif page == 'ics_register' %}<div class="ics-register-cell">{{ value|ics_register_cell_display(data_view.table_columns[loop.index0], data_view.table_columns, record['table_values']) }}</div>{% elif sap_table and sap_column_class(data_view.table_columns[loop.index0]) == 'sap-col-type' %}<span class="sap-document-type">{{ value|cell_display }}</span>{% else %}{{ value|data_cell_display(data_view.table_columns[loop.index0], data_view.table_columns, record['table_values'], page not in ['fbl5n_open_item', 'fbl5n_all_item']) }}{% endif %}{% endif %}</td>{% endfor %}<td><div class="row-actions">{% if page == 'action_prognose' %}<form method="post" action="{{ url_for('action_prognose_evidence_upload', item_id=record.id) }}" enctype="multipart/form-data" class="action-evidence-upload"><input type="hidden" name="csrf" value="{{ session.csrf }}"><label class="action-evidence-label">{{ 'Ganti' if evidence else 'Evidence' }}<input type="file" name="evidence_file" required></label><button class="outline" type="submit">Upload</button></form>{% endif %}<a class="outline" href="{{ url_for('index', page=page, edit=record.id, q=query, _anchor=('data-field-' ~ record.issue.column) if record.issue and record.issue.column is not none else 'data-form', **data_view.filter_values) }}" aria-label="Edit baris {{ record.id }}">Edit</a><form method="post" action="{{ url_for('data_delete', dataset=page, item_id=record.id) }}" class="delete-form" data-confirm="Hapus baris data ini? Tindakan ini tidak dapat dibatalkan."><input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="version" value="{{ record.version }}"><input type="hidden" name="q" value="{{ query }}">{{ data_filter_fields() }}<button class="delete" type="submit" aria-label="Hapus baris {{ record.id }}">Hapus</button></form></div></td></tr>
+    {% else %}<tr><td colspan="{{ data_view.table_columns|length + 3 }}"><div class="module-empty"><span class="module-empty-icon" aria-hidden="true">▤</span><h2>{{ 'Tidak ada hasil' if query or data_view.filters_active else 'Belum ada data' }}</h2><p>{{ 'Ubah pilihan filter atau pencarian, lalu terapkan kembali.' if data_view.filters_active else 'Coba kata pencarian lain.' if query else 'Isi baris input di atas atau upload file Excel untuk mulai.' if page == 'ics_register' else 'Upload file Excel atau klik Tambah data untuk memulai.' }}</p></div></td></tr>{% endfor %}
+  </tbody></table></div>
+  <div class="table-footer"><span>{{ data_view.count }} hasil · Halaman {{ data_view.number }} dari {{ data_view.page_count }}</span><div class="pagination">{% if data_view.number > 1 %}<a class="outline" href="{{ url_for('index', page=page, q=query, p=data_view.number-1, **data_view.filter_values) }}">← Sebelumnya</a>{% endif %}{% if data_view.number < data_view.page_count %}<a class="outline" href="{{ url_for('index', page=page, q=query, p=data_view.number+1, **data_view.filter_values) }}">Berikutnya →</a>{% endif %}</div></div>
+</section>
+<p class="data-export-note">Download Excel dan PDF mengikuti hasil pencarian{% if data_view.filters %} dan filter{% endif %}, termasuk halaman lain. PDF maksimal 2.000 baris; tabel lebar dibagi menjadi beberapa bagian kolom.</p>
+<script src="{{ url_for('static', filename='data-selection.js') }}" defer></script>
+{% if page == 'action_prognose' %}<script src="{{ url_for('static', filename='action-prognose.js') }}" defer></script>{% endif %}
+{% if page == 'buat_nomor_surat' %}<script src="{{ url_for('static', filename='letter-numbering.js', v=5) }}" defer></script>{% endif %}
+{% if page == 'routing_tanda_tangan' %}<script src="{{ url_for('static', filename='routing-signature.js', v=2) }}" defer></script>{% endif %}

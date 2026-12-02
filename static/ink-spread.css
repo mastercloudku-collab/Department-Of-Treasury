@@ -1,0 +1,8 @@
+.sig-ink-button { isolation: isolate; }
+.sig-ink-positioned { position: relative; }
+.sig-ink-button.sig-ink-active { color: #fff !important; }
+.sig-ink-button.sig-ink-active > :not(.sig-ink-layer) { color: inherit; }
+.sig-ink-layer { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.sig-ink-drop { position: absolute; border-radius: 50%; background: var(--sig-ink-color, #4058e8); pointer-events: none; }
+.sig-ink-button:is(.delete, .danger, [data-delete-row]) { --sig-ink-color: #b72e43; }
+@media print { .sig-ink-layer { display: none; } }

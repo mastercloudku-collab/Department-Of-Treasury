@@ -1,0 +1,7 @@
+.device-auth-page { min-height: 100vh; padding: 24px 16px; }
+.device-auth-card { width: min(100%, 480px); margin: 5vh auto 0; padding: 24px; }
+.device-auth-card p, .device-auth-card details { margin: 12px 0; }
+.device-auth-card summary { cursor: pointer; }
+.device-auth-card input { width: 100%; }
+.device-auth-card code { overflow-wrap: anywhere; user-select: all; }
+.device-auth-card [hidden] { display: none; }

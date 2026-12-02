@@ -1,0 +1,122 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='outstanding-charts.css') }}">
+{% macro arrow_value(value, direction) -%}<td class="outstanding-trend-{{ direction or 'none' }}">{% if direction %}<span class="outstanding-trend-icon" aria-hidden="true">{{ '▲' if direction == 'up' else '▼' if direction == 'down' else '●' }}</span>{% endif %}{{ value }}</td>{%- endmacro %}
+<section class="outstanding-136" aria-labelledby="outstanding-136-title">
+  <div class="outstanding-136-heading">
+    <div>
+      <p class="outstanding-136-kicker">PROFILE OUTSTANDING PIUTANG &gt; 136 HARI</p>
+      <h2 id="outstanding-136-title">DIRECT SELLING ONLY</h2>
+      <p>Sumber: FBL5N OPEN ITEM{% if outstanding_136.snapshot_date %} · snapshot {{ outstanding_136.snapshot_date.strftime('%d-%m-%Y') }}{% endif %}</p>
+    </div>
+    <form method="get" action="{{ url_for('index') }}" class="outstanding-136-period">
+      <input type="hidden" name="page" value="outstanding_136">
+      <label for="outstanding-period">Bulan</label>
+      <select id="outstanding-period" name="outstanding_period" {% if not outstanding_136.periods %}disabled{% endif %}>
+        {% for period in outstanding_136.periods %}<option value="{{ period }}" {% if period == outstanding_136.period %}selected{% endif %}>{{ ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][period[5:]|int - 1] }}-{{ period[2:4] }}</option>{% endfor %}
+      </select>
+      <button class="primary" type="submit" {% if not outstanding_136.periods %}disabled{% endif %}>Tampilkan</button>
+    </form>
+    <div class="outstanding-136-actions" aria-label="Lihat, cetak, atau unduh laporan">
+      <a class="outline" href="{{ url_for('outstanding_136_view_pdf', outstanding_period=outstanding_136.period) }}" target="_blank" rel="noopener">Lihat PDF A4</a>
+      <button class="outline" id="print-report" type="button">Cetak A4</button>
+      <a class="primary" href="{{ url_for('outstanding_136_download_pdf', outstanding_period=outstanding_136.period) }}">Unduh PDF A4</a>
+    </div>
+  </div>
+
+  <p class="outstanding-136-unit">IDR Miliar · format 0,000</p>
+  {% if not outstanding_136.source_rows %}
+  <p class="outstanding-136-message">Belum ada data FBL5N OPEN ITEM. Impor file sumber melalui menu DATA BASE.</p>
+  {% elif not outstanding_136.snapshot_ready %}
+  <p class="outstanding-136-message">Kolom tanggal snapshot (Clearing Document) tidak ditemukan di FBL5N OPEN ITEM.</p>
+  {% elif not outstanding_136.amount_ready %}
+  <p class="outstanding-136-message">Kolom Amount in local currency tidak ditemukan di FBL5N OPEN ITEM.</p>
+  {% elif not outstanding_136.rows %}
+  <p class="outstanding-136-message">Tidak ada saldo outstanding yang dapat dihitung untuk periode ini.</p>
+  {% else %}
+  <section class="outstanding-visuals" id="outstanding-visuals" aria-label="Ringkasan outstanding">
+    <div class="outstanding-metrics">
+      <article><span>Outstanding &gt;136 hari</span><strong data-outstanding-metric="outstanding">{{ outstanding_136.totals.profile[2] }}</strong><small>IDR miliar · {{ outstanding_136.period_label }}</small></article>
+      <article><span>Rasio terhadap total piutang neto</span><strong data-outstanding-metric="share">—</strong><small>Total saldo: {{ outstanding_136.totals.amounts.total }} miliar</small></article>
+      <article><span>Perubahan bulan ke bulan</span><strong data-outstanding-metric="mom">{{ outstanding_136.totals.mom }}</strong><small>{{ outstanding_136.totals.mom_percent if outstanding_136.totals.mom_percent is not none else '—' }}{% if outstanding_136.totals.mom_percent is not none %}%{% endif %} · {{ outstanding_136.compare_labels[2] }} vs {{ outstanding_136.compare_labels[1] }}</small></article>
+      <article><span>Perubahan tahun ke tahun</span><strong data-outstanding-metric="yoy">{{ outstanding_136.totals.yoy }}</strong><small>{{ outstanding_136.totals.yoy_percent if outstanding_136.totals.yoy_percent is not none else '—' }}{% if outstanding_136.totals.yoy_percent is not none %}%{% endif %} · {{ outstanding_136.compare_labels[2] }} vs {{ outstanding_136.compare_labels[0] }}</small></article>
+    </div>
+    <section class="outstanding-conclusions" aria-labelledby="outstanding-conclusions-title">
+      <h3 id="outstanding-conclusions-title">KESIMPULAN OUTSTANDING &gt; 136 HARI</h3>
+      <div class="outstanding-conclusion-grid">
+        <article class="outstanding-conclusion-card">
+          <span>Saldo outstanding saat ini</span>
+          <strong>{{ outstanding_136.totals.profile[2] }} <small>IDR Miliar</small></strong>
+          <p>Per {{ outstanding_136.compare_labels[2] }}. Nilai mencakup bucket 136–365 hari dan &gt;365 hari.</p>
+        </article>
+        <article class="outstanding-conclusion-card {% if outstanding_136.totals.mom_percent is not none and outstanding_136.totals.mom_percent > 0 %}is-increase{% elif outstanding_136.totals.mom_percent is not none and outstanding_136.totals.mom_percent < 0 %}is-decrease{% endif %}">
+          <span>Perubahan bulan ke bulan</span>
+          {% if outstanding_136.totals.mom_percent is not none %}
+          <strong>{{ 'Naik' if outstanding_136.totals.mom_percent > 0 else 'Turun' if outstanding_136.totals.mom_percent < 0 else 'Tetap' }} {{ outstanding_136.totals.mom_percent|abs }}%</strong>
+          <p>Selisih {{ outstanding_136.totals.mom }} IDR Miliar dari {{ outstanding_136.compare_labels[1] }} ke {{ outstanding_136.compare_labels[2] }}.</p>
+          {% elif outstanding_136.totals.mom != '—' %}
+          <strong>{{ outstanding_136.totals.mom }} <small>IDR Miliar</small></strong>
+          <p>Selisih dibanding {{ outstanding_136.compare_labels[1] }}. Persentase belum dapat dihitung karena saldo pembanding nol.</p>
+          {% else %}<strong>Belum tersedia</strong><p>Data pembanding bulan sebelumnya belum lengkap.</p>{% endif %}
+        </article>
+        <article class="outstanding-conclusion-card {% if outstanding_136.totals.yoy_percent is not none and outstanding_136.totals.yoy_percent > 0 %}is-increase{% elif outstanding_136.totals.yoy_percent is not none and outstanding_136.totals.yoy_percent < 0 %}is-decrease{% endif %}">
+          <span>Perubahan tahun ke tahun</span>
+          {% if outstanding_136.totals.yoy_percent is not none %}
+          <strong>{{ 'Naik' if outstanding_136.totals.yoy_percent > 0 else 'Turun' if outstanding_136.totals.yoy_percent < 0 else 'Tetap' }} {{ outstanding_136.totals.yoy_percent|abs }}%</strong>
+          <p>Selisih {{ outstanding_136.totals.yoy }} IDR Miliar dari {{ outstanding_136.compare_labels[0] }} ke {{ outstanding_136.compare_labels[2] }}.</p>
+          {% elif outstanding_136.totals.yoy != '—' %}
+          <strong>{{ outstanding_136.totals.yoy }} <small>IDR Miliar</small></strong>
+          <p>Selisih dibanding {{ outstanding_136.compare_labels[0] }}. Persentase belum dapat dihitung karena saldo pembanding nol.</p>
+          {% else %}<strong>Belum tersedia</strong><p>Data pembanding tahun sebelumnya belum lengkap.</p>{% endif %}
+        </article>
+      </div>
+    </section>
+  </section>
+  <div class="outstanding-136-tables">
+    <div class="outstanding-136-card outstanding-136-aging-card">
+      <h3>Saldo dan Aging per (Group)</h3>
+      <div class="outstanding-136-scroll">
+        <table class="outstanding-136-table">
+          <thead><tr><th scope="col">(Group)</th><th scope="col">TOTAL</th><th scope="col">Current</th><th scope="col">1-45</th><th scope="col">46-135</th><th scope="col">136-365</th><th scope="col">&gt;365</th></tr></thead>
+          <tbody>
+            {% for row in outstanding_136.rows %}<tr data-outstanding-group="{{ loop.index0 }}" tabindex="-1"><th scope="row">{{ row.name }}</th>{% for bucket in ('total','current','0_45','46_135','136_365','over_365') %}<td>{{ row.amounts[bucket] }}</td>{% endfor %}</tr>{% endfor %}
+          </tbody>
+          <tfoot><tr><th scope="row">Grand Total</th>{% for bucket in ('total','current','0_45','46_135','136_365','over_365') %}<td>{{ outstanding_136.totals.amounts[bucket] }}</td>{% endfor %}</tr></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="outstanding-136-card outstanding-136-profile-card">
+      <h3>Outstanding &gt; 136 hari · Perubahan</h3>
+      <div class="outstanding-136-scroll">
+        <table class="outstanding-136-table outstanding-136-profile">
+          <thead><tr><th rowspan="2" scope="col">(Group)</th>{% for label in outstanding_136.compare_labels %}<th rowspan="2" scope="col">{{ label }}</th>{% endfor %}<th colspan="2" scope="colgroup">MoM<small class="outstanding-136-compare-label">Bulan ke bulan: {{ outstanding_136.compare_labels[2] }} vs {{ outstanding_136.compare_labels[1] }}</small></th><th colspan="2" scope="colgroup">YoY<small class="outstanding-136-compare-label">Tahun ke tahun: {{ outstanding_136.compare_labels[2] }} vs {{ outstanding_136.compare_labels[0] }}</small></th></tr><tr><th scope="col">Selisih</th><th scope="col">%</th><th scope="col">Selisih</th><th scope="col">%</th></tr></thead>
+          <tbody>
+            {% for row in outstanding_136.rows %}<tr><th scope="row">{{ row.name }}</th>{% for value in row.profile %}<td>{{ value }}</td>{% endfor %}{{ arrow_value(row.mom, row.mom_direction) }}{{ arrow_value(row.mom_percent ~ '%' if row.mom_percent is not none else '—', row.mom_direction) }}{{ arrow_value(row.yoy, row.yoy_direction) }}{{ arrow_value(row.yoy_percent ~ '%' if row.yoy_percent is not none else '—', row.yoy_direction) }}</tr>{% endfor %}
+          </tbody>
+          <tfoot><tr><th scope="row">Grand Total</th>{% for value in outstanding_136.totals.profile %}<td>{{ value }}</td>{% endfor %}{{ arrow_value(outstanding_136.totals.mom, outstanding_136.totals.mom_direction) }}{{ arrow_value(outstanding_136.totals.mom_percent ~ '%' if outstanding_136.totals.mom_percent is not none else '—', outstanding_136.totals.mom_direction) }}{{ arrow_value(outstanding_136.totals.yoy, outstanding_136.totals.yoy_direction) }}{{ arrow_value(outstanding_136.totals.yoy_percent ~ '%' if outstanding_136.totals.yoy_percent is not none else '—', outstanding_136.totals.yoy_direction) }}</tr></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+  <section class="outstanding-conclusions outstanding-aging-conclusions" aria-labelledby="outstanding-aging-conclusions-title">
+    <h3 id="outstanding-aging-conclusions-title">KESIMPULAN SALDO DAN AGING PIUTANG</h3>
+    <div class="outstanding-conclusion-grid">
+      <article class="outstanding-conclusion-card">
+        <span>Total saldo piutang</span>
+        <strong>{{ outstanding_136.aging_conclusions.total }} <small>IDR Miliar</small></strong>
+        <p>Jumlah saldo seluruh kelompok umur pada {{ outstanding_136.period_label }}.</p>
+      </article>
+      <article class="outstanding-conclusion-card {% if outstanding_136.aging_conclusions.over_136_share is not none and outstanding_136.aging_conclusions.over_136_share >= 50 %}is-increase{% else %}is-decrease{% endif %}">
+        <span>Piutang berumur lebih dari 136 hari</span>
+        <strong>{{ outstanding_136.aging_conclusions.over_136 }} <small>IDR Miliar</small></strong>
+        <p>{% if outstanding_136.aging_conclusions.over_136_share is not none %}{{ outstanding_136.aging_conclusions.over_136_share }}% dari total saldo.{% else %}Persentase dari total saldo belum dapat dihitung.{% endif %} Gabungan bucket 136–365 hari dan &gt;365 hari.</p>
+      </article>
+      <article class="outstanding-conclusion-card">
+        <span>Bucket dengan saldo terbesar</span>
+        <strong>{{ outstanding_136.aging_conclusions.largest_bucket }}</strong>
+        <p>{{ outstanding_136.aging_conclusions.largest_value }} IDR Miliar{% if outstanding_136.aging_conclusions.largest_share is not none %} · {{ outstanding_136.aging_conclusions.largest_share }}% dari total saldo{% endif %}.</p>
+      </article>
+    </div>
+  </section>
+  <p class="outstanding-136-note">Outstanding &gt; 136 hari = saldo pada bucket 136-365 ditambah bucket &gt;365. MoM membandingkan periode pilihan dengan bulan sebelumnya; YoY membandingkan dengan bulan yang sama tahun sebelumnya. Perubahan ditampilkan sebagai selisih nilai dan persentase.</p>
+  {% endif %}
+</section>

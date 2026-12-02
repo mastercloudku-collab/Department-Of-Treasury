@@ -1,0 +1,13 @@
+<section class="global-search-results" aria-labelledby="global-search-title">
+  <div class="global-search-heading"><div><p class="search-kicker">PENCARIAN APLIKASI</p><h2 id="global-search-title">Hasil untuk “{{ global_search_view.query }}”</h2></div><p class="small">{% if global_category == 'all' %}Pencarian mencakup nama menu, data database, dan transaksi.{% else %}Kategori: {{ global_search_categories[global_category] }}.{% endif %}</p></div>
+  {% if global_search_view.pages %}
+  <section class="global-search-section" aria-labelledby="search-pages-title"><h3 id="search-pages-title">Menu aplikasi</h3><div class="global-search-links">{% for item in global_search_view.pages %}<a class="global-search-link" href="{{ url_for('index', page=item.page) }}"><strong>{{ item.title }}</strong><span>Buka menu →</span></a>{% endfor %}</div></section>
+  {% endif %}
+  {% if global_search_view.rows %}
+  <section class="global-search-section" aria-labelledby="search-data-title"><h3 id="search-data-title">Data database <span>({{ global_search_view.total }})</span></h3><div class="global-search-list">{% for row in global_search_view.rows %}<a class="global-search-result" href="{{ url_for('index', page=row.dataset, q=global_search_view.query, edit=row.id) }}#data-form"><strong>{{ row.title }} · Baris {{ row.id }}</strong><span>{% for column, value in row.matches %}<b>{{ column }}:</b> {{ value }}{% if not loop.last %} · {% endif %}{% endfor %}</span><small>Buka dan edit baris →</small></a>{% endfor %}</div>{% if global_search_view.truncated %}<p class="small">Menampilkan 100 hasil pertama. Tambahkan kata kunci untuk mempersempit pencarian.</p>{% endif %}</section>
+  {% endif %}
+  {% if global_search_view.transactions %}
+  <section class="global-search-section" aria-labelledby="search-transactions-title"><h3 id="search-transactions-title">Transaksi <span>({{ global_search_view.transactions|length }})</span></h3><div class="global-search-list">{% for row in global_search_view.transactions %}<a class="global-search-result" href="{{ url_for('index', page='transactions', q=global_search_view.query, period='') }}"><strong>{{ row.description }}</strong><span>{{ row.date }} · {{ row.category }}</span><small>Buka daftar transaksi →</small></a>{% endfor %}</div></section>
+  {% endif %}
+  {% if not global_search_view.pages and not global_search_view.rows and not global_search_view.transactions %}<div class="global-search-empty"><h3>Tidak ada hasil</h3><p>Coba kata kunci lain, seperti nama pelanggan, nomor dokumen, atau nama menu.</p></div>{% endif %}
+</section>

@@ -1,0 +1,88 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='release-payment.css', v=3) }}">
+<section class="release-payment" aria-labelledby="release-payment-title" data-entry-mode="{{ 'true' if request.args.get('new') == '1' else 'false' }}">
+  <div class="release-payment-heading">
+    <div><span class="release-payment-eyebrow">DATA BASE DIRECT SELLING</span><h2 id="release-payment-title">Release Vs Payment</h2>
+      <p>Input realisasi bulanan per Group dan Customer. Nominal diisi dalam IDR Miliar.</p></div>
+    <div class="release-payment-actions no-print">
+      <label class="release-payment-year-picker" for="release-payment-year-filter">Tahun
+        <select id="release-payment-year-filter"><option value="all">Semua tahun</option>{% for year in release_payment_view.years %}<option value="{{ year }}" {% if loop.first %}selected{% endif %}>{{ year }}</option>{% endfor %}</select>
+      </label>
+      <details class="release-payment-filter release-payment-multifilter" id="release-payment-group-filter">
+        <summary><span>Group</span><span data-filter-count>Semua Group</span></summary>
+        <div class="release-payment-filter-menu"><div class="release-payment-filter-options" data-filter-options></div><button type="button" data-clear-filter>Hapus pilihan</button></div>
+      </details>
+      <details class="release-payment-filter release-payment-multifilter" id="release-payment-customer-filter">
+        <summary><span>Customer</span><span data-filter-count>Semua Customer</span></summary>
+        <div class="release-payment-filter-menu"><div class="release-payment-filter-options" data-filter-options></div><button type="button" data-clear-filter>Hapus pilihan</button></div>
+      </details>
+      <span class="release-payment-unit">Satuan nominal <strong>IDR Miliar</strong></span>
+      {% if not g.read_only %}<button type="button" class="outline" id="release-payment-add">+ Tambah data</button>{% endif %}
+      <a class="outline" href="{{ url_for('release_payment_download') }}">Unduh Excel</a>
+      <button type="button" class="outline" id="release-payment-print">Cetak / Simpan PDF</button>
+      {% if not g.read_only %}<button type="submit" form="release-payment-form" class="primary">Simpan perubahan</button>{% endif %}
+    </div>
+  </div>
+  <p class="release-payment-formula"><strong>Saldo {{ 'tahun sebelumnya' }}:</strong> saldo awal + total Release − total Payment. Persentase otomatis = (Payment − Release) ÷ Release × 100%; ketik nilai untuk mode manual, lalu kosongkan untuk kembali otomatis. Setelah menyimpan, formulir baru dikosongkan. Pilih Group dan Customer untuk membuka data tersimpan.</p>
+  <form id="release-payment-form" method="post" action="{{ url_for('release_payment_save') }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <div id="release-payment-sheets">
+      {% for record in release_payment_view.records %}
+      {% set index = loop.index0 %}
+      {% set summary = release_payment_view.summaries[loop.index0] %}
+      <article class="release-payment-sheet" data-release-payment-card data-index="{{ index }}" data-year="{{ record.year }}" data-group="{{ record.group|lower }}" data-customer="{{ record.customer|lower }}">
+        <header class="release-payment-card-heading"><span>Release Vs Payment · {{ record.year }}</span>
+          {% if not g.read_only %}<button type="button" class="release-payment-delete">Hapus data</button>{% endif %}
+          <input type="hidden" name="row_id_{{ index }}" value="{{ record.id }}"><input type="hidden" name="version_{{ index }}" value="{{ record.version }}"><input type="hidden" name="report_index" value="{{ index }}">
+        </header>
+        <div class="release-payment-meta">
+          <label>Tahun<input type="number" name="year_{{ index }}" min="1900" max="9999" value="{{ record.year }}" required {% if g.read_only %}disabled{% endif %}></label>
+          <label>Group<input type="text" name="group_{{ index }}" maxlength="160" value="{{ record.group }}" placeholder="Contoh: WITON GROUP" required {% if g.read_only %}disabled{% endif %}></label>
+          <label>Customer<input type="text" name="customer_{{ index }}" maxlength="200" value="{{ record.customer }}" placeholder="Nama Customer" required {% if g.read_only %}disabled{% endif %}></label>
+          <label>Saldo {{ record.year - 1 }}<span class="release-payment-input-wrap"><input type="text" inputmode="decimal" name="opening_{{ index }}" value="{{ record.opening }}" placeholder="0,00" data-opening-balance {% if g.read_only %}disabled{% endif %}><small>IDR Miliar</small></span></label>
+        </div>
+        <div class="release-payment-table-scroll" tabindex="0" role="region" aria-label="Release Vs Payment {{ record.year }} untuk {{ record.customer }}">
+          <table class="release-payment-table"><thead><tr><th scope="col">BULAN</th><th scope="col">RELEASE</th><th scope="col">PAYMENT</th><th scope="col">%</th></tr></thead>
+            <tbody>{% for month_index in range(12) %}{% set month = record.months[month_index] %}
+              <tr><th scope="row">{{ ('Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des')[month_index] }}-{{ '%02d'|format(record.year % 100) }}</th>
+                <td><input type="text" inputmode="decimal" name="release_{{ index }}" value="{{ month.release }}" aria-label="Release {{ ('Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember')[month_index] }} {{ record.year }}" placeholder="—" {% if g.read_only %}disabled{% endif %}></td>
+                <td><input type="text" inputmode="decimal" name="payment_{{ index }}" value="{{ month.payment }}" aria-label="Payment {{ ('Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember')[month_index] }} {{ record.year }}" placeholder="—" {% if g.read_only %}disabled{% endif %}></td>
+                <td><input type="text" inputmode="decimal" name="percent_{{ index }}" value="{{ month.percent }}" aria-label="Persentase {{ ('Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember')[month_index] }} {{ record.year }}" placeholder="—" data-percent-input {% if g.read_only %}disabled{% endif %}></td>
+              </tr>{% endfor %}
+              <tr class="release-payment-total"><th scope="row">TOTAL</th><td data-total-release>{{ summary.total_release }}</td><td data-total-payment>{{ summary.total_payment }}</td><td><span class="release-payment-input-wrap"><input type="text" inputmode="decimal" name="total_percent_{{ index }}" value="{{ record.total_percent }}" aria-label="Persentase total {{ record.year }}" placeholder="—" data-total-percent-input {% if g.read_only %}disabled{% endif %}><small>%</small></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="release-payment-closing"><strong>Saldo {{ record.year }}</strong><span data-closing-balance>{{ summary.closing }}</span><small>IDR Miliar</small></div>
+      </article>
+      {% endfor %}
+    </div>
+    <div id="release-payment-deletions"></div>
+  </form>
+  <p class="release-payment-footnote">Persentase otomatis = (Payment − Release) ÷ Release × 100%; nilai manual tersimpan setelah disimpan. Saldo akhir dihitung otomatis dari saldo awal + total Release − total Payment. Untuk PDF, pilih <strong>Simpan sebagai PDF</strong> pada dialog cetak browser.</p>
+</section>
+<template id="release-payment-template">
+  <article class="release-payment-sheet" data-release-payment-card data-index="__INDEX__" data-year="__YEAR__">
+    <header class="release-payment-card-heading"><span>Release Vs Payment · __YEAR__</span><button type="button" class="release-payment-delete">Hapus data</button>
+      <input type="hidden" name="row_id___INDEX__" value=""><input type="hidden" name="version___INDEX__" value=""><input type="hidden" name="report_index" value="__INDEX__">
+    </header>
+    <div class="release-payment-meta">
+      <label>Tahun<input type="number" name="year___INDEX__" min="1900" max="9999" value="__YEAR__" required></label>
+      <label>Group<input type="text" name="group___INDEX__" maxlength="160" placeholder="Contoh: WITON GROUP" required></label>
+      <label>Customer<input type="text" name="customer___INDEX__" maxlength="200" placeholder="Nama Customer" required></label>
+      <label>Saldo __PREVIOUS_YEAR__<span class="release-payment-input-wrap"><input type="text" inputmode="decimal" name="opening___INDEX__" placeholder="0,00" data-opening-balance><small>IDR Miliar</small></span></label>
+    </div>
+    <div class="release-payment-table-scroll" tabindex="0" role="region" aria-label="Release Vs Payment tahun baru"><table class="release-payment-table"><thead><tr><th scope="col">BULAN</th><th scope="col">RELEASE</th><th scope="col">PAYMENT</th><th scope="col">%</th></tr></thead><tbody>
+      {% for month_index in range(12) %}<tr><th scope="row">{{ ('Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des')[month_index] }}-__YEAR_SHORT__</th><td><input type="text" inputmode="decimal" name="release___INDEX__" placeholder="—" aria-label="Release bulan {{ month_index + 1 }}"></td><td><input type="text" inputmode="decimal" name="payment___INDEX__" placeholder="—" aria-label="Payment bulan {{ month_index + 1 }}"></td><td><input type="text" inputmode="decimal" name="percent___INDEX__" placeholder="—" data-percent-input aria-label="Persentase bulan {{ month_index + 1 }}"></td></tr>{% endfor %}
+      <tr class="release-payment-total"><th scope="row">TOTAL</th><td data-total-release>—</td><td data-total-payment>—</td><td><span class="release-payment-input-wrap"><input type="text" inputmode="decimal" name="total_percent___INDEX__" placeholder="—" aria-label="Persentase total" data-total-percent-input><small>%</small></span></td></tr>
+    </tbody></table></div>
+    <div class="release-payment-closing"><strong>Saldo __YEAR__</strong><span data-closing-balance>—</span><small>IDR Miliar</small></div>
+  </article>
+</template>
+<script src="{{ url_for('static', filename='release-payment.js', v=10) }}" defer></script>
+
+
+
+
+
+
+

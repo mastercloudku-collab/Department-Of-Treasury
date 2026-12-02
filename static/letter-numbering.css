@@ -1,0 +1,174 @@
+/* Numbering workspace: polished cards and a compact, readable register. */
+body.letter-number-page #main-content .content {
+  width: min(100%, 1640px);
+  padding-top: 30px;
+  padding-bottom: 42px;
+}
+
+body.letter-number-page .heading {
+  margin-bottom: 22px;
+  padding: 19px 22px;
+  border: 1px solid #dce9df;
+  border-radius: 15px;
+  background: linear-gradient(120deg, rgb(255 255 255 / 95%), rgb(239 248 241 / 92%));
+  box-shadow: 0 8px 24px rgb(36 75 48 / 7%), inset 0 1px 0 #fff;
+}
+
+body.letter-number-page .heading h1 {
+  margin-bottom: 5px;
+  color: #174d39;
+  font-size: clamp(22px, 2.2vw, 30px);
+  letter-spacing: -.45px;
+}
+
+body.letter-number-page .heading .subtitle {
+  color: #65796d;
+  line-height: 1.6;
+}
+
+body.letter-number-page .heading > .primary {
+  flex: 0 0 auto;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #247553, #15563e);
+  box-shadow: 0 5px 13px rgb(26 88 59 / 18%);
+}
+
+body.letter-number-page .flash {
+  margin: 0 0 12px;
+  border: 1px solid #cce5d2;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgb(30 87 49 / 5%);
+}
+
+body.letter-number-page .data-upload-panel,
+body.letter-number-page .data-form-panel,
+body.letter-number-page .data-table-panel {
+  overflow: hidden;
+  margin-bottom: 18px;
+  border: 1px solid #dbe8df;
+  border-radius: 13px;
+  background: linear-gradient(155deg, rgb(255 255 255 / 96%), rgb(248 251 249 / 94%));
+  box-shadow: 0 8px 24px rgb(35 68 46 / 8%), inset 0 1px 0 #fff;
+}
+
+body.letter-number-page .data-upload-panel { padding: 20px 22px; }
+body.letter-number-page .data-upload-panel h2,
+body.letter-number-page .data-table-panel h2 { color: #244a36; }
+body.letter-number-page .data-upload-panel .small { line-height: 1.65; }
+
+body.letter-number-page .data-upload-panel .excel-upload-form {
+  padding: 10px;
+  border: 1px dashed #cbded0;
+  border-radius: 10px;
+  background: #f7faf8;
+}
+
+body.letter-number-page .data-form-panel { padding: 20px 22px; }
+body.letter-number-page .data-form-panel > h2 { display: block; margin-bottom: 16px; color: #244a36; }
+body.letter-number-page .letter-number-form .form-grid { gap: 15px 20px; }
+
+body.letter-number-page .data-form-panel .field {
+  color: #385345;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+body.letter-number-page .data-form-panel .field input,
+body.letter-number-page .data-form-panel .field select {
+  min-height: 36px;
+  border-color: #d5e3d9;
+  border-radius: 7px;
+  background-color: #fff;
+  box-shadow: inset 0 1px 2px rgb(30 67 42 / 4%);
+  color: #294c39;
+  font-size: 11px;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+
+body.letter-number-page .data-form-panel .field input:focus,
+body.letter-number-page .data-form-panel .field select:focus {
+  border-color: #71a785;
+  outline: 0;
+  box-shadow: 0 0 0 3px rgb(78 143 96 / 13%);
+}
+
+body.letter-number-page .data-form-panel .modal-actions { gap: 9px; }
+body.letter-number-page .data-form-panel .modal-actions .primary { border-radius: 8px; }
+
+body.letter-number-page .data-table-panel { padding-top: 18px; }
+body.letter-number-page .data-table-panel > .panel-head { align-items: flex-start; padding: 0 20px; }
+body.letter-number-page .data-table-panel .table-actions { gap: 8px; }
+body.letter-number-page .data-table-panel .table-scroll { max-height: min(65vh, 700px); }
+body.letter-number-page .data-table-panel table {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+}
+
+body.letter-number-page .data-table-panel thead th,
+body.letter-number-page .data-table-panel tbody td { padding-right: 6px; padding-left: 6px; }
+body.letter-number-page .data-table-panel thead th { white-space: normal; }
+body.letter-number-page .data-table-panel tr > :nth-child(1) { width: 3%; }
+body.letter-number-page .data-table-panel tr > :nth-child(2) { width: 0; }
+body.letter-number-page .data-table-panel tr > :nth-child(3) { width: 17%; }
+body.letter-number-page .data-table-panel tr > :nth-child(4) { width: 8%; }
+body.letter-number-page .data-table-panel tr > :nth-child(5) { width: 5%; }
+body.letter-number-page .data-table-panel tr > :nth-child(6) { width: 6%; }
+body.letter-number-page .data-table-panel tr > :nth-child(7) { width: 8%; }
+body.letter-number-page .data-table-panel tr > :nth-child(8) { width: 10%; }
+body.letter-number-page .data-table-panel tr > :nth-child(9) { width: 12%; }
+body.letter-number-page .data-table-panel tr > :nth-child(10) { width: 8%; }
+body.letter-number-page .data-table-panel tr > :nth-child(11) { width: 10%; }
+body.letter-number-page .data-table-panel tr > :nth-child(12) { width: 8%; }
+body.letter-number-page .data-table-panel tr > :nth-child(13) { width: 5%; }
+body.letter-number-page .data-table-panel thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-color: #2a5942;
+  background: linear-gradient(180deg, #326b4e, #24563d);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+
+body.letter-number-page #main-content .data-table-panel thead th {
+  background-color: #24563d;
+  background-image: linear-gradient(180deg, #326b4e, #24563d);
+  color: #fff;
+  font-size: 10px;
+}
+
+body.letter-number-page .data-table-panel tbody tr:nth-child(even) { background: #f2f8f4; }
+body.letter-number-page .data-table-panel tbody tr:hover { background: #e8f4eb; }
+body.letter-number-page .data-table-panel tbody td {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  border-bottom-color: #e6eee8;
+  color: #40594a;
+  font-size: 10px;
+  line-height: 1.55;
+  white-space: normal;
+}
+
+body.letter-number-page .data-table-panel tbody td:nth-child(3) {
+  color: #234f38;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+body.letter-number-page .data-table-panel .row-actions { gap: 6px; }
+body.letter-number-page .data-table-panel .row-actions .outline,
+body.letter-number-page .data-table-panel .row-actions .delete { border-radius: 7px; }
+body.letter-number-page .data-table-panel .table-footer { padding: 13px 20px; color: #617669; }
+body.letter-number-page .data-export-note { color: #687c70; font-size: 10px; }
+
+@media (max-width: 800px) {
+  body.letter-number-page #main-content .content { padding: 18px 13px 30px; }
+  body.letter-number-page .heading { align-items: flex-start; padding: 15px; }
+  body.letter-number-page .data-form-panel,
+  body.letter-number-page .data-upload-panel { padding: 15px; }
+  body.letter-number-page .data-table-panel > .panel-head { padding: 0 14px; }
+  body.letter-number-page .data-table-panel .table-actions { flex-wrap: wrap; }
+}

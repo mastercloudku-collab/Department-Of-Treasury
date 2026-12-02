@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ filename }} | File SPB/PO</title>
+<style>
+  body { margin: 24px; font: 1rem system-ui, sans-serif; color: #173b2e; }
+  nav { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
+  img { display: block; max-width: 100%; height: auto; }
+  @media print {
+    body { margin: 0; }
+    nav, h1 { display: none; }
+    img { max-height: 95vh; object-fit: contain; }
+  }
+</style>
+<h1>{{ filename }}</h1>
+<nav>
+  <a href="{{ download_url }}">Unduh</a>
+  {% if image_url %}<button type="button" id="print-file">Cetak</button>{% endif %}
+</nav>
+{% if image_url %}
+  <img src="{{ image_url }}" alt="{{ filename }}">
+  <script src="{{ url_for('static', filename='po-attachment.js') }}" defer{% if auto_print %} data-auto-print{% endif %}></script>
+{% else %}
+  <p>Format ini perlu dibuka di aplikasi yang mendukungnya. Unduh file untuk melihat atau mencetaknya.</p>
+{% endif %}
+</html>

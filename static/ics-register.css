@@ -1,0 +1,149 @@
+.data-table-panel[data-dataset="ics_register"] { border: 1px solid #d5e4da; border-radius: 13px; box-shadow: 0 9px 25px rgb(31 67 45 / 8%); }
+.data-table-panel[data-dataset="ics_register"] > .panel-head { align-items: center; padding: 0 20px; }
+.data-table-panel[data-dataset="ics_register"] .table-actions { align-items: center; gap: 8px; }
+.data-table-panel[data-dataset="ics_register"] .table-scroll { overflow: auto; max-height: 72vh; }
+.data-table-panel[data-dataset="ics_register"] table { min-width: 2050px; border-collapse: separate; border-spacing: 0; }
+.data-table-panel[data-dataset="ics_register"] thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 10px 8px;
+  background: linear-gradient(180deg, #326b4e, #24563d);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: normal;
+}
+#main-content .data-table-panel[data-dataset="ics_register"] thead th {
+  background: linear-gradient(180deg, #326b4e, #24563d) !important;
+  border-color: #24563d !important;
+  color: #fff !important;
+  font-size: 10px !important;
+}
+.data-table-panel[data-dataset="ics_register"] tbody tr:nth-child(even) { background: #f4f9f5; }
+.data-table-panel[data-dataset="ics_register"] tbody tr:hover { background: #eaf4ed; }
+.data-table-panel[data-dataset="ics_register"] tbody td { padding: 9px 8px; color: #385444; font-size: 10px; }
+.data-table-panel[data-dataset="ics_register"] thead th:last-child,
+.data-table-panel[data-dataset="ics_register"] tbody td:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 4;
+  min-width: 115px;
+  background: #f8fbf9;
+  box-shadow: -5px 0 10px rgb(30 59 39 / 8%);
+}
+.data-table-panel[data-dataset="ics_register"] thead th:last-child { background: #24563d; }
+.data-table-panel[data-dataset="ics_register"] .ics-register-save-top { border-radius: 7px; white-space: nowrap; }
+.data-table-panel[data-dataset="ics_register"] .ics-register-inline-row td {
+  padding: 6px;
+  background: #edf7f0;
+  border-bottom: 2px solid #a9cdb3;
+}
+.data-table-panel[data-dataset="ics_register"] .ics-register-inline-row td:nth-child(1),
+.data-table-panel[data-dataset="ics_register"] .ics-register-inline-row td:nth-child(2) { color: #50705d; font-size: 9px; }
+.data-table-panel[data-dataset="ics_register"] .ics-register-inline-input {
+  width: 100%;
+  min-width: 90px;
+  min-height: 34px;
+  padding: 5px 7px;
+  border: 1px solid #cbded0;
+  border-radius: 5px;
+  background: #fff;
+  color: #294c39;
+  font: inherit;
+  font-size: 10px;
+}
+.data-table-panel[data-dataset="ics_register"] .ics-register-inline-input:focus {
+  border-color: #68a07a;
+  outline: 2px solid rgb(75 143 94 / 16%);
+}
+.data-table-panel[data-dataset="ics_register"] .ics-register-save {
+  min-width: 94px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+/* Register worksheet layout: deliberate widths for its wide source schema. */
+#main-content .data-table-panel[data-dataset="ics_register"] table {
+  width: max-content;
+  min-width: 3255px;
+  table-layout: fixed;
+}
+#main-content .data-table-panel[data-dataset="ics_register"] thead th {
+  height: 42px;
+  padding: 9px 7px;
+  border-color: #24563d;
+  background: linear-gradient(180deg, #347454, #24563d) !important;
+  color: #fff !important;
+  font-size: 10px !important;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#main-content .data-table-panel[data-dataset="ics_register"] tbody td {
+  padding: 8px 8px;
+  border-bottom: 1px solid #e2ece5;
+  color: #385444;
+  font-size: 10px;
+  line-height: 1.45;
+  vertical-align: middle;
+  white-space: normal;
+}
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(1) { width: 35px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(2) { width: 45px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(3) { width: 100px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(4) { width: 120px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(5) { width: 140px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(6) { width: 210px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(7) { width: 115px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(8) { width: 105px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(9) { width: 210px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(10) { width: 95px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(11),
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(12),
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(13),
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(14) { width: 85px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(15) { width: 95px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(16) { width: 100px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(17) { width: 80px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(18) { width: 100px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(19) { width: 110px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(20) { width: 120px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(21) { width: 130px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(22) { width: 110px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(23) { width: 120px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(24) { width: 90px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(25) { width: 210px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(26) { width: 150px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(27) { width: 200px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tr > :nth-child(28) { width: 125px; }
+#main-content .data-table-panel[data-dataset="ics_register"] tbody tr:nth-child(even) { background: #f2f8f4; }
+#main-content .data-table-panel[data-dataset="ics_register"] tbody tr:hover { background: #e8f4ec; }
+#main-content .data-table-panel[data-dataset="ics_register"] .ics-register-cell {
+  max-height: 88px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+#main-content .data-table-panel[data-dataset="ics_register"] thead th:last-child,
+#main-content .data-table-panel[data-dataset="ics_register"] tbody td:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 4;
+  background: #f8fbf9;
+  box-shadow: -5px 0 12px rgb(31 61 42 / 10%);
+}
+#main-content .data-table-panel[data-dataset="ics_register"] thead th:last-child {
+  background: #24563d !important;
+  color: #fff !important;
+}
+#main-content .data-table-panel[data-dataset="ics_register"] tbody tr:nth-child(even) td:last-child { background: #f2f8f4; }
+#main-content .data-table-panel[data-dataset="ics_register"] tbody tr:hover td:last-child { background: #e8f4ec; }
+#main-content .data-table-panel[data-dataset="ics_register"] .ics-register-inline-input {
+  min-width: 95px;
+  min-height: 34px;
+  border-radius: 6px;
+}
+#main-content .data-table-panel[data-dataset="ics_register"] .ics-register-inline-row td { padding: 6px; }
+#main-content .data-table-panel[data-dataset="ics_register"] .ics-register-save-top { box-shadow: 0 4px 12px rgb(28 84 55 / 18%); }

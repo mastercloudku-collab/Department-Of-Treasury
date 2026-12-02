@@ -1,0 +1,304 @@
+/* Compact Excel layout for the monthly KPI worksheet. */
+[data-kind="kpi-bulanan"] .directory-grid-scroll {
+  border: 1px solid #b5b5b5;
+  border-radius: 0;
+  scrollbar-color: #aaa #eee;
+}
+.directory-grid-kpi-bulanan {
+  font-family: Arial, sans-serif;
+}
+.directory-grid-kpi-bulanan th,
+.directory-grid-kpi-bulanan td {
+  width: 105px;
+  min-width: 105px;
+  font-size: 11px;
+  color: #000;
+  border-right: 1px solid #d4d4d4;
+  border-bottom: 1px solid #d4d4d4;
+}
+.directory-grid-kpi-bulanan thead th {
+  top: 20px;
+  height: 29px;
+  padding: 5px 4px;
+  background: #fff;
+  color: #000;
+  text-align: center;
+  font-weight: 700;
+  white-space: nowrap;
+  border-color: #000;
+  box-shadow: none;
+}
+.directory-grid-kpi-bulanan td.is-month-date-selection,
+.directory-grid-kpi-bulanan td.is-month-date-selection .directory-cell {
+  background: #fff4cc;
+}
+.directory-month-filter {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  margin: 0 0 5px;
+  padding-left: 36px;
+  color: #526b5d;
+  font: 11px Arial, sans-serif;
+}
+.directory-month-filter select {
+  width: 110px;
+  min-width: 110px;
+  height: 25px;
+  padding: 2px 5px;
+  border: 1px solid #aebbb2;
+  border-radius: 2px;
+  background: #fff;
+  color: #111;
+  font: 11px Arial, sans-serif;
+}
+.directory-filter-bar {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 10px;
+  color: #526b5d;
+  font: 11px Arial, sans-serif;
+}
+.directory-filter-bar label {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 3px;
+}
+.directory-filter-value-picker {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 190px;
+  max-width: min(360px, 42vw);
+}
+.directory-filter-bar select,
+.directory-filter-bar input {
+  box-sizing: border-box;
+  height: 28px;
+  min-width: 145px;
+  padding: 3px 6px;
+  border: 1px solid #aebbb2;
+  border-radius: 2px;
+  background: #fff;
+  color: #111;
+  font: 11px Arial, sans-serif;
+}
+.directory-filter-bar #directory-filter-field { min-width: 155px; }
+.directory-filter-bar .directory-filter-search { flex: 1 1 190px; }
+.directory-filter-bar .directory-filter-search input { width: 100%; }
+.directory-filter-bar select:disabled,
+.directory-filter-bar input:disabled,
+.directory-filter-bar button:disabled { opacity: .55; }
+.directory-filter-bar button {
+  height: 28px;
+  padding: 4px 9px;
+  white-space: nowrap;
+  font: 11px Arial, sans-serif;
+}
+.directory-filter-picker { position: relative; min-width: 0; }
+.directory-filter-picker > summary {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 28px;
+  overflow: hidden;
+  padding: 7px 25px 5px 6px;
+  border: 1px solid #aebbb2;
+  border-radius: 2px;
+  background: #fff;
+  color: #111;
+  cursor: pointer;
+  font: 11px Arial, sans-serif;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  list-style: none;
+}
+.directory-filter-picker > summary::-webkit-details-marker { display: none; }
+.directory-filter-picker > summary::after {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 1px solid #333;
+  border-bottom: 1px solid #333;
+  transform: rotate(45deg);
+}
+.directory-filter-picker[open] > summary::after { top: 11px; transform: rotate(225deg); }
+.directory-filter-picker.is-disabled > summary { cursor: not-allowed; opacity: .55; }
+.directory-filter-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 3px);
+  left: 0;
+  box-sizing: border-box;
+  width: max(100%, min(320px, 84vw));
+  padding: 7px;
+  border: 1px solid #aebbb2;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 5px 14px rgb(0 0 0 / 16%);
+}
+.directory-filter-menu-actions {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+.directory-filter-menu-actions button {
+  height: 25px;
+  padding: 3px 7px;
+  border: 1px solid #aebbb2;
+  border-radius: 2px;
+  background: #f7f9f7;
+  color: #243b35;
+  cursor: pointer;
+}
+.directory-filter-menu > input[type="search"] {
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 5px;
+}
+.directory-filter-options {
+  max-height: 210px;
+  overflow: auto;
+  border-top: 1px solid #e1e6e2;
+  text-align: left;
+}
+.directory-filter-bar .directory-filter-option {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  box-sizing: border-box;
+  width: 100%;
+  gap: 7px;
+  min-height: 26px;
+  padding: 3px 4px;
+  color: #263831;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.directory-filter-option:hover { background: #f1f6f3; }
+.directory-filter-option span { flex: 1 1 auto; text-align: left; }
+.directory-filter-option input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 14px;
+  min-width: 14px;
+  height: 14px;
+  margin: 0;
+  padding: 0;
+}
+.directory-filter-empty {
+  margin: 0;
+  padding: 9px 5px;
+  color: #64736b;
+}
+.directory-grid-kpi-bulanan .directory-letters th {
+  top: 0;
+  height: 20px;
+  padding: 2px 4px;
+  background: #686868;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 400;
+  border-color: #b5b5b5;
+}
+.directory-grid-kpi-bulanan tbody td,
+.directory-grid-kpi-bulanan tbody tr:nth-child(even) td:not(.directory-action-column) {
+  background: #fff;
+}
+.directory-grid-kpi-bulanan tbody tr.directory-source-row,
+.directory-grid-kpi-bulanan tbody tr.directory-source-row > td {
+  height: 22px;
+}
+.directory-grid-kpi-bulanan tbody tr.directory-source-row > td {
+  overflow: hidden;
+}
+.directory-grid-kpi-bulanan tbody tr.directory-source-row .directory-cell[readonly] {
+  cursor: default;
+}
+.directory-grid-kpi-bulanan tbody tr.directory-virtual-spacer > td {
+  padding: 0 !important;
+  border: 0 !important;
+  background: #fff !important;
+}
+.directory-grid-kpi-bulanan .directory-number,
+.directory-grid-kpi-bulanan tbody tr:nth-child(even) .directory-number {
+  width: 36px;
+  min-width: 36px;
+  background: #eee;
+  color: #444;
+}
+.directory-grid-kpi-bulanan th[data-field="24"],
+.directory-grid-kpi-bulanan td[data-field="24"] {
+  width: 190px;
+  min-width: 190px;
+}
+.directory-grid-kpi-bulanan th[data-field="19"],
+.directory-grid-kpi-bulanan td[data-field="19"] {
+  width: 180px;
+  min-width: 180px;
+}
+.directory-grid-kpi-bulanan th[data-field="23"],
+.directory-grid-kpi-bulanan td[data-field="23"] {
+  width: 210px;
+  min-width: 210px;
+}
+.directory-grid-kpi-bulanan .directory-calculated,
+.directory-grid-kpi-bulanan .directory-calculated .directory-cell {
+  background: #f4f4f4;
+}
+.directory-grid-kpi-bulanan .directory-cell {
+  height: 20px;
+  min-height: 0;
+  padding: 2px 5px;
+  font: 11px Arial, sans-serif;
+  color: #000;
+  text-align: right;
+}
+.directory-grid-kpi-bulanan tbody td:nth-child(n+2):nth-child(-n+25) .directory-cell {
+  text-align: left;
+}
+.directory-grid-kpi-bulanan td[data-field="14"] .directory-cell,
+.directory-grid-kpi-bulanan td[data-field="16"] .directory-cell,
+.directory-grid-kpi-bulanan td[data-field="17"] .directory-cell {
+  text-align: right;
+}
+.directory-grid-kpi-bulanan td[data-field="24"] .directory-cell {
+  text-align: left;
+}
+.directory-grid-kpi-bulanan .directory-cell:focus {
+  outline: 2px solid #217346;
+  outline-offset: -2px;
+  box-shadow: none;
+}
+.directory-grid-kpi-bulanan .directory-row-delete {
+  height: 20px;
+  min-height: 0;
+  padding: 0 6px;
+  font-size: 10px;
+  line-height: 20px;
+}
+
+/* Totals stay directly above the monthly labels while scrolling. */
+.directory-grid-kpi-bulanan thead tr:last-child th { top: 54px; }
+.directory-grid-kpi-bulanan .directory-month-totals th {
+  top: 20px;
+  height: 34px;
+  padding: 7px 5px;
+  background: #e5f2e9;
+  color: #20573b;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+  min-width: 140px;
+}
+.directory-grid-kpi-bulanan .directory-month-totals th:empty { background: #f3f7f4; min-width: 105px; }
+.directory-grid-kpi-bulanan .directory-month-totals .directory-number { min-width: 36px; text-align: center; }

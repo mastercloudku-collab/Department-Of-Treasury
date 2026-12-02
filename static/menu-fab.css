@@ -1,0 +1,50 @@
+.menu-fab { position: fixed; z-index: 1001; right: 24px; bottom: 92px; display: flex; flex-direction: column; align-items: flex-end; gap: 9px; touch-action: none; }
+.menu-fab.is-dragging { cursor: grabbing; opacity: .88; }
+.menu-fab-items { display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 9px; padding: 11px; border: 1px solid #ffffffbd; border-radius: 28px; background: #f7fbf8eF; box-shadow: 0 12px 36px #113a2d24; backdrop-filter: blur(12px); }
+.menu-fab-link { display: flex; align-items: center; gap: 10px; color: #354a3d !important; text-decoration: none; font-size: 12px; font-weight: 650; animation: menu-fab-arrive .18s ease-out both; opacity: 1 !important; visibility: visible !important; }
+.menu-fab-action { padding: 0; border: 0; background: transparent; font: inherit; cursor: pointer; }
+.menu-fab-link > span:first-child { display: inline-flex !important; align-items: center; min-height: 36px; padding: 8px 15px; border: 1px solid #e6eee8; border-radius: 18px; background: #fff; box-shadow: 0 2px 8px #163b2c12; color: #354a3d !important; font-size: 12px; line-height: 1.2; opacity: 1 !important; visibility: visible !important; white-space: nowrap; transition: box-shadow .16s; }
+.menu-fab-link:hover > span:first-child, .menu-fab-link:focus-visible > span:first-child { color: #354a3d !important; background: #fff; box-shadow: 0 5px 14px #163b2c1c; }
+.menu-fab-link-icon, .menu-fab-toggle, .menu-fab-settings { display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid #ffffffa6; border-radius: 50%; background: linear-gradient(145deg, #26b67b, #148659); box-shadow: 0 5px 16px #164f3535, inset 0 1px 1px #ffffff54; color: #fff; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease; }
+.menu-fab-toggle { position: relative; overflow: hidden; font-size: 27px; font-weight: 300; touch-action: none; cursor: grab; }
+.menu-fab-toggle-animation { position: absolute; inset: 0; display: none; width: 100%; height: 100%; pointer-events: none; }
+.menu-fab-toggle-animation svg { display: block; width: 100%; height: 100%; }
+.menu-fab.has-lottie .menu-fab-toggle-animation { display: block; }
+.menu-fab.has-lottie .menu-fab-toggle-fallback { display: none; }
+.menu-fab-toggle:hover, .menu-fab-settings:hover { transform: scale(1.07); box-shadow: 0 7px 20px #164f3540; }
+.menu-fab-toggle[aria-expanded="true"] { transform: rotate(45deg); }
+.menu-fab-settings { background: linear-gradient(145deg, #f4b954, #dd9130); font-size: 19px; }
+.menu-fab-link-icon { width: 36px; height: 36px; background: linear-gradient(145deg, #13aeb0, #238c89); font-size: 13px; }
+.menu-fab-items[hidden] { display: none; }
+@keyframes menu-fab-arrive { from { opacity: 0; transform: translateY(5px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.menu-fab-dialog { width: min(440px, calc(100vw - 32px)); max-height: min(75vh, 680px); padding: 0; border: 1px solid #dbe7df; border-radius: 16px; color: #273b31; box-shadow: 0 18px 60px #173b2e33; }
+.menu-fab-dialog::backdrop { background: #10241b66; }
+.menu-fab-dialog form { display: grid; grid-template-rows: auto minmax(0,1fr) auto; max-height: inherit; }
+.menu-fab-dialog header, .menu-fab-dialog footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 20px; }
+.menu-fab-dialog header { border-bottom: 1px solid #e8eee9; }
+.menu-fab-dialog header span { color: #62816e; font-size: 10px; letter-spacing: .12em; }
+.menu-fab-dialog h2 { margin: 4px 0; font-size: 18px; }
+.menu-fab-dialog p { margin: 0; color: #708178; font-size: 12px; }
+.menu-fab-dialog header button { border: 0; background: none; font-size: 24px; cursor: pointer; }
+.menu-fab-dialog [data-menu-fab-options] { overflow: auto; padding: 8px 20px; }
+.menu-fab-option { display: flex; align-items: center; gap: 10px; min-height: 38px; border-bottom: 1px solid #eff3f0; font-size: 13px; }
+.menu-fab-option input { accent-color: #167d56; }
+.menu-fab-dialog footer { border-top: 1px solid #e8eee9; }
+.menu-fab-dialog footer button { min-height: 36px; padding: 0 12px; border: 1px solid #d5e2d8; border-radius: 8px; background: #fff; cursor: pointer; }
+.menu-fab-dialog textarea { width: calc(100% - 40px); margin: 16px 20px 4px; padding: 12px; resize: vertical; border: 1px solid #d8e4da; border-radius: 10px; color: #273b31; font: inherit; }
+.menu-fab-dialog [data-clipboard-status] { min-height: 18px; padding: 0 20px; color: #537663; font-size: 12px; }
+.fab-calc-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 20px; }
+.fab-calc-row input, .fab-calc-row select { min-width: 0; height: 40px; padding: 0 10px; border: 1px solid #d8e4da; border-radius: 9px; font: inherit; }
+.menu-fab-dialog [data-calc-run] { justify-self: end; margin: 0 20px; }
+.menu-fab-dialog [data-calc-result] { min-height: 28px; padding: 10px 20px 16px; color: #167d56; font-size: 20px; font-weight: 700; text-align: right; }
+.fab-calculator-dialog form { display: flex; flex-direction: column; }
+.fab-calc-display { display: block; margin: 16px 20px 10px; padding: 8px 12px; border: 1px solid #dce9df; border-radius: 12px; background: #f6faf7; }
+.fab-calc-display input { width: 100%; border: 0; outline: 0; background: transparent; color: #395749; font: 13px ui-monospace, monospace; text-align: right; }
+.fab-calc-display output { display: block; min-height: 36px; overflow-wrap: anywhere; color: #165b41; font-size: 25px; font-weight: 750; text-align: right; }
+.fab-calc-display output.has-error { color: #b23b38; font-size: 13px; }
+.fab-calc-keypad { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; padding: 8px 20px 16px; }
+.fab-calc-key { min-height: 39px; border: 1px solid #e0eae2; border-radius: 9px; background: #fff; color: #344d3d; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.fab-calc-key:hover { border-color: #97c5a4; background: #eff8f1; }
+.fab-calc-key.is-accent { background: #e7f4e9; color: #176444; }
+.fab-calculator-dialog footer { font-size: 10px; color: #6e8577; }
+@media (max-width: 580px) { .menu-fab { right: 14px; bottom: 82px; } }

@@ -1,0 +1,41 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      BUKU_ENV: production
+      BUKU_SECRET_KEY: ${BUKU_SECRET_KEY:?Isi BUKU_SECRET_KEY di .env}
+      BUKU_SETUP_TOKEN: ${BUKU_SETUP_TOKEN:?Isi BUKU_SETUP_TOKEN di .env}
+      BUKU_DATABASE: /data/buku.sqlite3
+      BUKU_PROXY_HOPS: "1"
+      BUKU_TRUSTED_HOSTS: ${BUKU_DOMAIN:?Isi BUKU_DOMAIN di .env},127.0.0.1,localhost
+      WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WHATSAPP_GRAPH_API_VERSION: ${WHATSAPP_GRAPH_API_VERSION:-v26.0}
+      WHATSAPP_WEBHOOK_VERIFY_TOKEN: ${WHATSAPP_WEBHOOK_VERIFY_TOKEN:-}
+      WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET:-}
+      WHATSAPP_SENDER_PHONE: ${WHATSAPP_SENDER_PHONE:-+6285183095344}
+    volumes:
+      - buku_data:/data
+    expose:
+      - "5000"
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      BUKU_DOMAIN: ${BUKU_DOMAIN:?Isi BUKU_DOMAIN di .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+volumes:
+  buku_data:
+  caddy_data:
+  caddy_config:

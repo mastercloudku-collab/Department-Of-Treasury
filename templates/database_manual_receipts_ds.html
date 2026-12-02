@@ -1,0 +1,56 @@
+<section class="panel manual-receipts-panel" aria-labelledby="manual-receipts-title">
+  <div class="manual-receipts-heading">
+    <div><span class="manual-receipts-eyebrow">DATA BASE DIRECT SELLING</span><h2 id="manual-receipts-title">Pengisian Manual Penerimaan DS</h2>
+      <p class="small">Pilih tahun untuk membuka datanya. Gunakan Tambah tahun untuk membuat lembar baru; mengubah angka Tahun akan memindahkan lembar ke tahun tersebut. Isi nama Karya, penerimaan bulanan, dan PRONOSE. Total dihitung otomatis.</p></div>
+    <div class="manual-receipts-actions no-print">
+      {% if not g.read_only %}<button type="button" class="outline" id="manual-receipts-add">+ Tambah tahun</button>{% endif %}
+      <a class="outline" href="{{ url_for('manual_receipts_ds_download') }}">Unduh Excel</a>
+      <button type="button" class="outline" id="manual-receipts-print">Cetak / Simpan PDF</button>
+      {% if not g.read_only %}<button type="submit" form="manual-receipts-form" class="primary">Simpan perubahan</button>{% endif %}
+    </div>
+  </div>
+  <div class="manual-receipts-year-filter no-print"><label for="manual-receipts-year-select">Tampilkan data tahun</label><select id="manual-receipts-year-select">{% for report in manual_receipts_ds_reports %}<option value="{{ report.year }}" {% if loop.first %}selected{% endif %}>{{ report.year }}</option>{% endfor %}</select></div>
+  <form id="manual-receipts-form" method="post" action="{{ url_for('manual_receipts_ds_save') }}">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <div id="manual-receipts-sheets">
+      {% for report in manual_receipts_ds_reports %}
+      {% set index = loop.index0 %}
+      <article class="manual-receipts-sheet" data-receipts-card data-index="{{ index }}">
+        <div class="manual-receipts-title"><span>Penerimaan bulanan</span>
+          <div class="manual-receipts-card-actions no-print">{% if not g.read_only %}<button class="delete manual-receipts-delete" type="button">Hapus tahun</button>{% endif %}</div>
+          <input type="hidden" name="row_id" value="{{ report.id }}"><input type="hidden" name="version" value="{{ report.version }}"><input type="hidden" name="report_index" value="{{ index }}">
+        </div>
+        <div class="manual-receipts-scroll" role="region" aria-label="Penerimaan DS tahun {{ report.year }}" tabindex="0">
+          <table class="manual-receipts-table"><thead>
+            <tr><th rowspan="2" scope="col">No</th><th rowspan="2" scope="col">Karya</th><th colspan="12"><label class="manual-receipts-year-wrap"><span>Tahun</span><input class="manual-receipts-year" type="number" name="year" min="1900" max="9999" step="1" value="{{ report.year }}" required {% if g.read_only %}disabled{% endif %}></label></th><th rowspan="2" scope="col">Total</th><th rowspan="2" scope="col">PRONOSE</th></tr>
+            <tr>{% for month in ('Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember') %}<th scope="col">{{ month }}</th>{% endfor %}</tr>
+          </thead><tbody>
+            {% for row in report.rows %}{% set row_index = loop.index0 %}<tr data-receipts-row><th scope="row">{{ loop.index }}</th><td><input type="text" name="row_name_{{ index }}" value="{{ row.name }}" maxlength="120" aria-label="Karya {{ loop.index }}" {% if g.read_only %}disabled{% endif %}></td>
+              {% for month_index in range(12) %}<td><input type="text" inputmode="decimal" name="month_{{ row_index }}_{{ index }}" value="{{ row.months[month_index] }}" aria-label="{{ row.name or ('Karya ' ~ (row_index + 1)) }} {{ ('Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember')[month_index] }}" data-receipts-amount {% if g.read_only %}disabled{% endif %}></td>{% endfor %}
+              <td><output data-receipts-total>0</output></td><td><input type="text" inputmode="decimal" name="row_pronose_{{ index }}" value="{{ row.pronose }}" aria-label="PRONOSE Karya {{ loop.index }}" data-receipts-pronose {% if g.read_only %}disabled{% endif %}></td>
+            </tr>{% endfor %}
+            <tr class="manual-receipts-grand-total"><th colspan="2" scope="row">GRAND TOTAL</th>{% for month in range(12) %}<td><output data-receipts-month-total="{{ month }}">0</output></td>{% endfor %}<td><output data-receipts-overall-total>0</output></td><td><output data-receipts-pronose-total>0</output></td></tr>
+          </tbody></table>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <div id="manual-receipts-deletions"></div>
+    {% if not manual_receipts_ds_reports %}<p class="manual-receipts-empty" id="manual-receipts-empty">Belum ada laporan. Pilih <strong>Tambah tahun</strong> untuk mulai mengisi.</p>{% endif %}
+  </form>
+  <p class="manual-receipts-help">Total setiap Karya menjumlahkan nilai Januari–Desember. Grand Total menjumlahkan semua Karya. Perubahan disimpan setelah memilih <strong>Simpan perubahan</strong>.</p>
+</section>
+<template id="manual-receipts-template">
+  <article class="manual-receipts-sheet" data-receipts-card data-index="__INDEX__">
+    <div class="manual-receipts-title"><span>Penerimaan bulanan</span><div class="manual-receipts-card-actions no-print"><button class="delete manual-receipts-delete" type="button">Hapus tahun</button></div>
+      <input type="hidden" name="row_id" value=""><input type="hidden" name="version" value=""><input type="hidden" name="report_index" value="__INDEX__">
+    </div>
+    <div class="manual-receipts-scroll" role="region" aria-label="Penerimaan DS tahun baru" tabindex="0">
+      <table class="manual-receipts-table"><thead><tr><th rowspan="2" scope="col">No</th><th rowspan="2" scope="col">Karya</th><th colspan="12"><label class="manual-receipts-year-wrap"><span>Tahun</span><input class="manual-receipts-year" type="number" name="year" min="1900" max="9999" step="1" required></label></th><th rowspan="2" scope="col">Total</th><th rowspan="2" scope="col">PRONOSE</th></tr><tr>{% for month in ('Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember') %}<th scope="col">{{ month }}</th>{% endfor %}</tr></thead><tbody>
+        {% for row_number in range(1, 10) %}<tr data-receipts-row><th scope="row">{{ row_number }}</th><td><input type="text" name="row_name___INDEX__" maxlength="120" aria-label="Karya {{ row_number }}"></td>{% for month_index in range(12) %}<td><input type="text" inputmode="decimal" name="month_{{ row_number - 1 }}___INDEX__" aria-label="Karya {{ row_number }} {{ ('Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember')[month_index] }}" data-receipts-amount></td>{% endfor %}<td><output data-receipts-total>0</output></td><td><input type="text" inputmode="decimal" name="row_pronose___INDEX__" aria-label="PRONOSE Karya {{ row_number }}" data-receipts-pronose></td></tr>{% endfor %}
+        <tr class="manual-receipts-grand-total"><th colspan="2" scope="row">GRAND TOTAL</th>{% for month in range(12) %}<td><output data-receipts-month-total="{{ month }}">0</output></td>{% endfor %}<td><output data-receipts-overall-total>0</output></td><td><output data-receipts-pronose-total>0</output></td></tr>
+      </tbody></table>
+    </div>
+  </article>
+</template>
+<script src="{{ url_for('static', filename='database-manual-receipts-ds.js', v=2) }}" defer></script>

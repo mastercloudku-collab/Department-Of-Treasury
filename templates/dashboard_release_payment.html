@@ -1,0 +1,21 @@
+<section class="release-dashboard" id="release-payment-dashboard" aria-labelledby="release-dashboard-title">
+  <header class="release-dashboard-heading">
+    <div><span class="release-dashboard-eyebrow">LAPORAN KINERJA DS</span><h2 id="release-dashboard-title">Dashboard Release Vs Payment</h2>
+      <p>Ringkasan Release, Payment, persentase, dan saldo dari Data Base Release Vs Payment.</p></div>
+    <div class="release-dashboard-filters">
+      {% if 'database_release_payment' in g.allowed_pages %}<a class="outline" href="{{ url_for('index', page='database_release_payment') }}">Buka Data Base</a>{% endif %}
+    </div>
+  </header>
+  <div class="release-dashboard-empty" id="release-dashboard-empty" hidden>Tidak ada data yang cocok dengan filter. Sesuaikan pilihan atau isi data melalui Data Base Release Vs Payment.</div>
+  <section class="release-dashboard-monthly-panel" aria-labelledby="release-dashboard-monthly-title">
+    <div class="release-dashboard-monthly-heading"><h3 id="release-dashboard-monthly-title">Rincian Release, Payment, dan Saldo</h3>
+      <div class="release-dashboard-legend"><span><i class="release-legend-release"></i>Release</span><span><i class="release-legend-payment"></i>Payment</span></div></div>
+    <div class="release-dashboard-monthly-views">
+      <section class="release-dashboard-monthly-view" aria-labelledby="release-dashboard-group-title"><div class="release-dashboard-view-toolbar"><h4 id="release-dashboard-group-title">Per Group</h4><div class="release-dashboard-view-filters"><details class="release-dashboard-filter" id="release-group-filter"><summary>Group <span data-filter-count>Semua</span></summary><div class="release-dashboard-filter-menu"><div data-filter-options></div><button type="button" data-clear-filter>Hapus pilihan</button></div></details><details class="release-dashboard-filter" id="release-group-name-filter"><summary>Customer / Name <span data-filter-count>Semua</span></summary><div class="release-dashboard-filter-menu"><div data-filter-options></div><button type="button" data-clear-filter>Hapus pilihan</button></div></details><details class="release-dashboard-filter" id="release-group-year-filter"><summary>Tahun <span data-filter-count>1 dipilih</span></summary><div class="release-dashboard-filter-menu"><div data-filter-options></div><button type="button" data-clear-filter>Hapus pilihan</button></div></details></div></div><div class="release-dashboard-monthly-list" id="release-dashboard-monthly-group"></div></section>
+      <section class="release-dashboard-monthly-view" aria-labelledby="release-dashboard-customer-title"><div class="release-dashboard-view-toolbar"><h4 id="release-dashboard-customer-title">Per Customer</h4><div class="release-dashboard-view-filters"><details class="release-dashboard-filter" id="release-customer-group-filter"><summary>Group <span data-filter-count>Semua</span></summary><div class="release-dashboard-filter-menu"><div data-filter-options></div><button type="button" data-clear-filter>Hapus pilihan</button></div></details><details class="release-dashboard-filter" id="release-customer-name-filter"><summary>Customer / Name <span data-filter-count>Semua</span></summary><div class="release-dashboard-filter-menu"><div data-filter-options></div><button type="button" data-clear-filter>Hapus pilihan</button></div></details><details class="release-dashboard-filter" id="release-customer-year-filter"><summary>Tahun <span data-filter-count>1 dipilih</span></summary><div class="release-dashboard-filter-menu"><div data-filter-options></div><button type="button" data-clear-filter>Hapus pilihan</button></div></details></div></div><div class="release-dashboard-monthly-list" id="release-dashboard-monthly-customer"></div></section>
+    </div>
+  </section>
+  <p class="release-dashboard-note">Saldo tahun lalu diambil dari saldo awal pada database. Selisih = saldo tahun ini − saldo tahun lalu; persentase perubahan = selisih ÷ saldo tahun lalu × 100%. Persentase database ditampilkan terpisah. Pada tampilan Group, persentase database merupakan rata-rata tertimbang berdasarkan nilai Release.</p>
+  <script type="application/json" id="release-dashboard-data">{{ release_payment_dashboard.records|tojson }}</script>
+</section>
+<script src="{{ url_for('static', filename='release-payment-dashboard.js', v=26) }}" defer></script>

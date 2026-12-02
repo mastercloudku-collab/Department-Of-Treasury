@@ -1,0 +1,81 @@
+<section class="ics-e-invoice-workspace">
+  <div class="ics-e-invoice-toolbar">
+    <div><span class="ics-e-invoice-eyebrow">INTERCOMPANY SALES · ICS</span><h2>Rancang E - Invoice</h2><p>Pilih data dari Data Base ICS - Register untuk mengisi tanda penerimaan pembayaran.</p></div>
+    <form method="get" action="{{ url_for('index') }}" class="ics-e-invoice-source-form">
+      <input type="hidden" name="page" value="ics_e_invoice">
+      <label for="ics-e-invoice-record">Sumber data Register ICS</label>
+      <div><select id="ics-e-invoice-record" name="record" required><option value="">Pilih Tagihan / No. NDO</option>{% for record in ics_e_invoice_view.records %}<option value="{{ record.id }}" {% if ics_e_invoice_view.selected and record.id == ics_e_invoice_view.selected.id %}selected{% endif %}>{{ record.label }}</option>{% endfor %}</select><button class="primary" type="submit">Tampilkan</button></div>
+    </form>
+    {% if ics_e_invoice_view.selected %}
+    <a class="primary ics-e-invoice-print" href="{{ url_for('ics_e_invoice_pdf', record_id=ics_e_invoice_view.selected.id) }}" target="_blank" rel="noopener">Cetak A4 Portrait / Simpan PDF</a>
+    {% endif %}
+  </div>
+
+  {% if ics_e_invoice_view.selected %}
+  {% set fields = ics_e_invoice_view.selected.fields %}
+  <div class="ics-e-invoice-stage">
+    <article class="ics-e-invoice-sheet" data-document-preview aria-label="Tanda penerimaan pembayaran">
+      <section class="ics-e-invoice-top-grid">
+        <div class="ics-e-invoice-brand">
+          <img src="{{ url_for('static', filename='sig-logo.svg') }}" alt="SIG">
+          <address class="ics-e-invoice-brand-address">
+            <span>PT. SEMEN INDONESIA (Persero) Tbk.</span>
+            <span>South Quarter Tower A Lt. 19-20</span>
+            <span>Jl. RA Kartini Kav.8,</span>
+            <span>Jakarta Selatan 12430, Indonesia</span>
+            <span>p.: +62 21 5261174&nbsp; f.: +62 21 5261176</span>
+          </address>
+        </div>
+        <div class="ics-e-invoice-top-content">
+          <div class="ics-e-invoice-document-header">
+            <div class="ics-e-invoice-title"><h1>TANDA PENERIMAAN PEMBAYARAN</h1><p>No.: {{ fields.get('No. NDO', '') or '____________________________' }}</p></div>
+          </div>
+          <section class="ics-e-invoice-parties">
+            <div class="ics-e-invoice-received">
+              <div><b>Terima dari</b><span>:</span><strong>{{ fields.get('Tagihan', '') or '?' }}</strong></div>
+              {% set address = fields.get('Alamat 1')|ics_invoice_address(fields.get('Provinsi')) %}
+              <div><b>Alamat</b><span>:</span><strong>{% for line in address.splitlines() %}{% if not loop.first %}<br>{% endif %}{{ line }}{% endfor %}</strong></div>
+              <div><b>Berupa</b><span>:</span><strong>{{ fields.get('Jenis', '') or '?' }}</strong></div>
+            </div>
+          </section>
+        </div>
+      </section>
+      <table class="ics-e-invoice-lines">
+        <thead><tr><th scope="col">No.</th><th scope="col">URAIAN</th><th scope="col">JUMLAH</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>{{ fields.get('Uraian', '') or fields.get('Tagihan', '') or 'Pembayaran Faktur penjualan ICS' }}</td><td>{{ fields.get('Harga Jual', '')|format_idr }}</td></tr>
+          <tr><td></td><td>{{ fields.get('Ket PPn', '') or 'PPn' }}</td><td>{{ fields.get('PPn', '')|format_idr }}</td></tr>
+          <tr><td></td><td>{{ fields.get('Ket PPh', '') or 'PPh' }}</td><td>{{ fields.get('PPH', '')|format_idr }}</td></tr>
+          <tr class="ics-e-invoice-lines-spacer"><td></td><td></td><td></td></tr>
+        </tbody>
+      </table>
+      <section class="ics-e-invoice-amount-words"><span class="ics-e-invoice-words-no"></span><b>Terbilang :</b><span class="ics-e-invoice-words-text">{{ fields.get('Total', '')|terbilang_id }}</span><strong>{{ fields.get('Total', '')|format_idr }}</strong></section>
+      <section class="ics-e-invoice-bottom">
+        <div class="ics-e-invoice-bank">
+          <div class="ics-e-invoice-bank-details">
+            <strong>BANK :</strong>
+            <span>Bank Mandiri Cabang Gresik</span>
+            <span>140.0066614000</span>
+            <span>a/n. PT. Semen Indonesia (Persero) Tbk.</span>
+          </div>
+        </div>
+        <div class="ics-e-invoice-due">
+          <b>Tanggal Jatuh Tempo</b>
+          <strong>{{ fields.get('Jatuh Tempo')|ics_due_date }}</strong>
+        </div>
+        <div class="ics-e-invoice-approval">
+          <span>Gresik, {{ fields.get('Tanggal Pajak')|ics_approval_date }}</span>
+          <strong>{{ fields.get('Jabatan', '') }}</strong>
+          <img class="ics-e-invoice-approval-logo" src="{{ url_for('static', filename='sig-logo.svg') }}" alt="">
+          <strong class="ics-e-invoice-approval-name">{{ fields.get('Approved', '') or fields.get('Nama 2', '') }}</strong>
+        </div>
+        <p class="ics-e-invoice-bank-note">Catatan: Pembayaran dianggap lunas, apabila pembayaran sudah masuk ke rekening tersebut di atas.</p>
+      </section>
+    </article>
+  </div>
+  {% elif not ics_e_invoice_view.records %}
+  <section class="ics-e-invoice-empty"><strong>Belum ada data Register ICS.</strong><p>Tambahkan data di Data Base ICS - Register terlebih dahulu. Akun ini juga harus memiliki akses ke menu Register ICS.</p><a class="outline" href="{{ url_for('index', page='ics_register') }}">Buka Register ICS</a></section>
+  {% else %}
+  <section class="ics-e-invoice-empty"><strong>Pilih data Register ICS</strong><p>Setelah data dipilih, tanda penerimaan pembayaran akan tampil di sini dan siap dicetak.</p></section>
+  {% endif %}
+</section>

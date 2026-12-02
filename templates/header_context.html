@@ -1,0 +1,53 @@
+<div class="header-context" id="header-context">
+  <div class="header-location">
+    <button type="button" class="header-location-button" id="header-location-button" aria-expanded="false" aria-controls="header-location-panel" title="Atur atau deteksi nama kota">
+      <span class="header-location-icon-wrap"><svg class="header-location-icon-fallback" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M16 8c0 5-6 10-6 10S4 13 4 8a6 6 0 1 1 12 0Z"/><circle cx="10" cy="8" r="2"/></svg><span class="header-location-animation" id="header-location-animation" data-player-url="{{ url_for('static', filename='vendor/lottie/lottie.min.js') }}" data-animation-url="{{ url_for('static', filename='location-lottie.json') }}" aria-hidden="true"></span></span>
+      <span id="header-location-name">Deteksi kota</span><span class="header-location-chevron" aria-hidden="true"></span>
+    </button>
+    <section id="header-location-panel" class="header-location-panel" role="dialog" aria-labelledby="header-location-title" hidden>
+      <h2 id="header-location-title">Lokasi saat ini</h2>
+      <p>Deteksi kota menggunakan izin lokasi browser. Koordinat dikirim ke <a href="https://www.bigdatacloud.com/docs/article/why-is-reverse-geocoding-api-free" target="_blank" rel="noopener noreferrer">BigDataCloud</a> untuk mendapatkan nama kota.</p>
+      <button type="button" class="primary" id="header-detect-location">Gunakan lokasi perangkat</button>
+      <p id="header-location-status" role="status" aria-live="polite"></p>
+      <form id="header-location-form">
+        <label for="header-location-input">Atau isi nama kota secara manual</label>
+        <input id="header-location-input" name="city" maxlength="80" placeholder="Contoh: Surabaya" autocomplete="address-level2" required>
+        <div class="header-location-actions"><button type="button" class="outline" id="header-location-cancel">Tutup</button><button type="submit" class="primary">Simpan kota</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="header-datetime">
+    <button type="button" class="header-calendar header-calendar-button" id="header-calendar-button" aria-haspopup="dialog" aria-expanded="false" aria-controls="header-calendar-dialog" title="Lihat kalender"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M6 2v4M14 2v4M3 8h14M6 12h3M11 12h3"/></svg><time id="header-calendar">Menyiapkan tanggal…</time></button>
+    <span class="header-clock"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/></svg><time id="header-clock" aria-label="Jam Waktu Indonesia Barat">--:--:--</time><span class="header-timezone">WIB</span></span>
+    <div class="header-connection" id="header-connection" data-ping-url="{{ url_for('connection_ping') }}" data-download-url="{{ url_for('connection_download') }}">
+      <button class="header-connection-button" id="header-connection-button" type="button" aria-expanded="false" aria-controls="header-connection-panel" title="Lihat kualitas koneksi ke aplikasi">
+        <span class="connection-bars" data-level="0" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span id="header-connection-label" role="status" aria-live="polite">Memeriksa…</span>
+        <span class="connection-metric" id="header-connection-latency">— ms</span><span class="connection-metric" id="header-connection-speed">— Mbps</span>
+      </button>
+      <section id="header-connection-panel" class="header-connection-panel" role="dialog" aria-labelledby="header-connection-title" hidden>
+        <h2 id="header-connection-title">Koneksi ke aplikasi</h2>
+        <p id="header-connection-scope"></p>
+        <dl><div><dt>Waktu respons</dt><dd id="connection-detail-latency">Belum diukur</dd></div><div><dt>Perkiraan unduh</dt><dd id="connection-detail-speed">Belum diukur</dd></div><div><dt>Terakhir diperiksa</dt><dd id="connection-detail-updated">—</dd></div></dl>
+        <p id="connection-detail-message" role="status" aria-live="polite">Menunggu hasil pemeriksaan.</p>
+        <p>Batang sinyal menunjukkan kualitas akses web. Nilai Mbps adalah perkiraan dari sampel kecil, bukan kapasitas maksimal paket internet atau kekuatan sinyal Wi-Fi.</p>
+        <p>Respons diperiksa setiap 30 detik; uji unduh otomatis memakai 128 KB tiap 5 menit. Tombol Uji sekarang menjalankan satu uji tambahan. Pemeriksaan dijeda saat tab tidak aktif.</p>
+        <div class="header-connection-actions"><button type="button" class="outline" id="header-connection-close">Tutup</button><button type="button" class="primary" id="header-connection-test">Uji sekarang</button></div>
+      </section>
+    </div>
+    <div class="header-database" id="header-database" data-status-url="{{ url_for('storage_status') }}">
+      <span class="header-database-badge" aria-label="Database aktif: {{ database_engine }}">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><ellipse cx="10" cy="4.5" rx="7" ry="2.5"/><path d="M3 4.5v11c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-11M3 10c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></svg>
+        <span>Database {{ database_engine }}</span>
+      </span>
+      <progress class="header-database-capacity-bar" id="header-storage-bar" max="100" aria-label="Pemakaian disk server" title="Memeriksa kapasitas disk"></progress>
+      <span class="header-database-capacity-label" id="header-storage-label" role="status" aria-live="polite">Disk —%</span>
+    </div>
+  </div>
+  <dialog class="header-calendar-dialog" id="header-calendar-dialog" aria-labelledby="header-calendar-month">
+    <div class="header-calendar-dialog-head"><button type="button" id="header-calendar-prev" aria-label="Bulan sebelumnya">‹</button><h2 id="header-calendar-month"></h2><button type="button" id="header-calendar-next" aria-label="Bulan berikutnya">›</button></div>
+    <div class="header-calendar-grid" id="header-calendar-grid" aria-label="Tanggal dalam bulan"></div>
+    <p><span class="header-calendar-today-dot"></span>Hari ini <time id="header-calendar-today"></time></p>
+    <button type="button" class="outline" id="header-calendar-close">Tutup</button>
+  </dialog>
+</div>

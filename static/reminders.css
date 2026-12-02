@@ -1,0 +1,69 @@
+.reminder-workspace { display: grid; gap: 18px; }
+.reminder-compose, .reminder-list { padding: 22px; }
+.reminder-sender { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; border-radius: 8px; background: #f0f6f2; padding: 11px 13px; color: #526b61; font-size: 12px; }
+.reminder-sender strong { color: #176354; font-size: 13px; }
+.reminder-sender small { color: #71877e; }
+.reminder-api-state { margin: 0 0 18px; border: 1px solid #f0dbab; border-radius: 8px; background: #fff8e8; padding: 12px 14px; color: #765713; font-size: 12px; line-height: 1.6; }
+.reminder-api-state.is-ready { border-color: #cce2d3; background: #f0f8f3; color: #285b42; }
+.reminder-api-state strong { display: block; margin-bottom: 2px; }
+.reminder-api-state code { font-size: 11px; }
+.reminder-api-state a { color: inherit; font-weight: 650; }
+.reminder-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.reminder-form .field { display: grid; gap: 7px; color: #28443c; font-size: 13px; font-weight: 650; }
+.reminder-recipient-field { grid-column: 1 / -1; min-width: 0; margin: 0; border: 0; padding: 0; color: #28443c; }
+.reminder-recipient-field legend { margin-bottom: 8px; font-size: 13px; font-weight: 650; }
+.reminder-recipient-field legend span { color: #71877e; font-size: 11px; font-weight: 400; }
+.reminder-recipient-tools { display: flex; gap: 8px; margin-bottom: 8px; }
+.reminder-recipient-tools input { flex: 1; min-width: 120px; }
+.reminder-contact-list { max-height: 230px; overflow: auto; border: 1px solid #d5e2db; border-radius: 8px; background: #fff; }
+.reminder-contact-option { display: grid; grid-template-columns: 18px minmax(120px, 1fr) minmax(120px, .8fr); align-items: center; gap: 10px; min-height: 39px; padding: 6px 10px; border-bottom: 1px solid #edf1ee; color: #28443c; cursor: pointer; font-size: 12px; }
+.reminder-contact-option:last-child { border-bottom: 0; }
+.reminder-contact-option:hover { background: #f3f7f4; }
+.reminder-contact-option input { width: 16px; height: 16px; min-height: 0; margin: 0; accent-color: #176354; }
+.reminder-contact-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reminder-contact-phone { color: #62796f; white-space: nowrap; }
+.reminder-recipient-summary { margin: 7px 0; color: #176354; font-size: 12px; font-weight: 650; }
+.reminder-recipient-field > small { display: block; color: #71877e; font-size: 11px; line-height: 1.5; }
+.reminder-recipient-field[disabled] { color: #71877e; }
+.reminder-contact-option[hidden] { display: none; }
+.reminder-form .field small { color: #71877e; font-size: 11px; font-weight: 400; line-height: 1.5; }
+.reminder-form input, .reminder-form select, .reminder-form textarea { box-sizing: border-box; width: 100%; min-height: 42px; border: 1px solid #d5e2db; border-radius: 8px; background: #fff; color: #173b32; padding: 10px 12px; font: inherit; font-weight: 400; }
+.reminder-form textarea { min-height: 125px; resize: vertical; }
+.reminder-form input:focus, .reminder-form select:focus, .reminder-form textarea:focus { border-color: #176354; outline: 3px solid #17635422; }
+.reminder-form :disabled { background: #f2f5f3; color: #83958d; cursor: not-allowed; }
+.reminder-form .full { grid-column: 1 / -1; }
+.reminder-form-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+.reminder-note { margin: 18px 0 0; border-radius: 8px; background: #f0f6f2; color: #526b61; padding: 12px 14px; font-size: 12px; line-height: 1.6; }
+.reminder-table-wrap { overflow: auto; }
+.reminder-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.reminder-table th, .reminder-table td { padding: 11px 10px; border-bottom: 1px solid #e6ece8; text-align: left; vertical-align: top; }
+.reminder-table th { background: #f1f6f3; color: #58746a; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.reminder-phone { white-space: nowrap; font-weight: 650; }
+.reminder-repeat-end { display: block; margin-top: 4px; color: #7a8c83; white-space: nowrap; }
+.reminder-batch-note { display: block; margin-top: 4px; color: #7a8c83; white-space: nowrap; }
+.reminder-message { min-width: 210px; max-width: 340px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.reminder-status { display: inline-block; border-radius: 999px; background: #eaf2ed; color: #456b5c; padding: 5px 9px; white-space: nowrap; }
+.reminder-status.is-pending { background: #fff1d7; color: #875d0c; }
+.reminder-status.is-sent { background: #e5f4ec; color: #176344; }
+.reminder-status.is-failed { background: #fde9e7; color: #a13b34; }
+.reminder-status-time, .reminder-api-error { display: block; margin-top: 5px; color: #71877e; }
+.reminder-api-error { max-width: 230px; color: #a13b34; overflow-wrap: anywhere; }
+.reminder-status-time { display: block; margin-top: 5px; color: #71877e; white-space: nowrap; }
+.reminder-status-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.status-mark { border: 1px solid #b9d5c5; border-radius: 6px; background: #f3faf5; color: #176344; padding: 5px 7px; font-size: 10px; cursor: pointer; white-space: nowrap; }
+.status-mark-failed { border-color: #e4c6c3; background: #fff8f7; color: #a13b34; }
+.reminder-row-actions { display: flex; align-items: center; gap: 8px; }
+.reminder-send { display: inline-block; white-space: nowrap; text-decoration: none; }
+.reminder-empty { min-height: 220px; display: grid; place-content: center; justify-items: center; color: #71877e; text-align: center; }
+.reminder-empty .module-empty-icon { width: 52px; height: 52px; display: grid; place-items: center; margin-bottom: 9px; border-radius: 12px; background: #eaf3ee; color: #176354; font-size: 21px; }
+.reminder-empty h3 { margin: 5px 0 0; color: #183a31; font-size: 15px; }
+.reminder-empty p { font-size: 12px; }
+@media (max-width: 700px) {
+  .reminder-compose, .reminder-list { padding: 16px; }
+  .reminder-form { grid-template-columns: minmax(0, 1fr); }
+  .reminder-form .full, .reminder-form-actions { grid-column: 1; }
+  .reminder-form-actions .primary { width: 100%; }
+  .reminder-recipient-field { grid-column: 1; }
+  .reminder-recipient-tools { flex-direction: column; }
+  .reminder-contact-option { grid-template-columns: 18px minmax(100px, 1fr) minmax(100px, .8fr); }
+}

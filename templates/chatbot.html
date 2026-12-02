@@ -1,0 +1,65 @@
+<section class="chatbot-page">
+  <section class="chatbot-knowledge" aria-labelledby="chatbot-database-title">
+    <div class="chatbot-section-heading"><div><p class="chatbot-kicker">DATABASE JAWABAN</p><h2 id="chatbot-database-title">Kelola pertanyaan dan jawaban</h2><p>Isi jawaban dengan teks, foto, atau file. Semua data tersimpan di database aplikasi.</p></div><span class="chatbot-count">{{ chatbot_view.entries|length }} jawaban</span></div>
+
+    <section class="chatbot-analytics" aria-labelledby="chatbot-analytics-title">
+      <div class="chatbot-analytics-heading"><div><p class="chatbot-kicker">EVALUASI PENGGUNAAN</p><h3 id="chatbot-analytics-title">Aktivitas Tanya Assistant SIG</h3><p>Catatan akses dan kecocokan pertanyaan dengan database jawaban.</p></div></div>
+      <div class="chatbot-analytics-stats">
+        <article><span>Akses bot</span><strong>{{ chatbot_view.analytics.accesses }}</strong><small>Kali panel dibuka</small></article>
+        <article class="is-answered"><span>Pertanyaan terjawab</span><strong>{{ chatbot_view.analytics.answered }}</strong><small>Cocok dengan database</small></article>
+        <article class="is-unanswered"><span>Belum terjawab</span><strong>{{ chatbot_view.analytics.unanswered }}</strong><small>Belum ada kecocokan</small></article>
+      </div>
+      <details class="chatbot-analytics-details"><summary>Lihat rekap per pengguna dan riwayat terbaru</summary>
+        <div class="chatbot-analytics-grid">
+          <section><h4>Rekap per pengguna</h4><div class="chatbot-analytics-table-wrap"><table><thead><tr><th>Pengguna</th><th>Akses</th><th>Terjawab</th><th>Belum terjawab</th><th>Terakhir aktif</th></tr></thead><tbody>
+            {% for item in chatbot_view.analytics.by_user %}<tr><td>{{ item.username }}</td><td>{{ item.accesses }}</td><td>{{ item.answered }}</td><td>{{ item.unanswered }}</td><td>{{ item.last_seen }}</td></tr>{% else %}<tr><td colspan="5">Belum ada aktivitas tercatat.</td></tr>{% endfor %}
+          </tbody></table></div></section>
+          <section><h4>Riwayat pertanyaan dan akses</h4><div class="chatbot-analytics-table-wrap"><table><thead><tr><th>Waktu</th><th>Pengguna</th><th>Pertanyaan / aktivitas</th><th>Hasil</th></tr></thead><tbody>
+            {% for item in chatbot_view.analytics.recent %}<tr><td>{{ item.created_at }}</td><td>{{ item.username }}</td><td>{{ item.question if item.event_type == 'question' else 'Membuka bot' }}</td><td>{% if item.event_type == 'access' %}Akses{% elif item.result == 'answered' %}Terjawab ({{ item.answer_count }}){% else %}Belum terjawab{% endif %}</td></tr>{% else %}<tr><td colspan="4">Belum ada riwayat.</td></tr>{% endfor %}
+          </tbody></table></div></section>
+        </div>
+      </details>
+    </section>
+
+    <section class="chatbot-template-tools" aria-label="Template Excel database Tanya Assistant SIG">
+      <div class="chatbot-template-intro"><strong>Kelola banyak jawaban melalui Excel</strong><p>Unduh data saat ini sebagai template, edit barisnya, lalu unggah kembali. Pertanyaan yang sama akan diperbarui; pertanyaan baru akan ditambahkan.</p></div>
+      <a class="outline chatbot-template-download" href="{{ url_for('chatbot_template_download') }}">Unduh template Excel</a>
+      <form class="chatbot-template-import" method="post" action="{{ url_for('chatbot_template_import') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        <label>File template .xlsx<input type="file" name="workbook" accept=".xlsx" required></label>
+        <label>Lampiran (opsional)<input type="file" name="attachments" multiple accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv"></label>
+        <button class="primary" type="submit">Unggah dan simpan</button>
+      </form>
+      <p class="chatbot-template-note">Isi kolom <strong>Group</strong> untuk mengelompokkan jawaban. Kolom <strong>File Upload</strong> dan pilihan lampiran bersifat opsional. Jika lampiran tidak dipilih, pertanyaan dan jawaban tetap diimpor tanpa lampiran. Maksimal 5 lampiran per jawaban.</p>
+    </section>
+
+    <details class="chatbot-editor" {% if chatbot_view.editing %}open{% endif %}>
+      <summary>{{ 'Edit jawaban' if chatbot_view.editing else '+ Tambah pertanyaan dan jawaban' }}</summary>
+      {% if chatbot_view.editing and chatbot_view.editing.attachments %}
+      <div class="chatbot-existing-files"><strong>Lampiran tersimpan</strong>
+        {% for attachment in chatbot_view.editing.attachments %}<div class="chatbot-file-row"><a href="{{ url_for('chatbot_attachment', attachment_id=attachment.id) }}" target="_blank" rel="noopener">{{ attachment.filename }}</a><form method="post" action="{{ url_for('chatbot_delete_attachment', attachment_id=attachment.id) }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="delete" type="submit">Hapus lampiran</button></form></div>{% endfor %}
+      </div>
+      {% endif %}
+      <form method="post" action="{{ url_for('chatbot_save_entry') }}" enctype="multipart/form-data" class="chatbot-entry-form">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        {% if chatbot_view.editing %}<input type="hidden" name="entry_id" value="{{ chatbot_view.editing.id }}">{% endif %}
+        <label class="field">Group<input name="group_name" maxlength="120" value="{{ chatbot_view.editing.group_name if chatbot_view.editing else '' }}" placeholder="Contoh: Dokumen, Keuangan, Operasional"></label>
+        <label class="field">Pertanyaan<input name="question" maxlength="300" required value="{{ chatbot_view.editing.question if chatbot_view.editing else '' }}" placeholder="Contoh: Bagaimana cara mengunduh laporan?"></label>
+        <label class="field">Kata kunci pencarian <span class="small">(pisahkan dengan koma)</span><input name="keywords" maxlength="1000" value="{{ chatbot_view.editing.keywords if chatbot_view.editing else '' }}" placeholder="laporan, download, ekspor"></label>
+        <label class="field">Jawaban<textarea name="answer" maxlength="12000" rows="5" placeholder="Tulis jawaban di sini…">{{ chatbot_view.editing.answer if chatbot_view.editing else '' }}</textarea></label>
+        <label class="field">Foto atau file <span class="small">Maks. 5 file, masing-masing 8 MB. Gambar, PDF, Office, TXT, atau CSV.</span><input type="file" name="attachments" multiple accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv"></label>
+        <div class="chatbot-form-actions"><button class="primary" type="submit">{{ 'Simpan perubahan' if chatbot_view.editing else 'Simpan ke database' }}</button>{% if chatbot_view.editing %}<a class="outline" href="{{ url_for('index', page='chatbot') }}">Batal</a>{% endif %}</div>
+      </form>
+    </details>
+
+    <div class="chatbot-entry-list">
+      {% for entry in chatbot_view.entries %}
+      <article class="chatbot-entry">
+        <div class="chatbot-entry-heading"><div>{% if entry.group_name %}<span class="chatbot-entry-group">{{ entry.group_name }}</span>{% endif %}<h3>{{ entry.question }}</h3>{% if entry.keywords %}<p class="chatbot-keywords">Kata kunci: {{ entry.keywords }}</p>{% endif %}</div><div class="chatbot-entry-actions"><a class="outline" href="{{ url_for('index', page='chatbot', edit=entry.id) }}#chatbot-database-title">Edit</a><form method="post" action="{{ url_for('chatbot_delete_entry', entry_id=entry.id) }}" data-confirm="Hapus pertanyaan dan seluruh jawabannya? Tindakan ini tidak dapat dibatalkan."><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="delete" type="submit">Hapus</button></form></div></div>
+        {% if entry.answer %}<p class="chatbot-entry-answer">{{ entry.answer }}</p>{% endif %}
+        {% if entry.attachments %}<div class="chatbot-entry-files">{% for attachment in entry.attachments %}<a href="{{ url_for('chatbot_attachment', attachment_id=attachment.id) }}" target="_blank" rel="noopener">{{ '▧' if attachment.mimetype.startswith('image/') else '↧' }} {{ attachment.filename }}</a>{% endfor %}</div>{% endif %}
+      </article>
+      {% else %}<p class="chatbot-empty">Database masih kosong. Tambahkan pertanyaan dan jawaban pertama Anda.</p>{% endfor %}
+    </div>
+  </section>
+</section>

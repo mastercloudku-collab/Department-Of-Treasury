@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="id">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#155e50"><meta name="description" content="SIG — Department Of Treasury. Platform System Keuangan dan Management."><title>{{ pages[page] }} — SIG | Department Of Treasury</title><link rel="icon" type="image/png" href="{{ url_for('static', filename='Gemini_Generated_Image_New.png', v=2) }}"><link rel="stylesheet" href="{{ url_for('static', filename='styles.css', v=7) }}"><link rel="stylesheet" href="{{ url_for('static', filename='responsive.css', v=6) }}"><link rel="stylesheet" href="{{ url_for('static', filename='sidebar.css', v=12) }}"><link rel="stylesheet" href="{{ url_for('static', filename='header-context.css', v=8) }}">{% if document_active %}<link rel="stylesheet" href="{{ url_for('static', filename='billing-documents.css', v=60) }}">{% endif %}{% if page == 'edit_pdf' %}<link rel="stylesheet" href="{{ url_for('static', filename='pdf-editor.css', v=15) }}">{% endif %}{% if directory_active %}<link rel="stylesheet" href="{{ url_for('static', filename='company-directory.css', v=2) }}">{% endif %}{% if page in ('aging_all_group', 'aging_customer_project') %}<link rel="stylesheet" href="{{ url_for('static', filename='aging-all-group.css') }}">{% endif %}{% if page == 'outstanding_136' %}<link rel="stylesheet" href="{{ url_for('static', filename='outstanding-136.css', v=2) }}">{% endif %}{% if page == 'analisis_action_plan' %}<link rel="stylesheet" href="{{ url_for('static', filename='analysis-action-plan.css') }}">{% endif %}{% if page == 'meetings' %}<link rel="stylesheet" href="{{ url_for('static', filename='meetings.css', v=2) }}">{% endif %}{% if page == 'dashboard_customer' %}<link rel="stylesheet" href="{{ url_for('static', filename='ds-customer-dashboard.css') }}">{% endif %}{% if page in ('dashboard', 'dashboard_kpi_ds', 'direct_selling') %}<link rel="stylesheet" href="{{ url_for('static', filename='ds-dashboard.css', v=6) }}">{% endif %}{% if page in ('reminder_email', 'reminder_whatsapp') %}<link rel="stylesheet" href="{{ url_for('static', filename='reminders.css') }}">{% endif %}{% if page == 'reminder_email' %}<link rel="stylesheet" href="{{ url_for('static', filename='email-reminders.css') }}">{% endif %}<link rel="stylesheet" href="{{ url_for('static', filename='chatbot.css', v=13) }}"><link rel="stylesheet" href="{{ url_for('static', filename='menu-fab.css', v=7) }}">{% if page == 'database_payment_ds' %}<link rel="stylesheet" href="{{ url_for('static', filename='database-payment-ds.css', v=2) }}">{% elif page == 'database_manual_ds' %}<link rel="stylesheet" href="{{ url_for('static', filename='database-manual-ds.css', v=8) }}">{% elif page == 'database_manual_penerimaan_ds' %}<link rel="stylesheet" href="{{ url_for('static', filename='database-manual-receipts-ds.css', v=2) }}">{% endif %}{% if page == 'log_cache' %}<link rel="stylesheet" href="{{ url_for('static', filename='log-cache.css') }}">{% endif %}{% if page in ('keamanan_aplikasi', 'notifikasi_keamanan') %}<link rel="stylesheet" href="{{ url_for('static', filename='security-center.css') }}">{% endif %}{% if page == 'dashboard_release_payment' %}<link rel="stylesheet" href="{{ url_for('static', filename='release-payment-dashboard.css', v=23) }}">{% endif %}<link rel="stylesheet" href="{{ url_for('static', filename='glow-theme.css', v=22) }}"><link rel="stylesheet" href="{{ url_for('static', filename='unsaved-confirm.css', v=2) }}"><link rel="stylesheet" href="{{ url_for('static', filename='logout.css', v=3) }}"><link rel="stylesheet" href="{{ url_for('static', filename='tooltips.css', v=1) }}">{% if page == 'buat_nomor_surat' %}<link rel="stylesheet" href="{{ url_for('static', filename='letter-numbering.css', v=4) }}">{% endif %}{% if page == 'ics_register' %}<link rel="stylesheet" href="{{ url_for('static', filename='ics-register.css', v=3) }}">{% endif %}{% if page == 'ics_alamat' %}<link rel="stylesheet" href="{{ url_for('static', filename='ics-alamat.css', v=1) }}">{% endif %}{% if page == 'ics_e_invoice' %}<link rel="stylesheet" href="{{ url_for('static', filename='ics-e-invoice.css', v=34) }}">{% endif %}<link rel="stylesheet" href="{{ url_for('static', filename='micro-motion.css', v=2) }}"><link rel="stylesheet" href="{{ url_for('static', filename='skeleton.css', v=1) }}"><link rel="stylesheet" href="{{ url_for('static', filename='file-transfers.css', v=3) }}"><script src="{{ url_for('static', filename='file-transfers.js', v=2) }}" defer></script><link rel="stylesheet" href="{{ url_for('static', filename='ink-spread.css', v=2) }}"><script src="{{ url_for('static', filename='ink-spread.js', v=2) }}" defer></script><link rel="stylesheet" href="{{ url_for('static', filename='tailwind.css', v=1) }}">{% if login_transition %}<link rel="stylesheet" href="{{ url_for('static', filename='login-transition.css', v=1) }}">{% endif %}<link rel="stylesheet" href="{{ url_for('static', filename='device-layout.css', v=3) }}"></head>
+<body class="{{ 'ds-dashboard-page ' if page in ('dashboard', 'dashboard_kpi_ds', 'direct_selling') else '' }}{{ 'ds-trend-page ' if page == 'dashboard_laporan_ds' else '' }}{{ 'letter-number-page' if page == 'buat_nomor_surat' else '' }}{{ ' login-arrival' if login_transition else '' }} min-h-screen antialiased">
+{% if login_transition %}<canvas id="login-arrival-particles" aria-hidden="true"></canvas>{% endif %}
+<a class="skip-link" href="#main-content">Lewati ke konten</a>
+{% macro context_fields() %}
+<input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="page" value="{{ page }}"><input type="hidden" name="period" value="{{ period }}"><input type="hidden" name="q" value="{{ query }}">
+{% endmacro %}
+{% from 'sidebar_icons.html' import nav_icon %}
+{% from 'sidebar_entries.html' import sidebar_entry, sidebar_link %}
+<aside id="app-sidebar">
+  <button class="sidebar-close" type="button" aria-label="Tutup menu" hidden>&times;</button>
+  {% set brand_logo = 'sig-logo-transparent.png' %}
+  {% include 'brand.html' %}
+  <button id="sidebar-density" class="sidebar-density outline" type="button" aria-controls="app-sidebar" hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16m7-11-3 3 3 3"/></svg>
+    <span>Ikon saja</span>
+  </button>
+  <div class="nav-label"><span>WORKSPACE</span><span class="sidebar-workspace-line" aria-hidden="true"></span><div class="nav-order-toolbar" data-nav-order-toolbar hidden><button type="button" data-nav-visibility-open>Atur tampilan</button><button type="button" data-nav-order-toggle aria-pressed="false">Atur menu</button><button type="button" data-nav-order-reset hidden>Reset</button></div><span class="sr-only" data-nav-order-status aria-live="polite"></span></div>
+  <nav aria-label="Navigasi utama">
+    {% if 'dashboard' in g.allowed_pages %}<a class="nav-item {{ 'active' if page == 'dashboard' }}" href="{{ url_for('index', page='dashboard', period=period) }}" {% if page == 'dashboard' %}aria-current="page"{% endif %}>{{ nav_icon('dashboard') }}<span class="nav-title">Dashboard</span></a>{% endif %}
+    {% if 'meetings' in g.allowed_pages %}<a class="nav-item {{ 'active' if page == 'meetings' }}" href="{{ url_for('index', page='meetings') }}" {% if page == 'meetings' %}aria-current="page"{% endif %}>{{ nav_icon('meeting') }}<span class="nav-title">Meeting</span></a>{% endif %}
+    {% for key, name in nav_pages.items() %}{% if key != 'dashboard' %}<a class="nav-item {{ 'active' if page == key }}" href="{{ url_for('index', page=key, period=period) }}" {% if key == 'chatbot' %}data-chatbot-open{% endif %} {% if page == key %}aria-current="page"{% endif %}>{{ nav_icon('chatbot') }}<span class="nav-title">{{ name }}</span></a>{% endif %}{% endfor %}
+    <details class="nav-group external-apps-nav">
+      <summary class="nav-item nav-group-summary">{{ nav_icon('external') }}<span class="nav-title">Aplikasi Lainnya</span></summary>
+      <div class="nav-submenu" aria-label="Aplikasi eksternal">
+        {{ sidebar_link('external_esign', 'E-Sign (Peruri)', 'https://webapp.peruri.co.id/sig/login', external=true) }}
+        {{ sidebar_link('external_peruri', 'E-Materai (Peruri)', 'https://e-meterai.co.id/', external=true) }}
+        {{ sidebar_link('external_posdig', 'E-Materai (Posdigi)', 'https://emeterai.posdigi.co.id/id/auth/login', external=true) }}
+        {{ sidebar_link('external_sinta', 'SINTA (SIG)', 'https://sinta.sig.id/Account/Login', external=true) }}
+        {{ sidebar_link('external_eproc', 'E-PROC', 'https://smart-eproc.ptpp.co.id/backend/login', external=true) }}
+        {{ sidebar_link('external_pdf', 'I-Love PDF', 'https://www.ilovepdf.com/', external=true) }}
+        {{ sidebar_link('external_verify', 'Verifikasi Dokumen', 'https://tte.komdigi.go.id/verifyPDF', external=true) }}
+      </div>
+    </details>
+    {% if database_pages %}<details class="nav-group database-nav" {% if database_active %}open{% endif %}>
+      <summary class="nav-item nav-group-summary database-parent {{ 'active' if database_active }}">{{ nav_icon('database') }}<span class="nav-title">DATA BASE</span></summary>
+      <div class="nav-submenu">
+        {% for key, name in database_pages.items() %}
+        {% if key == 'database_kpi_penerimaan' %}
+        <details class="nav-subgroup kpi-nav" {% if page in ('database_kpi_penerimaan', 'database_kpi_penerimaan_bulanan') %}open{% endif %}>
+          <summary class="nav-subitem nav-subgroup-summary {{ 'active' if page in ('database_kpi_penerimaan', 'database_kpi_penerimaan_bulanan') }}"><a class="nav-subgroup-link sidebar-entry" href="{{ url_for('index', page=key) }}" aria-label="{{ name }}" aria-describedby="sidebar-description-{{ key }}" {% if page == key %}aria-current="page"{% endif %}>{{ sidebar_entry(key, name) }}</a></summary>
+          <div class="nav-submenu">
+            {% if 'database_kpi_penerimaan_bulanan' in g.allowed_pages %}
+            <a class="nav-subitem sidebar-entry {{ 'active' if page == 'database_kpi_penerimaan_bulanan' }}" href="{{ url_for('index', page='database_kpi_penerimaan_bulanan') }}" aria-label="Monitoring KPI Penerimaan" aria-describedby="sidebar-description-database_kpi_penerimaan_bulanan" {% if page == 'database_kpi_penerimaan_bulanan' %}aria-current="page"{% endif %}>{{ sidebar_entry('database_kpi_penerimaan_bulanan', 'Monitoring KPI Penerimaan') }}</a>
+            {% endif %}
+          </div>
+        </details>
+        {% elif key != 'database_kpi_penerimaan_bulanan' or 'database_kpi_penerimaan' not in database_pages %}
+        <a class="nav-subitem sidebar-entry {{ 'active' if page == key }}" href="{{ url_for('index', page=key, period=period) }}" aria-label="{{ name }}" aria-describedby="sidebar-description-{{ key }}" {% if page == key %}aria-current="page"{% endif %}>{{ sidebar_entry(key, name) }}</a>
+        {% endif %}
+        {% endfor %}
+      </div>
+    </details>{% endif %}
+    {% if ics_database_pages %}<details class="nav-group ics-database-nav" {% if ics_menu_active %}open{% endif %}>
+      <summary class="nav-item nav-group-summary ics-database-parent {{ 'active' if ics_menu_active }}">{{ nav_icon('database') }}<span class="nav-title">Intercompany Sales - ICS</span></summary>
+      <div class="nav-submenu">
+        {% for key, name in ics_database_pages.items() %}{{ sidebar_link(key, name, url_for('index', page=key), current=page == key) }}{% endfor %}
+      </div>
+    </details>{% endif %}
+    {% if directory_pages %}<details class="nav-group directory-nav" {% if directory_active %}open{% endif %}>
+      <summary class="nav-item nav-group-summary directory-parent {{ 'active' if directory_active }}">{{ nav_icon('directory') }}<span class="directory-nav-label nav-title">Data Base Perusahaan &amp; Karyawan</span></summary>
+      <div class="nav-submenu">
+        {% for key, name in directory_pages.items() %}{{ sidebar_link(key, name, url_for('index', page=key), current=page == key) }}{% endfor %}
+      </div>
+    </details>{% endif %}
+    {% if g.access_admin %}<a class="nav-item {{ 'active' if access_authorization_active }}" href="{{ url_for('index', page='otorisasi_akses') }}" {% if access_authorization_active %}aria-current="page"{% endif %}>{{ nav_icon('access') }}<span class="nav-title">Otorisasi Akses</span></a>{% endif %}
+    {% if security_pages %}<details class="nav-group security-nav" {% if security_active %}open{% endif %}>
+      <summary class="nav-item nav-group-summary security-parent {{ 'active' if security_active }}">{{ nav_icon('security') }}<span class="nav-title">Proteksi dan Keamanan Aplikasi</span></summary>
+      <div class="nav-submenu">
+        {% for key, name in security_pages.items() %}{{ sidebar_link(key, name, url_for('index', page=key), current=page == key) }}{% endfor %}
+      </div>
+    </details>{% endif %}
+    {% if reminder_pages %}<details class="nav-group reminder-nav" {% if reminder_active %}open{% endif %}>
+      <summary class="nav-item nav-group-summary reminder-parent {{ 'active' if reminder_active }}">{{ nav_icon('reminder') }}<span class="nav-title">Auto Reminder</span></summary>
+      <div class="nav-submenu">
+        {% for key, name in reminder_pages.items() %}{{ sidebar_link(key, name, url_for('index', page=key, period=period), current=page == key) }}{% endfor %}
+      </div>
+    </details>{% endif %}
+    {% if specimen_pages %}<details class="nav-group specimen-nav" {% if specimen_active %}open{% endif %}>
+      <summary class="nav-item nav-group-summary {{ 'active' if specimen_active }}">{{ nav_icon('specimen') }}<span class="nav-title">Bubuhkan Spesimen</span></summary>
+      <div class="nav-submenu">
+        {% for key, name in specimen_pages.items() %}{{ sidebar_link(key, name, url_for('index', page=key), current=page == key) }}{% endfor %}
+      </div>
+    </details>{% endif %}
+    {% if document_pages or wika_document_pages or 'input_data_tagihan_wika' in g.allowed_pages or monitoring_pages or dashboard_pages or 'membuat_dokumen' in g.allowed_pages %}
+    {% set finance_active = document_active or monitoring_active or dashboard_active or bank_presentation_active %}
+    <details class="nav-group direct-selling-finance-nav" {% if finance_active %}open{% endif %}>
+      <summary class="nav-item nav-group-summary {{ 'active' if finance_active }}">{{ nav_icon('monitoring') }}<span class="nav-title">Direct Selling Finance 2</span></summary>
+      <div class="nav-submenu">
+        {% if document_pages or wika_document_pages or 'input_data_tagihan_wika' in g.allowed_pages %}
+        <details class="nav-subgroup documents-nav" {% if document_active %}open{% endif %}>
+          <summary class="nav-subitem nav-subgroup-summary {{ 'active' if document_active }} sidebar-entry" aria-label="Membuat Dokumen" aria-describedby="sidebar-description-membuat_dokumen">{{ sidebar_entry('membuat_dokumen', 'Membuat Dokumen') }}</summary>
+          <div class="nav-submenu">
+            {% for key, name in document_pages.items() %}
+              {% if key == 'dokumen_tagihan' %}
+              <details class="nav-subgroup invoice-nav" {% if page == key or page == 'input_data_tagihan' or (billing_document_active and not wika_document_active) %}open{% endif %}>
+                <summary class="nav-subitem nav-subgroup-summary {{ 'active' if page == key or page == 'input_data_tagihan' or (billing_document_active and not wika_document_active) }}">{% if key in g.allowed_pages %}{{ sidebar_link(key, name, url_for('index', page=key, period=period), current=page == key, link_class='nav-subgroup-link') }}{% else %}<span class="sidebar-entry">{{ sidebar_entry(key, name) }}</span>{% endif %}</summary>
+                <div class="nav-submenu">
+                  {% if 'input_data_tagihan' in g.allowed_pages %}{{ sidebar_link('input_data_tagihan', 'Input Data Tagihan', url_for('index', page='input_data_tagihan', period=period), current=page == 'input_data_tagihan') }}{% endif %}
+                  {% for document_key, document_name in billing_document_pages.items() %}{{ sidebar_link(document_key, document_name, url_for('index', page=document_key, period=period), current=page == document_key) }}{% endfor %}
+                </div>
+              </details>
+              {% else %}{{ sidebar_link(key, name, url_for('index', page=key, period=period), current=page == key) }}{% endif %}
+            {% endfor %}
+            {% if wika_document_pages or 'input_data_tagihan_wika' in g.allowed_pages or 'dokumen_presentasi_wika' in g.allowed_pages %}
+            <details class="nav-subgroup invoice-nav wika-document-nav" {% if wika_document_active %}open{% endif %}>
+              <summary class="nav-subitem nav-subgroup-summary {{ 'active' if wika_document_active }}">
+                {% if 'dokumen_presentasi_wika' in g.allowed_pages %}{{ sidebar_link('dokumen_presentasi_wika', 'Dokumen & Presentasi (PT WIJAYA KARYA)', url_for('index', page='dokumen_presentasi_wika', period=period), current=page == 'dokumen_presentasi_wika', link_class='nav-subgroup-link') }}{% else %}<span class="sidebar-entry">Dokumen & Presentasi (PT WIJAYA KARYA)</span>{% endif %}
+              </summary>
+              <div class="nav-submenu">
+                {% if 'input_data_tagihan_wika' in g.allowed_pages %}{{ sidebar_link('input_data_tagihan_wika', 'Input Data Tagihan', url_for('index', page='input_data_tagihan_wika', period=period), current=page == 'input_data_tagihan_wika') }}{% endif %}
+                {% for document_key, document_name in wika_document_pages.items() %}{{ sidebar_link(document_key, document_name, url_for('index', page=document_key, period=period), current=page == document_key) }}{% endfor %}
+              </div>
+            </details>
+            {% endif %}
+          </div>
+        </details>
+        {% elif 'membuat_dokumen' in g.allowed_pages %}
+          {{ sidebar_link('membuat_dokumen', 'Membuat Dokumen', url_for('index', page='membuat_dokumen', period=period), current=document_active) }}
+        {% endif %}
+        {% if monitoring_pages %}
+        <details class="nav-subgroup monitoring-nav" {% if monitoring_active %}open{% endif %}>
+          <summary class="nav-subitem nav-subgroup-summary monitoring-parent {{ 'active' if monitoring_active }} sidebar-entry" aria-label="Monitoring DS" aria-describedby="sidebar-description-group_monitoring">{{ sidebar_entry('group_monitoring', 'Monitoring DS') }}</summary>
+          <div class="nav-submenu">
+            {% for key, name in monitoring_pages.items() %}
+            {{ sidebar_link(key, name, url_for('index', page=key, period=period), current=page == key) }}
+            {% endfor %}
+          </div>
+        </details>
+        {% endif %}
+        {% if dashboard_pages %}
+        <details class="nav-subgroup dashboard-nav ds-performance-nav" {% if dashboard_active %}open{% endif %}>
+          <summary class="nav-subitem nav-subgroup-summary dashboard-parent {{ 'active' if dashboard_active }} sidebar-entry" aria-label="Laporan Kinerja DS" aria-describedby="sidebar-description-group_performance">{{ sidebar_entry('group_performance', 'Laporan Kinerja DS') }}</summary>
+          <div class="nav-submenu">
+            {% for key, name in dashboard_pages.items() if key not in top_ten_pages %}
+            {{ sidebar_link(key, name, url_for('index', page=key, period=period), current=page == key) }}
+            {% endfor %}
+            {% if top_ten_pages %}
+            <details class="nav-subgroup top-ten-nav" {% if top_ten_active %}open{% endif %}>
+              <summary class="nav-subitem nav-subgroup-summary {{ 'active' if top_ten_active }} sidebar-entry" aria-label="TOP TEN DS" aria-describedby="sidebar-description-group_top_ten">{{ sidebar_entry('group_top_ten', 'TOP TEN DS') }}</summary>
+              <div class="nav-submenu">
+                {% for key, name in top_ten_pages.items() %}
+                {{ sidebar_link(key, name, url_for('index', page=key), current=page == key) }}
+                {% endfor %}
+              </div>
+            </details>
+            {% endif %}
+          </div>
+        </details>
+        {% endif %}
+      </div>
+    </details>
+    {% endif %}
+    {% if g.access_admin %}<a class="nav-item {{ 'active' if page == 'log_cache' }}" href="{{ url_for('index', page='log_cache') }}" {% if page == 'log_cache' %}aria-current="page"{% endif %}>{{ nav_icon('maintenance') }}<span class="nav-title">Log &amp; Cache</span></a>{% endif %}
+  </nav>
+  <div class="sidebar-bottom"><div class="account"><div class="avatar">SIG</div><div>Department Of Treasury<small class="muted">SIG · Workspace keuangan</small></div></div>
+    {% if g.user %}<a class="nav-subitem sidebar-device" href="{{ url_for('device_settings') }}">{{ nav_icon('security') }}<span>Keamanan perangkat</span></a>{% endif %}
+    {% if g.user %}<form class="sidebar-logout-form" method="post" action="{{ url_for('logout') }}" data-logout-form><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="sidebar-logout" type="submit" aria-haspopup="dialog" aria-controls="logout-dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M14 8l4 4-4 4M8 12h10"/></svg><span>Keluar</span></button></form>{% endif %}
+  </div>
+</aside>
+<button class="sidebar-backdrop" type="button" aria-label="Tutup menu" tabindex="-1" hidden></button>
+<main id="main-content">
+  <header class="app-header"><div class="header-navigation"><button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-controls="app-sidebar" aria-expanded="true" aria-label="Sembunyikan sidebar" hidden><span class="sidebar-toggle-icon-wrap"><svg class="sidebar-toggle-fallback" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span class="sidebar-toggle-animation" id="sidebar-toggle-animation" data-player-url="{{ url_for('static', filename='vendor/lottie/lottie.min.js') }}" data-animation-url="{{ url_for('static', filename='menu-in-out.json') }}" aria-hidden="true"></span></span><span>Menu</span></button>{% include 'breadcrumb.html' %}<button class="ui-help-button" type="button" data-tooltip-help aria-label="Cara menggunakan bantuan" data-tooltip="Panduan: arahkan kursor ke menu atau tombol untuk melihat penjelasan. Gunakan Tab pada keyboard. Di HP, tekan dan tahan sekitar satu detik; ketuk biasa untuk menjalankan tombol.">?</button></div><div class="top-right"><form class="global-search-form" method="get" action="{{ url_for('index') }}" role="search"><div class="global-search-field"><label class="sr-only" for="global-search-category">Kategori pencarian</label><select id="global-search-category" name="global_category">{% for value, label in global_search_categories.items() %}<option value="{{ value }}" {% if global_category == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><label class="sr-only" for="global-app-search">Cari di seluruh aplikasi</label><input id="global-app-search" type="search" name="global_q" value="{{ global_search_view.query if global_search_view else '' }}" placeholder="Cari di seluruh aplikasi…" maxlength="120"><span class="global-search-animation" id="global-search-animation" data-player-url="{{ url_for('static', filename='vendor/lottie/lottie.min.js') }}" data-animation-url="{{ url_for('static', filename='ai-marketing-search.json') }}" aria-hidden="true"></span></div><button class="outline global-search-submit" type="submit"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="m13 13 4 4"/></svg><span>Cari</span></button></form>{% if g.user %}<span class="signed-in">{{ g.user.username }}</span><form method="post" action="{{ url_for('logout') }}" data-logout-form><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="outline" type="submit">Keluar</button></form>{% endif %}</div>{% include 'header_context.html' %}</header>
+  <link rel="stylesheet" href="{{ url_for('static', filename='money-display.css', v=2) }}">
+  {% if page == 'edit_pdf' %}<link rel="stylesheet" href="{{ url_for('static', filename='pdf-editor.css', v=25) }}">{% endif %}
+  {% if page not in (
+    'chatbot', 'buat_nomor_surat', 'ics_template_alamat', 'ics_e_invoice', 'surat_pengantar',
+    'routing_tanda_tangan', 'e_invoice_1', 'e_invoice_2', 'e_invoice_3', 'otorisasi_akses', 'keamanan_aplikasi',
+    'notifikasi_keamanan', 'reminder_email', 'reminder_whatsapp', 'meetings', 'ics_alamat',
+    'ics_register', 'log_cache', 'signature', 'stamp', 'logo', 'edit_pdf',
+    'database_perusahaan', 'database_karyawan', 'database_bank', 'database_perpajakan',
+    'fb5ln_clearing', 'fbl5n_open_item', 'fbl5n_all_item', 'input_data_tagihan'
+  ) %}
+    <div class="global-money-unit" role="group" aria-label="Satuan nominal seluruh aplikasi">
+      <span>Tampilan nominal</span>
+      <button type="button" data-global-money-unit="billion" aria-pressed="true">Miliar (Rp)</button>
+      <button type="button" data-global-money-unit="raw" aria-pressed="false">Nilai asli (Rp)</button>
+    </div>
+  {% endif %}
+  <div class="content w-full min-w-0">
+    <div class="heading{% if page in ('dashboard', 'dashboard_kpi_ds', 'direct_selling') %} ds-page-heading{% endif %}"><div>{% if page in ('dashboard', 'dashboard_kpi_ds', 'direct_selling') %}<span class="ds-page-eyebrow">TREASURY OVERVIEW <span>DIRECT SELLING</span></span>{% endif %}<h1>{{ top_ten_view.title if top_ten_active else 'Dashboard FBL5N' if page == 'dashboard' else pages[page] }}</h1><p class="subtitle">{% if page in ('dashboard', 'dashboard_kpi_ds', 'direct_selling') %}Pantau piutang, realisasi clearing, dan pencapaian penagihan dalam satu tampilan.{% elif page == 'keamanan_aplikasi' %}Periksa langkah dasar untuk menjaga akun, perangkat, dan data aplikasi tetap aman.{% elif page == 'notifikasi_keamanan' %}Kenali tanda ancaman siber dan ikuti langkah penanganan yang aman.{% elif page == 'reminder_email' %}Kirim email dan lampiran melalui akun hosting, Gmail, atau Outlook dengan jadwal WIB.{% elif page == 'reminder_whatsapp' %}Atur jadwal pesan dan hubungkan ke WhatsApp untuk mengirim.{% elif page == 'log_cache' %}Pantau aktivitas aplikasi dan bersihkan cache sementara.{% elif page == 'chatbot' %}Tanyakan sesuatu atau isi database jawaban Anda sendiri.{% elif page == 'meetings' %}Atur jadwal, agenda, dan notulen; ambil screenshot atau rekam layar untuk dokumentasi rapat.{% elif ds_trend_view %}Kelola data melalui menu Dashboard.{% elif customer_dashboard %}Mutasi bulanan Release dan Payment dari FBL5N ALL ITEM; Group dicocokkan melalui kode Customer/Soldto di Data Soldto Customer.{% elif top_ten_active %}{{ top_ten_view.description }}{% elif receipts_view %}Realisasi dari FBL5N ALL ITEM dan prognose per customer dari Action &amp; Prognose sesuai bulan dan tahun.{% elif page == 'analisis_action_plan' %}Peta risiko piutang dan prioritas penyelesaian berdasarkan umur saldo customer dari FBL5N Open Item.{% elif aging_view %}{{ aging_view.report.description }}{% elif directory_active %}Input dan edit data perusahaan atau karyawan dalam tabel seperti Excel.{% elif po_active %}Input dan edit data PO Direct Selling dalam tabel seperti Excel.{% elif invoice_active %}Input dan edit data tagihan dalam tabel seperti Excel.{% elif document_editor_active %}Siapkan dokumen menggunakan database perusahaan, karyawan, dan data tagihan.{% elif page == 'buat_nomor_surat' %}Pilih sumber dari Data Base Nomor Surat, lalu susun dan kelola nomor surat seperti tabel Excel. {% elif page == 'database_payment_ds' %}Input dan kelola data pembayaran Direct Selling seperti tabel Excel, lalu cetak atau unduh.{% elif page == 'database_manual_ds' %}Isi, edit, simpan, dan cetak laporan kinerja Direct Selling per tahun.{% elif page == 'database_manual_penerimaan_ds' %}Isi penerimaan Direct Selling per bulan dan tahun, lalu lihat Total dan PRONOSE.{% elif page == 'routing_tanda_tangan' %}Atur penanda tangan pengirim serta hingga tiga penanda tangan opsional untuk setiap jenis dokumen.{% elif database_active or ics_database_active or bank_presentation_active %}Upload, kelola, dan unduh data Excel Anda.{% elif page == 'edit_pdf' %}Gabungkan, atur halaman, konversi, dan lindungi dokumen PDF Anda.{% elif specimen_active %}Bubuhkan tanda tangan, stempel, atau logo pada dokumen PDF.{% elif page == 'membuat_dokumen' %}Pilih jenis dokumen yang ingin dibuat.{% elif module_active %}Kelola data melalui menu {{ page_group }}.{% else %}Selamat datang kembali. Aplikasi Administrasi dan Pengolahan Data.{% endif %}</p></div>{% if (database_active or ics_database_active or bank_presentation_active or page == 'buat_nomor_surat') and page not in ('ics_register', 'database_kpi_penerimaan_bulanan', 'database_kpi_direct_selling', 'database_payment_ds', 'database_release_payment', 'database_manual_ds', 'database_manual_penerimaan_ds', 'routing_tanda_tangan') %}<a class="primary" href="{{ url_for('index', page=page, add=1, q=query, **data_view.filter_values) }}#data-form">+ Tambah data</a>{% elif page == 'dashboard' %}<a class="primary" href="{{ url_for('index', page='fbl5n_all_item') }}">Buka FBL5N ALL ITEM</a>{% elif not module_active %}<a class="primary" href="{{ url_for('index', page=page, period=period, add=1) }}#add">+ Tambah transaksi</a>{% endif %}</div>
+    {% for category, message in get_flashed_messages(with_categories=true) %}<p class="flash {{ category }}" role="status">{{ message }}</p>{% endfor %}
+    {% if global_search_view %}{% include 'global_search_results.html' %}{% endif %}
+    {% if not module_active and page != 'dashboard' %}
+    <div class="banner"><span><span class="banner-icon">✧</span><b>Pembukuan lebih tenang.</b> Satu catatan setiap waktu.</span><form method="get" class="filter-form"><input type="hidden" name="page" value="{{ page }}"><input type="hidden" name="q" value="{{ query }}"><input type="month" name="period" value="{{ period }}" class="period" aria-label="Periode laporan"><button class="outline">Terapkan</button><a class="outline" href="{{ url_for('index', page=page, period='', q=query) }}">Semua</a></form></div>
+    <div class="stats">{% for label, value, note, icon in [('Saldo kas', balance, 'Akumulasi seluruh transaksi', '▣'), ('Total pemasukan', income, 'Dalam periode terpilih', '↙'), ('Total pengeluaran', expense, 'Dalam periode terpilih', '↗'), ('Laba bersih', income-expense, 'Pemasukan dikurangi pengeluaran', '∑')] %}<div class="stat"><div class="stat-label">{{ label }}<span class="stat-icon">{{ icon }}</span></div><div class="stat-value">{{ value|money }}</div><div class="stat-note">{{ note }}</div></div>{% endfor %}</div>
+    {% endif %}
+    {% if request.args.get('add') and not module_active %}
+    <section class="panel add-panel" id="add" aria-labelledby="add-title"><h2 id="add-title">Tambah transaksi</h2><p class="subtitle">Nominal dicatat dalam rupiah bulat.</p><form method="post" action="{{ url_for('add_transaction') }}">{{ context_fields() }}<div class="form-grid">
+      <label class="field full">Deskripsi<input name="description" required maxlength="120" placeholder="Contoh: Pembayaran jasa desain" autofocus></label>
+      <label class="field">Jenis<select name="type" id="transaction-type"><option value="income">Pemasukan</option><option value="expense">Pengeluaran</option></select></label>
+      <label class="field">Tanggal<input type="date" name="date" value="{{ today }}" required></label>
+      <label class="field">Kategori<select name="category" id="transaction-category">{% for kind, names in categories.items() %}<optgroup label="{{ 'Pemasukan' if kind == 'income' else 'Pengeluaran' }}" data-kind="{{ kind }}">{% for name in names %}<option value="{{ name }}">{{ name }}</option>{% endfor %}</optgroup>{% endfor %}</select></label>
+      <label class="field">Nominal (Rp)<input type="number" name="amount" min="1" max="1000000000000" step="1" required placeholder="0"></label>
+    </div><div class="modal-actions"><a class="outline" href="{{ url_for('index', page=page, period=period, q=query) }}">Batal</a><button class="primary" type="submit">Simpan transaksi</button></div></form></section>
+    {% endif %}
+    {% if g.read_only %}<p class="notice" role="status">Akses hanya melihat: Anda dapat membaca dan mengunduh data. Perubahan data tidak diizinkan.</p>{% endif %}
+    {% if page == 'meetings' %}
+      {% include 'meetings.html' %}
+    {% elif page == 'log_cache' %}
+      {% include 'log_cache.html' %}
+    {% elif page == 'reminder_email' %}
+      {% include 'reminder_email.html' %}
+    {% elif page == 'reminder_whatsapp' %}
+      {% include 'reminder_whatsapp.html' %}
+    {% elif page == 'chatbot' %}
+      {% include 'chatbot.html' %}
+    {% elif page in ('keamanan_aplikasi', 'notifikasi_keamanan') %}
+      {% include 'security_center.html' %}
+    {% elif page == 'dashboard_release_payment' %}
+      {% include 'dashboard_release_payment.html' %}
+    {% elif page in ('dashboard', 'dashboard_kpi_ds', 'direct_selling') %}
+      {% include 'ds_dashboard.html' %}
+    {% elif page == 'dashboard_customer' %}
+      {% include 'ds_customer_dashboard.html' %}
+    {% elif page == 'dashboard_profile_customer' %}
+      {% include 'dashboard_profile_customer.html' %}
+    {% elif page == 'mutasi_ar_direct_selling' %}
+      {% include 'ds_ar_direct_selling.html' %}
+    {% elif page == 'dashboard_laporan_ds' %}
+      {% include 'ds_trend_report.html' %}
+    {% elif page == 'outstanding_136' %}
+      {% include 'outstanding_136.html' %}
+    {% elif page == 'analisis_action_plan' %}
+      {% include 'analysis_action_plan.html' %}
+    {% elif top_ten_active %}
+      {% include 'top_ten_ds.html' %}
+    {% elif page == 'penerimaan_transaksi_ds' %}
+      {% include 'ds_receipts.html' %}
+    {% elif page in ('aging_all_group', 'aging_customer_project') %}
+      {% include 'aging_all_group.html' %}
+    {% elif directory_active %}
+      {% include 'company_directory.html' %}
+    {% elif access_authorization_active %}
+      {% include 'access_authorization.html' %}
+    {% elif page == 'database_payment_ds' %}
+      {% include 'database_payment_ds.html' %}
+    {% elif page == 'database_release_payment' %}
+      {% include 'database_release_payment.html' %}
+    {% elif page == 'database_manual_ds' %}
+      {% include 'database_manual_ds.html' %}
+    {% elif page == 'database_manual_penerimaan_ds' %}
+      {% include 'database_manual_receipts_ds.html' %}
+    {% elif page == 'database_kpi_direct_selling' %}
+      {% include 'database_kpi_report.html' %}
+    {% elif page == 'database_kpi_penerimaan_bulanan' %}
+      {% include 'kpi_monthly.html' %}
+    {% elif page == 'buat_nomor_surat' %}
+      {% include 'database_items.html' %}
+    {% elif page == 'ics_e_invoice' %}
+      {% include 'ics_e_invoice.html' %}
+    {% elif page == 'ics_template_alamat' %}
+      {% include 'ics_template_alamat.html' %}
+    {% elif database_active or ics_database_active or bank_presentation_active %}
+      {% include 'database_items.html' %}
+    {% elif specimen_active %}
+      {% if page == 'edit_pdf' %}{% include 'pdf_editor.html' %}{% else %}{% include 'specimens.html' %}{% endif %}
+    {% elif po_active %}
+      {% include 'po_direct_selling.html' %}
+    {% elif invoice_active %}
+      {% include 'invoice_items.html' %}
+    {% elif document_editor_active %}
+      {% include 'billing_documents.html' %}
+    {% elif document_active %}
+    <section class="panel module-panel {{ 'document-hub' if page in ('membuat_dokumen', 'dokumen_tagihan', 'dokumen_presentasi_wika') }}" aria-label="{{ pages[page] }}">
+      {% if page == 'membuat_dokumen' %}
+      {% set document_menu = {
+        'dokumen_tagihan': ('database', 'Siapkan data tagihan, surat pengantar, invoice, dan berita acara.'),
+        'dokumen_presentasi_wika': ('directory', 'Kelola dokumen dan data tagihan khusus PT Wijaya Karya.'),
+        'buat_nomor_surat': ('specimen', 'Susun dan kelola nomor surat dari data yang tersimpan.'),
+        'dokumen_presentasi_skbdn': ('monitoring', 'Siapkan dokumen presentasi untuk pengajuan SKBDN.'),
+        'dokumen_presentasi_bank': ('directory', 'Siapkan dokumen presentasi untuk bank tujuan.')
+      } %}
+      <div class="document-template-grid document-menu-grid">
+        {% for document_key, document_name in document_pages.items() if document_key in g.allowed_pages %}
+          {% set icon, description = document_menu[document_key] %}
+          <a class="billing-document-card document-template-card document-menu-card document-menu-{{ icon }}" href="{{ url_for('index', page=document_key, period=period) }}">
+            <div class="document-card-top">
+              <span class="document-card-icon">{{ nav_icon(icon) }}</span>
+              <span class="document-card-arrow" aria-hidden="true">→</span>
+            </div>
+            <h2>{{ document_name }}</h2>
+            <p>{{ description }}</p>
+          </a>
+        {% else %}
+          <p class="document-menu-empty">Belum ada menu dokumen yang tersedia untuk akun ini.</p>
+        {% endfor %}
+      </div>
+      {% elif page == 'dokumen_tagihan' %}
+        {% include 'document_hub.html' %}
+      {% elif page == 'dokumen_presentasi_wika' %}
+        {% include 'wika_document_hub.html' %}
+      {% else %}
+      <div class="module-empty"><span class="module-empty-icon" aria-hidden="true">&#128196;</span><h2>Belum ada dokumen</h2><p>Belum ada dokumen pada menu {{ pages[page] }}.</p></div>
+      {% endif %}
+    </section>
+    {% elif module_active %}
+    <section class="panel module-panel" aria-label="Data {{ pages[page] }}">
+      <div class="module-empty"><span class="module-empty-icon" aria-hidden="true">{{ '▥' if monitoring_active else '▤' }}</span><h2>Belum ada data</h2><p>Belum ada data pada menu {{ pages[page] }}.</p></div>
+    </section>
+    {% elif page == 'reports' %}
+    <section class="panel"><div class="panel-head"><div><h2>Laporan laba rugi</h2><span class="small">{{ period or 'Seluruh periode' }}</span></div><button class="outline" id="print-report" type="button">Cetak laporan</button></div>{% for category in categories.income %}<div class="report-line">{{ category }}<span>{{ category_totals[category]|money }}</span></div>{% endfor %}<div class="report-line"><strong>Total pendapatan</strong><strong>{{ income|money }}</strong></div>{% for category in categories.expense %}<div class="report-line">{{ category }}<span>{{ category_totals[category]|money }}</span></div>{% endfor %}<div class="report-line"><strong>Total beban</strong><strong>{{ expense|money }}</strong></div><div class="report-line total">Laba / rugi bersih<span>{{ (income-expense)|money }}</span></div><p class="notice">Laporan berbasis kas. Pemasukan mendebit Kas dan mengkredit Pendapatan; pengeluaran mendebit Beban dan mengkredit Kas. Belum mencakup piutang, utang, persediaan, pajak, atau penyusutan.</p></section>
+    {% else %}
+    <section class="panel table-panel"><div class="panel-head"><div><h2>{{ 'Jurnal umum' if page == 'journal' else ('Transaksi terbaru' if page == 'dashboard' else 'Semua transaksi') }}</h2><span class="small">{{ 'Pencatatan debit dan kredit otomatis' if page == 'journal' else 'Semua aktivitas keuangan dalam satu tempat' }}</span></div><div class="table-actions"><form method="get" class="filter-form"><input type="hidden" name="page" value="{{ page }}"><input type="hidden" name="period" value="{{ period }}"><input class="search" name="q" value="{{ query }}" placeholder="Cari transaksi…" aria-label="Cari transaksi"><button class="outline">Cari</button></form><a class="outline" href="{{ url_for('export_csv', page=page, period=period, q=query) }}">↓ Ekspor CSV</a></div></div>
+    <div class="table-scroll"><table><thead><tr>{% for heading in (['Tanggal','Referensi','Akun','Debit','Kredit'] if page == 'journal' else ['Transaksi','Tanggal','Kategori','Nominal','Tindakan']) %}<th scope="col">{{ heading }}</th>{% endfor %}</tr></thead><tbody>
+    {% for row in (rows[:5] if page == 'dashboard' else rows) %}
+      {% if page == 'journal' %}
+      <tr><td>{{ row.date }}</td><td>TRX-{{ row.id }}</td><td class="description">{{ 'Kas' if row.type == 'income' else row.category }}</td><td>{{ row.amount|money }}</td><td>—</td></tr><tr><td>{{ row.date }}</td><td>TRX-{{ row.id }}</td><td class="description">{{ row.category if row.type == 'income' else 'Kas' }}</td><td>—</td><td>{{ row.amount|money }}</td></tr>
+      {% else %}
+      <tr><td><div class="transaction-name"><span class="transaction-icon {{ 'out' if row.type == 'expense' }}">{{ '↙' if row.type == 'income' else '↗' }}</span><div class="description">{{ row.description }}<small>{{ 'Pemasukan' if row.type == 'income' else 'Pengeluaran' }}</small></div></div></td><td>{{ row.date }}</td><td><span class="tag {{ 'out' if row.type == 'expense' }}">{{ row.category }}</span></td><td class="amount {{ 'out' if row.type == 'expense' }}">{{ '+ ' if row.type == 'income' else '− ' }}{{ row.amount|money }}</td><td><form class="delete-form" method="post" action="{{ url_for('delete_transaction', transaction_id=row.id) }}">{{ context_fields() }}<button class="delete" type="submit" aria-label="Hapus {{ row.description }}">Hapus</button></form></td></tr>
+      {% endif %}
+    {% else %}<tr><td colspan="5" class="empty">Belum ada transaksi yang sesuai. Mulai dengan menambahkan transaksi.</td></tr>{% endfor %}
+    </tbody>{% if page == 'journal' %}<tfoot><tr><th colspan="3">Total jurnal hasil pencarian</th><th>{{ (rows|sum(attribute='amount'))|money }}</th><th>{{ (rows|sum(attribute='amount'))|money }}</th></tr></tfoot>{% endif %}</table></div><div class="table-footer"><span>{{ ([5,rows|length]|min) if page == 'dashboard' else rows|length }} dari {{ rows|length }} transaksi</span>{% if page == 'dashboard' %}<a href="{{ url_for('index', page='transactions', period=period, q=query) }}">Lihat semua transaksi →</a>{% else %}<span>Tersimpan di {{ database_engine }}</span>{% endif %}</div></section>
+    {% endif %}
+    <footer><span>© {{ year }} SIG · Department Of Treasury</span><span>Platform System Keuangan dan Management</span><span class="app-release">Versi {{ app_version }} · Diperbarui {{ app_release_date }}</span></footer>
+  </div>
+</main><div class="menu-fab" data-menu-fab><div class="menu-fab-items" data-menu-fab-items hidden></div><button class="menu-fab-settings" type="button" data-menu-fab-settings title="Atur menu pintasan" aria-label="Atur menu pintasan">?</button><button class="menu-fab-toggle" type="button" data-menu-fab-toggle aria-expanded="false" aria-label="Buka pintasan menu" title="Klik untuk membuka atau seret untuk memindahkan"><span class="menu-fab-toggle-animation" data-player-url="{{ url_for('static', filename='vendor/lottie/lottie.min.js') }}" data-animation-url="{{ url_for('static', filename='Tombol Plus.json') }}" aria-hidden="true"></span><span class="menu-fab-toggle-fallback" aria-hidden="true">+</span></button></div><dialog class="menu-fab-dialog" data-menu-fab-dialog><form method="dialog"><header><div><span>PINTASAN MENU</span><h2>Atur menu FAB</h2><p>Pilih maksimal 4 menu untuk ditampilkan.</p></div><button value="cancel" aria-label="Tutup">?</button></header><div data-menu-fab-options></div><footer><button type="button" data-menu-fab-clear>Hapus pilihan</button><button class="primary" value="ok">Simpan</button></footer></form></dialog><dialog class="menu-fab-dialog" data-fab-clipboard><form method="dialog"><header><div><span>ALAT CEPAT</span><h2>Clipboard</h2><p>Simpan catatan sementara atau salin teks.</p></div><button value="cancel" aria-label="Tutup">?</button></header><textarea data-clipboard-text rows="6" placeholder="Tulis atau tempel teks di sini"></textarea><p data-clipboard-status role="status"></p><footer><button type="button" data-clipboard-paste>Tempel</button><button type="button" data-clipboard-copy>Salin</button><button class="primary" value="ok">Selesai</button></footer></form></dialog><dialog class="menu-fab-dialog fab-calculator-dialog" data-fab-calculator><form method="dialog"><header><div><span>ALAT CEPAT</span><h2>Kalkulator</h2><p>Operasi dasar dan ilmiah.</p></div><button value="cancel" aria-label="Tutup">?</button></header><label class="fab-calc-display"><span class="sr-only">Ekspresi kalkulator</span><input type="text" inputmode="decimal" autocomplete="off" data-calc-expression placeholder="Contoh: 12 ? (3 + 2)%" aria-label="Ekspresi kalkulator"><output data-calc-result aria-live="polite">0</output></label><div class="fab-calc-keypad" data-calc-keypad></div><footer><span>Sudut trigonometri dalam radian</span><button type="button" class="primary" data-calc-run>Hitung</button></footer></form></dialog>{% include 'chatbot_widget.html' %}{% if g.user %}{% include 'logout_dialog.html' %}{% endif %}<dialog class="unsaved-confirm-dialog" data-unsaved-confirm aria-labelledby="unsaved-confirm-title" aria-describedby="unsaved-confirm-message"><div class="unsaved-confirm-art"><img src="{{ url_for('static', filename='maskot-kaget-transparan.png') }}" loading="lazy" decoding="async" alt="Maskot SIG terkejut"></div><div class="unsaved-confirm-copy"><span class="unsaved-confirm-kicker">Perubahan belum disimpan</span><h2 id="unsaved-confirm-title">Yakin ingin meninggalkan halaman?</h2><p id="unsaved-confirm-message">Perubahan yang Anda buat mungkin belum tersimpan.</p><div class="unsaved-confirm-actions"><button type="button" data-unsaved-stay>Tetap di halaman</button><button type="button" data-unsaved-leave>Tinggalkan halaman</button></div></div></dialog><script src="{{ url_for('static', filename='tooltips.js', v=4) }}" defer></script><script src="{{ url_for('static', filename='menu-fab.js', v=7) }}" defer></script><script src="{{ url_for('static', filename='app.js', v=15) }}" defer></script>{% if page == 'meetings' %}<script src="{{ url_for('static', filename='meetings.js', v=30) }}" defer></script>{% endif %}
+{% if page == 'mutasi_ar_direct_selling' %}<script src="{{ url_for('static', filename='ds-ar-direct-selling.js') }}" defer></script>{% endif %}
+{% if page == 'salin_text_dokumen_bank' %}<script src="{{ url_for('static', filename='bank-text-scan-progress.js', v=2) }}" defer></script>{% endif %}
+{% if page in ('aging_all_group', 'aging_customer_project') %}<script src="{{ url_for('static', filename='aging-all-group.js', v=3) }}" defer></script>{% endif %}<script src="{{ url_for('static', filename='chatbot.js', v=13) }}" defer></script>
+{% if config.LIVE_RELOAD %}<script src="{{ url_for('static', filename='dev-reload.js') }}" data-revision="{{ config.DEV_REVISION }}" defer></script>{% endif %}
+<script src="{{ url_for('static', filename='header-context.js', v=1) }}" defer></script><script src="{{ url_for('static', filename='connection-status.js') }}" defer></script><script src="{{ url_for('static', filename='storage-status.js') }}" defer></script><script src="{{ url_for('static', filename='money-display.js', v=8) }}" defer></script>{% if login_transition %}<script src="{{ url_for('static', filename='login-transition.js', v=1) }}" defer></script>{% endif %}</body></html>
+

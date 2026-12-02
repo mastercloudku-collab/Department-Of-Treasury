@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keamanan perangkat — SIG</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='Gemini_Generated_Image_New.png', v=2) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='device-auth.css') }}">
+  <script src="{{ url_for('static', filename='device-auth.js') }}" defer></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='micro-motion.css', v=1) }}"><link rel="stylesheet" href="{{ url_for('static', filename='ink-spread.css', v=2) }}"><script src="{{ url_for('static', filename='ink-spread.js', v=2) }}" defer></script><link rel="stylesheet" href="{{ url_for('static', filename='tailwind.css', v=1) }}"></head>
+<body class="device-auth-page min-h-screen antialiased">
+  <main class="card device-auth-card" data-device-auth data-csrf="{{ session.csrf }}"
+        {% if options %}data-options='{{ options | tojson }}'{% endif %}>
+    {% if verifying %}
+      <h1>Verifikasi perangkat</h1>
+      {% if options %}
+        <p>Gunakan sidik jari, pengenalan wajah, atau PIN sesuai pengaturan perangkat.</p>
+        <button type="button" class="primary" data-device-verify hidden>Verifikasi perangkat</button>
+        <p data-device-support hidden>Browser atau perangkat ini tidak dapat melakukan verifikasi.</p>
+      {% else %}
+        <p>Verifikasi perangkat tersedia di alamat tempat Anda mendaftarkannya ({{ saved.origin }}).</p>
+      {% endif %}
+      <details>
+        <summary>Gunakan kode pemulihan</summary>
+        <p>Kode ini hanya bisa dipakai sekali. Setelah berhasil masuk, daftarkan perangkat lagi.</p>
+        <form method="post" data-device-recover>
+          <label class="field">Kode pemulihan<input name="recovery" required maxlength="32" autocomplete="off" spellcheck="false"></label>
+          <button class="outline" type="submit">Pulihkan akses</button>
+        </form>
+      </details>
+    {% else %}
+      <h1>Keamanan perangkat</h1>
+      {% if saved %}
+        <p>Verifikasi perangkat aktif. Setelah memasukkan kata sandi dan CAPTCHA, Anda perlu memverifikasi perangkat atau memasukkan kode pemulihan.</p>
+      {% elif can_register %}
+        <p>Daftarkan perangkat ini untuk menambahkan sidik jari, pengenalan wajah, atau PIN sesuai pengaturan perangkat.</p>
+        <form method="post" data-device-register hidden>
+          <label class="field">Konfirmasi kata sandi<input type="password" name="password" required maxlength="1024" autocomplete="current-password"></label>
+          <button class="primary" type="submit">Daftarkan perangkat ini</button>
+        </form>
+        <p data-device-support hidden>Perangkat atau browser ini tidak menyediakan verifikasi perangkat.</p>
+        <section data-recovery-result hidden>
+          <h2>Simpan kode pemulihan</h2>
+          <p>Kode ini ditampilkan sekali. Simpan di tempat aman untuk masuk saat perangkat tidak tersedia.</p>
+          <code data-recovery-code></code>
+        </section>
+      {% else %}
+        <p>Buka SIG melalui HTTPS untuk mendaftarkan perangkat.</p>
+      {% endif %}
+    {% endif %}
+    <p role="status" data-device-status></p>
+    <a href="{{ url_for('login' if verifying else 'index') }}">{{ 'Kembali ke halaman masuk' if verifying else 'Kembali ke SIG' }}</a>
+  </main>
+</body>
+</html>

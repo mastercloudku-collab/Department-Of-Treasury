@@ -1,0 +1,62 @@
+.manual-ds-panel { min-width: 0; padding: 20px; }
+.manual-ds-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 18px; }
+.manual-ds-heading h2 { margin: 4px 0 5px; color: #204d3e; font-size: 19px; }
+.manual-ds-heading p { margin: 0; max-width: 620px; }
+.manual-ds-eyebrow { color: #738c7f; font-size: 9px; font-weight: 750; letter-spacing: 1px; }
+.manual-ds-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.manual-ds-actions .outline, .manual-ds-actions .primary { min-height: 36px; }
+.manual-ds-year-picker { display: inline-flex; align-items: center; gap: 7px; color: #52695d; font-size: 10px; font-weight: 700; }
+.manual-ds-year-picker select { min-height: 36px; padding: 6px 28px 6px 10px; border: 1px solid #d4e1d9; border-radius: 7px; background: #fff; color: #234d3c; font: inherit; font-size: 11px; }
+.manual-report-sheet { margin: 0 0 18px; overflow: hidden; border: 1px solid #dbe7e1; border-radius: 11px; background: #fff; box-shadow: 0 4px 16px #173d2d0c; break-inside: avoid; }
+.manual-report-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 15px; border-bottom: 1px solid #deebe4; background: linear-gradient(90deg, #f0f7f3, #fff); }
+.manual-report-title > span { color: #47685a; font-size: 11px; font-weight: 700; }
+.manual-year-row th { background: #f3f7f4 !important; color: #345748 !important; text-align: left !important; }
+.manual-year-row th:first-child { position: static !important; }
+.manual-year-input { width: min(180px, 100%); height: 30px; padding: 4px 8px; border: 1px solid #d4e1d9; border-radius: 5px; background: #fff; color: #234d3c; font: inherit; font-size: 11px; font-weight: 700; }
+.manual-report-actions { margin-left: auto; }
+.manual-report-actions button { padding: 6px 10px; border: 1px solid #f0d6d1; border-radius: 6px; background: #fff; color: #a3483d; cursor: pointer; font: inherit; font-size: 10px; }
+.manual-report-actions button:hover { background: #fff5f3; }
+.manual-ds-scroll { width: 100%; overflow: auto; }
+.manual-ds-table { width: 100%; min-width: 1150px; border-collapse: separate; border-spacing: 0; color: #26483b; font-size: 11px; }
+.manual-ds-table thead th { position: sticky; top: 0; z-index: 2; padding: 10px 7px; border-right: 1px solid #387565; border-bottom: 1px solid #d5e2db; background: #155e50; color: #fff; font-size: 10px; font-weight: 700; text-align: center; white-space: nowrap; }
+.manual-ds-table thead th:first-child { position: sticky; left: 0; z-index: 3; min-width: 165px; text-align: left; }
+.manual-ds-table tbody th { position: sticky; left: 0; z-index: 1; min-width: 165px; padding: 8px 10px; border-right: 1px solid #d9e5de; border-bottom: 1px solid #e4ebe7; background: #f4f8f5; color: #315747; font-size: 10px; font-weight: 700; text-align: left; white-space: nowrap; }
+.manual-ds-table td { min-width: 92px; padding: 3px; border-right: 1px solid #e5ebe7; border-bottom: 1px solid #e5ebe7; background: #fff; }
+.manual-ds-panel[data-unit="idr"] .manual-ds-table td { min-width: 132px; }
+.manual-ds-panel[data-unit="billion"] .manual-ds-table td { min-width: 150px; }
+.manual-ds-table tbody tr:nth-child(even) td { background: #fbfdfb; }
+.manual-ds-table td input { display: block; width: 100%; min-width: 82px; height: 32px; padding: 5px 7px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: #244b3b; font: inherit; font-size: 10px; font-variant-numeric: tabular-nums; text-align: right; }
+.manual-ds-panel[data-unit="idr"] .manual-ds-table td input { min-width: 120px; }
+.manual-ds-panel[data-unit="billion"] .manual-ds-table td input { min-width: 138px; }
+.manual-ds-table td input:hover { border-color: #d6e4dc; background: #fff; }
+.manual-ds-table td input:focus { border-color: #459678; outline: 2px solid #4596781c; background: #fff; }
+.manual-ds-table td input[readonly] { background: #edf5f0; color: #145e47; font-weight: 700; cursor: default; }
+.manual-ds-table td input.manual-ending-balance[data-manual-mode="true"] { border-color: #e5cf8a; background: #fff9e8; color: #654f1c; }
+.manual-ds-table td input.manual-balance-after[data-manual-mode="true"] { border-color: #e5cf8a; background: #fff9e8; color: #654f1c; }
+.manual-ds-table td input.manual-balance-start[data-auto-filled="true"] { background: #f0f7f2; color: #416b56; }
+.manual-formula-mark { margin-left: 5px; color: #6b9280; font-size: 7px; font-weight: 700; letter-spacing: .3px; }
+.manual-ds-table tbody tr:nth-child(3) th, .manual-ds-table tbody tr:nth-child(5) th { color: #145844; background: #eaf4ee; }
+.manual-ds-table tbody tr:nth-child(5) td { background: #f3f8f4; }
+.manual-ds-empty { padding: 28px; border: 1px dashed #cbdcd2; border-radius: 10px; color: #71867a; text-align: center; }
+.manual-ds-help { margin: 0; color: #819087; font-size: 10px; }
+@media(max-width:760px) { .manual-ds-heading { align-items: flex-start; flex-direction: column; } .manual-ds-actions { justify-content: flex-start; } .manual-ds-panel { padding: 14px; } }
+@page { size: A4 landscape; margin: 10mm; }
+@media print {
+  body { background: #fff !important; }
+  .manual-ds-panel { padding: 0 !important; border: 0 !important; box-shadow: none !important; }
+  .manual-ds-heading { margin: 0 0 8mm; }
+  .manual-ds-heading h2 { font-size: 16pt; }
+  .manual-ds-heading p, .manual-ds-eyebrow, .manual-report-actions, .no-print, #manual-ds-empty { display: none !important; }
+  .manual-ds-help { display: none !important; }
+  .manual-report-sheet { margin: 0; overflow: visible; border: 1px solid #b8c9bf; border-radius: 0; box-shadow: none; break-after: page; }
+  .manual-report-sheet:last-child { break-after: auto; }
+  .manual-report-title { padding: 5px 8px; }
+  .manual-year-row th { background: #f3f7f4 !important; color: #345748 !important; print-color-adjust: exact; }
+  .manual-year-input { height: auto; border: 0; font-size: 9pt; }
+  .manual-ds-scroll { overflow: visible; }
+  .manual-ds-table { width: 100%; min-width: 0; table-layout: fixed; font-size: 7pt; }
+  .manual-ds-table thead th, .manual-ds-table thead th:first-child { position: static; min-width: 0; padding: 5px 2px; background: #155e50 !important; color: #fff !important; font-size: 7pt; print-color-adjust: exact; }
+  .manual-ds-table tbody th { position: static; min-width: 0; width: 14%; padding: 5px 4px; font-size: 7pt; }
+  .manual-ds-table td { min-width: 0; padding: 1px; }
+  .manual-ds-table td input { min-width: 0; height: 25px; padding: 2px; border: 0; color: #111; font-size: 7pt; }
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <style>
+    @page { size: A4 landscape; margin: 12mm; }
+    body { font: 12px Arial, sans-serif; color: #000; margin: 24px; }
+    h1 { font-size: 20px; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    th, td { border: 1px solid #888; padding: 7px; text-align: left; vertical-align: top; overflow-wrap: anywhere; white-space: pre-wrap; }
+    th { background: #eee; }
+    th:first-child { width: 30px; }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; }
+    button { padding: 8px 16px; margin-bottom: 14px; cursor: pointer; }
+    @media print { body { margin: 0; } button { display: none; } }
+  </style>
+</head>
+<body>
+  <button id="print-report" type="button">Cetak / Simpan PDF</button>
+  <h1>{{ title }}</h1>
+  <table>
+    <thead><tr><th>No.</th>{% for field, label in columns %}<th>{{ label }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for row in state.rows %}<tr><td>{{ loop.index }}</td>{% for field, label in columns %}<td>{{ row['values'].get(field, '') }}</td>{% endfor %}</tr>{% else %}<tr><td colspan="{{ columns|length + 1 }}">Belum ada data.</td></tr>{% endfor %}</tbody>
+  </table>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
